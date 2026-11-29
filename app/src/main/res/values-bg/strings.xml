@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Играйте</string>
@@ -9,16 +8,10 @@
     <string name="No_Details">За съжаление няма подробности за показване.
 Ако сте добавили играта ръчно, моля, проверете заглавието и изчистете/актуализирайте базата данни.
 Ако избраният елемент е настолно приложение, няма да има подробности за показване.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Ремаркета</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">Компютърът е изтрит</string>
@@ -414,4 +407,5 @@
     <string name="clear_translations">Това ще изчисти съществуващите преводи, ще изтегли новия модел и ще задейства актуализацията на базата данни. Наистина ли искате да изчистите преводите\?</string>
     <string name="clear_translations_title">Ясни преводи</string>
     <string name="old_translation">Старият модел на превод е изтрит</string>
+    <string name="confirm">Добре</string>
 </resources>

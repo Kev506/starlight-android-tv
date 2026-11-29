@@ -16,6 +16,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_COMP_H
 #endif
@@ -24,6 +25,7 @@
 
 #include <openssl/crypto.h>
 #include <openssl/comperr.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -38,9 +40,9 @@ const char *COMP_get_name(const COMP_METHOD *meth);
 void COMP_CTX_free(COMP_CTX *ctx);
 
 int COMP_compress_block(COMP_CTX *ctx, unsigned char *out, int olen,
-    unsigned char *in, int ilen);
+                        unsigned char *in, int ilen);
 int COMP_expand_block(COMP_CTX *ctx, unsigned char *out, int olen,
-    unsigned char *in, int ilen);
+                      unsigned char *in, int ilen);
 
 COMP_METHOD *COMP_zlib(void);
 COMP_METHOD *COMP_zlib_oneshot(void);

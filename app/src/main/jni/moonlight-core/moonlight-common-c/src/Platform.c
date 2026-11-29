@@ -1,5 +1,7 @@
 #define _GNU_SOURCE // NOLINT(*-reserved-identifier)
+
 #include "Limelight-internal.h"
+
 #if defined(__vita__)
 #include <pthread.h>
 #include <psp2/kernel/processmgr.h>
@@ -11,8 +13,8 @@
 
 struct thread_context {
     ThreadEntry entry;
-    void* context;
-    const char* name;
+    void *context;
+    const char *name;
 };
 
 static int activeThreads = 0;
@@ -77,8 +79,9 @@ int ThreadProc(int argc, const char** argv) {
 void ThreadProc(void* context) {
     struct thread_context* ctx = (struct thread_context*)context;
 #else
-void* ThreadProc(void* context) {
-    struct thread_context* ctx = (struct thread_context*)context;
+
+void *ThreadProc(void *context) {
+    struct thread_context *ctx = (struct thread_context *) context;
 #endif
 
 #if defined(LC_WINDOWS) && !defined(NXDK)
@@ -114,7 +117,7 @@ void PltSleepMs(int ms) {
 #endif
 }
 
-void PltSleepMsInterruptible(PLT_THREAD* thread, int ms) {
+void PltSleepMsInterruptible(PLT_THREAD *thread, int ms) {
     while (ms > 0 && !PltIsThreadInterrupted(thread)) {
         int msToSleep = ms < INTERRUPT_PERIOD_MS ? ms : INTERRUPT_PERIOD_MS;
         PltSleepMs(msToSleep);
@@ -122,7 +125,7 @@ void PltSleepMsInterruptible(PLT_THREAD* thread, int ms) {
     }
 }
 
-int PltCreateMutex(PLT_MUTEX* mutex) {
+int PltCreateMutex(PLT_MUTEX *mutex) {
 #if defined(LC_WINDOWS)
     InitializeSRWLock(mutex);
 #elif defined(__WIIU__)
@@ -139,7 +142,7 @@ int PltCreateMutex(PLT_MUTEX* mutex) {
     return 0;
 }
 
-void PltDeleteMutex(PLT_MUTEX* mutex) {
+void PltDeleteMutex(PLT_MUTEX *mutex) {
     LC_ASSERT(activeMutexes > 0);
     activeMutexes--;
 #if defined(LC_WINDOWS)
@@ -151,7 +154,7 @@ void PltDeleteMutex(PLT_MUTEX* mutex) {
 #endif
 }
 
-void PltLockMutex(PLT_MUTEX* mutex) {
+void PltLockMutex(PLT_MUTEX *mutex) {
 #if defined(LC_WINDOWS)
     AcquireSRWLockExclusive(mutex);
 #elif defined(__WIIU__)
@@ -163,7 +166,7 @@ void PltLockMutex(PLT_MUTEX* mutex) {
 #endif
 }
 
-void PltUnlockMutex(PLT_MUTEX* mutex) {
+void PltUnlockMutex(PLT_MUTEX *mutex) {
 #if defined(LC_WINDOWS)
     ReleaseSRWLockExclusive(mutex);
 #elif defined(__WIIU__)
@@ -175,7 +178,7 @@ void PltUnlockMutex(PLT_MUTEX* mutex) {
 #endif
 }
 
-void PltJoinThread(PLT_THREAD* thread) {
+void PltJoinThread(PLT_THREAD *thread) {
     LC_ASSERT(activeThreads > 0);
     activeThreads--;
 
@@ -192,7 +195,7 @@ void PltJoinThread(PLT_THREAD* thread) {
 #endif
 }
 
-void PltDetachThread(PLT_THREAD* thread) {
+void PltDetachThread(PLT_THREAD *thread) {
     LC_ASSERT(activeThreads > 0);
     activeThreads--;
 
@@ -209,11 +212,11 @@ void PltDetachThread(PLT_THREAD* thread) {
 #endif
 }
 
-bool PltIsThreadInterrupted(PLT_THREAD* thread) {
+bool PltIsThreadInterrupted(PLT_THREAD *thread) {
     return thread->cancelled;
 }
 
-void PltInterruptThread(PLT_THREAD* thread) {
+void PltInterruptThread(PLT_THREAD *thread) {
     thread->cancelled = true;
 }
 
@@ -223,10 +226,10 @@ static void thread_deallocator(OSThread *thread, void *stack) {
 }
 #endif
 
-int PltCreateThread(const char* name, ThreadEntry entry, void* context, PLT_THREAD* thread) {
-    struct thread_context* ctx;
+int PltCreateThread(const char *name, ThreadEntry entry, void *context, PLT_THREAD *thread) {
+    struct thread_context *ctx;
 
-    ctx = (struct thread_context*)malloc(sizeof(*ctx));
+    ctx = (struct thread_context *) malloc(sizeof(*ctx));
     if (ctx == NULL) {
         return -1;
     }
@@ -314,7 +317,7 @@ int PltCreateThread(const char* name, ThreadEntry entry, void* context, PLT_THRE
     return 0;
 }
 
-int PltCreateEvent(PLT_EVENT* event) {
+int PltCreateEvent(PLT_EVENT *event) {
 #if defined(LC_WINDOWS)
     *event = CreateEvent(NULL, TRUE, FALSE, NULL);
     if (!*event) {
@@ -334,7 +337,7 @@ int PltCreateEvent(PLT_EVENT* event) {
     return 0;
 }
 
-void PltCloseEvent(PLT_EVENT* event) {
+void PltCloseEvent(PLT_EVENT *event) {
     LC_ASSERT(activeEvents > 0);
     activeEvents--;
 #if defined(LC_WINDOWS)
@@ -345,7 +348,7 @@ void PltCloseEvent(PLT_EVENT* event) {
 #endif
 }
 
-void PltSetEvent(PLT_EVENT* event) {
+void PltSetEvent(PLT_EVENT *event) {
 #if defined(LC_WINDOWS)
     SetEvent(*event);
 #else
@@ -356,7 +359,7 @@ void PltSetEvent(PLT_EVENT* event) {
 #endif
 }
 
-void PltClearEvent(PLT_EVENT* event) {
+void PltClearEvent(PLT_EVENT *event) {
 #if defined(LC_WINDOWS)
     ResetEvent(*event);
 #else
@@ -364,7 +367,7 @@ void PltClearEvent(PLT_EVENT* event) {
 #endif
 }
 
-void PltWaitForEvent(PLT_EVENT* event) {
+void PltWaitForEvent(PLT_EVENT *event) {
 #if defined(LC_WINDOWS)
     WaitForSingleObjectEx(*event, INFINITE, FALSE);
 #else
@@ -376,7 +379,7 @@ void PltWaitForEvent(PLT_EVENT* event) {
 #endif
 }
 
-int PltCreateConditionVariable(PLT_COND* cond, PLT_MUTEX* mutex) {
+int PltCreateConditionVariable(PLT_COND *cond, PLT_MUTEX *mutex) {
 #if defined(LC_WINDOWS)
     InitializeConditionVariable(cond);
 #elif defined(__WIIU__)
@@ -390,7 +393,7 @@ int PltCreateConditionVariable(PLT_COND* cond, PLT_MUTEX* mutex) {
     return 0;
 }
 
-void PltDeleteConditionVariable(PLT_COND* cond) {
+void PltDeleteConditionVariable(PLT_COND *cond) {
     LC_ASSERT(activeCondVars > 0);
     activeCondVars--;
 #if defined(LC_WINDOWS)
@@ -404,7 +407,7 @@ void PltDeleteConditionVariable(PLT_COND* cond) {
 #endif
 }
 
-void PltSignalConditionVariable(PLT_COND* cond) {
+void PltSignalConditionVariable(PLT_COND *cond) {
 #if defined(LC_WINDOWS)
     WakeConditionVariable(cond);
 #elif defined(__WIIU__)
@@ -416,7 +419,7 @@ void PltSignalConditionVariable(PLT_COND* cond) {
 #endif
 }
 
-void PltWaitForConditionVariable(PLT_COND* cond, PLT_MUTEX* mutex) {
+void PltWaitForConditionVariable(PLT_COND *cond, PLT_MUTEX *mutex) {
 #if defined(LC_WINDOWS)
     SleepConditionVariableSRW(cond, mutex, INFINITE, 0);
 #elif defined(__WIIU__)
@@ -556,7 +559,8 @@ uint64_t PltGetMicroseconds(void) {
 #ifdef HAVE_CLOCK_GETTIME
         struct timespec now;
         clock_gettime(PLT_MONOTONIC_CLOCK, &now);
-        return (uint64_t)(((int64_t)(now.tv_sec - start_ts.tv_sec) * 1000000) + ((now.tv_nsec - start_ts.tv_nsec) / 1000));
+        return (uint64_t) (((int64_t) (now.tv_sec - start_ts.tv_sec) * 1000000) +
+                           ((now.tv_nsec - start_ts.tv_nsec) / 1000));
 #else
         LC_ASSERT(false);
         return 0;
@@ -564,7 +568,8 @@ uint64_t PltGetMicroseconds(void) {
     } else {
         struct timeval now;
         gettimeofday(&now, NULL);
-        return (uint64_t)(((int64_t)(now.tv_sec - start_tv.tv_sec) * 1000000) + (now.tv_usec - start_tv.tv_usec));
+        return (uint64_t) (((int64_t) (now.tv_sec - start_tv.tv_sec) * 1000000) +
+                           (now.tv_usec - start_tv.tv_usec));
     }
 }
 
@@ -576,7 +581,7 @@ uint64_t PltGetMillis(void) {
 
 //// End timing functions
 
-bool PltSafeStrcpy(char* dest, size_t dest_size, const char* src) {
+bool PltSafeStrcpy(char *dest, size_t dest_size, const char *src) {
     LC_ASSERT(dest_size > 0);
 
 #ifdef LC_DEBUG

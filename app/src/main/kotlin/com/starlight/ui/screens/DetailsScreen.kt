@@ -206,7 +206,7 @@ fun GameDetailsContent(
     val detailsLoader =
         remember { DetailsLoaderHelper(computer!!, viewModel.uniqueIdString!!, context) }
 
-    DisposableEffect (lifecycleOwner) {
+    DisposableEffect(lifecycleOwner) {
         onDispose {
             if (loader != null) {
                 detailsLoader.cancelQueuedOperations()
@@ -576,7 +576,7 @@ fun GameDetailsContent(
                         .onFocusChanged {
                             focusState = it.isFocused
                             if (!focusState) {
-                               coroutineScope.launch { scrollState.scrollTo(0) }
+                                coroutineScope.launch { scrollState.scrollTo(0) }
                             }
                         }
                         .focusable()
@@ -591,14 +591,17 @@ fun GameDetailsContent(
                         when {
                             detailsLoader.getGameTrailer(app!!.app, context).isNotEmpty() -> {
                                 viewModel.setVideoId(state.video)
-                                viewModel.getNavController()!!.navigate(Screens.TrailerPlayerScreen.route)
+                                viewModel.getNavController()!!
+                                    .navigate(Screens.TrailerPlayerScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
+
                             detailsLoader.getGameSlug(app.app, context).isNotEmpty() -> {
                                 viewModel.url = "${IGDB_URL}games/${state.slug}"
                                 viewModel.getNavController()!!.navigate(Screens.HelpScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
+
                             else -> {
                                 viewModel.url = IGDB_URL
                                 viewModel.getNavController()!!.navigate(Screens.HelpScreen.route)
@@ -631,7 +634,8 @@ fun GameDetailsContent(
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             stringResource(
-                                id = if (detailsLoader.getGameTrailer(app!!.app, context).isNotEmpty()
+                                id = if (detailsLoader.getGameTrailer(app!!.app, context)
+                                        .isNotEmpty()
                                 ) R.string.trailer else R.string.provider
                             ).uppercase(), fontSize = 14.sp,
                             textAlign = TextAlign.Center,

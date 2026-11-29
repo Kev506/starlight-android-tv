@@ -14,6 +14,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_TLS1_H
 #endif
@@ -265,9 +266,9 @@ __owur int SSL_get_servername_type(const SSL *s);
  * 0 or -1 otherwise.
  */
 __owur int SSL_export_keying_material(SSL *s, unsigned char *out, size_t olen,
-    const char *label, size_t llen,
-    const unsigned char *context,
-    size_t contextlen, int use_context);
+                                      const char *label, size_t llen,
+                                      const unsigned char *context,
+                                      size_t contextlen, int use_context);
 
 /*
  * SSL_export_keying_material_early exports a value derived from the
@@ -277,28 +278,28 @@ __owur int SSL_export_keying_material(SSL *s, unsigned char *out, size_t olen,
  * returns 1 on success and 0 otherwise.
  */
 __owur int SSL_export_keying_material_early(SSL *s, unsigned char *out,
-    size_t olen, const char *label,
-    size_t llen,
-    const unsigned char *context,
-    size_t contextlen);
+                                            size_t olen, const char *label,
+                                            size_t llen,
+                                            const unsigned char *context,
+                                            size_t contextlen);
 
 int SSL_get_peer_signature_type_nid(const SSL *s, int *pnid);
 int SSL_get_signature_type_nid(const SSL *s, int *pnid);
 
 int SSL_get0_sigalg(SSL *s, int idx, unsigned int *codepoint,
-    const char **name);
+                    const char **name);
 int SSL_get0_shared_sigalg(SSL *s, int idx, unsigned int *codepoint,
-    const char **name);
+                           const char **name);
 
 int SSL_get_sigalgs(SSL *s, int idx,
-    int *psign, int *phash, int *psignandhash,
-    unsigned char *rsig, unsigned char *rhash);
+                    int *psign, int *phash, int *psignandhash,
+                    unsigned char *rsig, unsigned char *rhash);
 
 char *SSL_get1_builtin_sigalgs(OSSL_LIB_CTX *libctx);
 
 int SSL_get_shared_sigalgs(SSL *s, int idx,
-    int *psign, int *phash, int *psignandhash,
-    unsigned char *rsig, unsigned char *rhash);
+                           int *psign, int *phash, int *psignandhash,
+                           unsigned char *rsig, unsigned char *rhash);
 
 __owur int SSL_check_chain(SSL *s, X509 *x, EVP_PKEY *pk, STACK_OF(X509) *chain);
 
@@ -382,7 +383,9 @@ __owur int SSL_check_chain(SSL *s, X509 *x, EVP_PKEY *pk, STACK_OF(X509) *chain)
     SSL_CTX_callback_ctrl(ssl, SSL_CTRL_SET_TLSEXT_TICKET_KEY_CB, \
         (void (*)(void))cb)
 #endif
-int SSL_CTX_set_tlsext_ticket_key_evp_cb(SSL_CTX *ctx, int (*fp)(SSL *, unsigned char *, unsigned char *, EVP_CIPHER_CTX *, EVP_MAC_CTX *, int));
+int SSL_CTX_set_tlsext_ticket_key_evp_cb(SSL_CTX *ctx,
+                                         int (*fp)(SSL *, unsigned char *, unsigned char *,
+                                                   EVP_CIPHER_CTX *, EVP_MAC_CTX *, int));
 
 /* PSK ciphersuites from 4279 */
 #define TLS1_CK_PSK_WITH_RC4_128_SHA 0x0300008A

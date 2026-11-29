@@ -1,18 +1,23 @@
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE
 #endif
+
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
 #ifndef _MSC_VER
+
 #include <unistd.h>
+
 #endif
 
 #include "rs.h"
 #include "oblas_lite.h"
+
 static uint8_t GF2_8_MUL[65536];
 
 #define MAP(x, max_x, m, n) (m + x / (max_x / (n - m) + 1))
@@ -20,8 +25,7 @@ static uint8_t GF2_8_MUL[65536];
 typedef reed_solomon rs_t;
 
 // Helper to check if two buffers are identical
-static int verify_buffers(uint8_t **orig, uint8_t **reconstructed, int K, int T)
-{
+static int verify_buffers(uint8_t **orig, uint8_t **reconstructed, int K, int T) {
     for (int i = 0; i < K; i++) {
         assert(orig[i] != NULL);
         assert(reconstructed[i] != NULL);
@@ -35,32 +39,28 @@ static int verify_buffers(uint8_t **orig, uint8_t **reconstructed, int K, int T)
 }
 
 /* Reference implementations for verification */
-static void ref_axpy(uint8_t *a, uint8_t *b, uint8_t u, unsigned k)
-{
+static void ref_axpy(uint8_t *a, uint8_t *b, uint8_t u, unsigned k) {
     const uint8_t *u_row = &GF2_8_MUL[u << 8];
     for (unsigned i = 0; i < k; i++) {
         a[i] ^= u_row[b[i]];
     }
 }
 
-static void ref_scal(uint8_t *a, uint8_t u, unsigned k)
-{
+static void ref_scal(uint8_t *a, uint8_t u, unsigned k) {
     const uint8_t *u_row = &GF2_8_MUL[u << 8];
     for (unsigned i = 0; i < k; i++) {
         a[i] = u_row[a[i]];
     }
 }
 
-static void ref_axiy(uint8_t *a, uint8_t *b, uint8_t u, unsigned k)
-{
+static void ref_axiy(uint8_t *a, uint8_t *b, uint8_t u, unsigned k) {
     const uint8_t *u_row = &GF2_8_MUL[u << 8];
     for (unsigned i = 0; i < k; i++) {
         a[i] = u_row[b[i]];
     }
 }
 
-static void ref_axpyb32(uint8_t *a, uint32_t *b, uint8_t u, unsigned k)
-{
+static void ref_axpyb32(uint8_t *a, uint32_t *b, uint8_t u, unsigned k) {
     unsigned idx = 0, p = 0;
     unsigned k_fast = k & ~31;
     for (; idx < k_fast; idx += 32, p++) {
@@ -82,8 +82,7 @@ static void ref_axpyb32(uint8_t *a, uint32_t *b, uint8_t u, unsigned k)
     }
 }
 
-static void run_oblas_lite_tests(void)
-{
+static void run_oblas_lite_tests(void) {
     printf("[OBLAS LITE] Running oblas_lite SIMD vs Reference verification...\n");
     struct oblas_impl impl;
     oblas_get_impl(&impl);
@@ -151,7 +150,7 @@ static void run_oblas_lite_tests(void)
                 buf_ref[i] = buf_opt[i] = rand() % 256;
             }
             for (int i = 0; i < b_u32_len; i++) {
-                buf_b32[i] = ((uint32_t)rand() << 16) | (uint32_t)rand();
+                buf_b32[i] = ((uint32_t) rand() << 16) | (uint32_t) rand();
             }
             ref_axpyb32(buf_ref, buf_b32, u, T);
             impl.axpyb32(buf_opt, buf_b32, u, T);
@@ -172,8 +171,7 @@ static void run_oblas_lite_tests(void)
 }
 
 // Runs a single RS encode/decode verification
-int test_codec_run(int K, int N, int T, int erasures_count, int seed)
-{
+int test_codec_run(int K, int N, int T, int erasures_count, int seed) {
     if (K <= 0 || N <= 0 || T <= 0 || erasures_count < 0) {
         printf("invalid dimensions\n");
         return -1;
@@ -242,7 +240,7 @@ int test_codec_run(int K, int N, int T, int erasures_count, int seed)
         status = verify_buffers(cmp, buf, K, T) ? 0 : 1; // 0 = SUCCESS, 1 = MISMATCH
     }
 
-cleanup:
+    cleanup:
     for (int i = 0; i < K + N; i++) {
         reed_solomon_free(buf[i]);
         reed_solomon_free(cmp[i]);
@@ -254,8 +252,7 @@ cleanup:
 }
 
 // Runs a single RS encode/decode verification with explicit erasures mask
-int test_codec_explicit_erasures(int K, int N, int T, uint32_t erasure_mask)
-{
+int test_codec_explicit_erasures(int K, int N, int T, uint32_t erasure_mask) {
     if (K <= 0 || N <= 0 || T <= 0) {
         printf("invalid dimensions\n");
         return -1;
@@ -320,7 +317,7 @@ int test_codec_explicit_erasures(int K, int N, int T, uint32_t erasure_mask)
         status = verify_buffers(cmp, buf, K, T) ? 0 : 1; // 0 = SUCCESS, 1 = MISMATCH
     }
 
-cleanup:
+    cleanup:
     for (int i = 0; i < K + N; i++) {
         reed_solomon_free(buf[i]);
         reed_solomon_free(cmp[i]);
@@ -332,8 +329,7 @@ cleanup:
 }
 
 // 1. API Parameter Safety Tests
-static void run_api_safety_tests(void)
-{
+static void run_api_safety_tests(void) {
     printf("[API SAFETY] Running parameter checks...\n");
 
     // ds + ps > 255
@@ -360,8 +356,7 @@ static void run_api_safety_tests(void)
 }
 
 // 2. Decoder Failure Recovery Tests
-static void run_decoder_failure_tests(void)
-{
+static void run_decoder_failure_tests(void) {
     printf("[DECODER FAILURE] Testing too many erasures...\n");
     // K = 5, N = 3 (Parity = 3, so we can correct at most 3 erasures)
     // Erase 4 shards (should fail)
@@ -371,8 +366,7 @@ static void run_decoder_failure_tests(void)
 }
 
 // 3. Edge Case Bounds & Alignment Tests
-static void run_bounds_and_alignment_tests(void)
-{
+static void run_bounds_and_alignment_tests(void) {
     printf("[ALIGNMENT & TAILS] Testing non-aligned buffer sizes and SIMD boundary tails...\n");
 
     // Test sizes from 1 to 130 bytes to comprehensively cover all SIMD tail paths (NEON, AVX2, AVX-512)
@@ -381,7 +375,8 @@ static void run_bounds_and_alignment_tests(void)
         for (int e = 0; e <= 2; e++) {
             int res = test_codec_run(6, 2, T, e, T * 7 + e);
             if (res != 0) {
-                printf("[ALIGNMENT & TAILS] FAILED at T = %d, erasures = %d, res = %d\n", T, e, res);
+                printf("[ALIGNMENT & TAILS] FAILED at T = %d, erasures = %d, res = %d\n", T, e,
+                       res);
                 exit(1);
             }
         }
@@ -402,11 +397,15 @@ static void run_bounds_and_alignment_tests(void)
 }
 
 // 4. MDS Property Verification
-static void run_mds_property_tests(void)
-{
+static void run_mds_property_tests(void) {
     printf("[MDS PROPERTY] Verifying MDS property (any K shards can decode) for small K, N...\n");
     // Test pairs like (K=3, N=2), (K=4, N=3), (K=5, N=4)
-    int test_pairs[][2] = {{3, 2}, {4, 3}, {5, 4}, {6, 2}, {2, 6}, {4, 4}};
+    int test_pairs[][2] = {{3, 2},
+                           {4, 3},
+                           {5, 4},
+                           {6, 2},
+                           {2, 6},
+                           {4, 4}};
     int num_pairs = sizeof(test_pairs) / sizeof(test_pairs[0]);
     int T = 64; // arbitrary size
 
@@ -429,8 +428,7 @@ static void run_mds_property_tests(void)
     printf("[MDS PROPERTY] OK\n");
 }
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     for (int i = 0; i < 256; i++) {
         for (int j = 0; j < 256; j++) {
             if (i == 0 || j == 0) {
@@ -475,7 +473,8 @@ int main(int argc, char *argv[])
 
         int res = test_codec_run(K, N, T, e, seed + i);
         if (res != 0) {
-            printf("[RANDOM SEARCH] Mismatch or failure at K = %d, N = %d, T = %d, e = %d\n", K, N, T, e);
+            printf("[RANDOM SEARCH] Mismatch or failure at K = %d, N = %d, T = %d, e = %d\n", K, N,
+                   T, e);
             exit(1);
         }
     }

@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Jogar</string>
@@ -10,16 +9,10 @@
 Se você adicionou o jogo manualmente, verifique o título e limpe e atualize o banco de dados.
 
 Se o item selecionado for um aplicativo para desktop, não haverá detalhes para exibir.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Reboques</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC excluído</string>
@@ -415,4 +408,5 @@ O uso de software de área de trabalho remota também pode causar esse erro. Ten
     <string name="clear_translations">Isso irá limpar as traduções existentes, baixar o novo modelo e acionar a atualização do banco de dados. Tem certeza de que deseja limpar as traduções\?</string>
     <string name="clear_translations_title">Traduções claras</string>
     <string name="old_translation">Modelo de tradução antigo excluído</string>
+    <string name="confirm">OK</string>
 </resources>

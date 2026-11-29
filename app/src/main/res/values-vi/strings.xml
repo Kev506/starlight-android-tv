@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Chơi</string>
@@ -11,16 +10,10 @@
 Nếu bạn đã thêm trò chơi thủ công, vui lòng kiểm tra tiêu đề và cập nhật lại cơ sở dữ liệu.
 
 Nếu mục đã chọn là ứng dụng máy tính để bàn, sẽ không có thông tin chi tiết nào để hiển thị.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Trailer</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC đã bị xóa</string>
@@ -416,4 +409,5 @@ Sử dụng phần mềm máy tính từ xa cũng có thể gây ra lỗi này. 
     <string name="clear_translations">Thao tác này sẽ xóa các bản dịch hiện có, tải xuống mô hình mới và kích hoạt cập nhật cơ sở dữ liệu. Bạn có chắc chắn muốn xóa các bản dịch không\?</string>
     <string name="clear_translations_title">Bản dịch rõ ràng</string>
     <string name="old_translation">Mô hình dịch cũ đã bị xóa</string>
+    <string name="confirm">ĐƯỢC RỒI</string>
 </resources>

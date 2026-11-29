@@ -60,7 +60,7 @@ Java_com_starlight_binding_audio_NativeAc3Encoder_nativeCreate(
     encoder->codec_context->time_base = (AVRational) {1, sample_rate};
     av_channel_layout_default(&encoder->codec_context->ch_layout, channels);
     if (avcodec_open2(encoder->codec_context, codec, NULL) < 0 ||
-            encoder->codec_context->frame_size != 1536) {
+        encoder->codec_context->frame_size != 1536) {
         destroy_encoder(encoder);
         return 0;
     }
@@ -68,7 +68,7 @@ Java_com_starlight_binding_audio_NativeAc3Encoder_nativeCreate(
     encoder->frame->format = encoder->codec_context->sample_fmt;
     encoder->frame->sample_rate = sample_rate;
     if (av_channel_layout_copy(&encoder->frame->ch_layout,
-            &encoder->codec_context->ch_layout) < 0) {
+                               &encoder->codec_context->ch_layout) < 0) {
         destroy_encoder(encoder);
         return 0;
     }
@@ -91,7 +91,8 @@ Java_com_starlight_binding_audio_NativeAc3Encoder_nativeEncode(
     jlong input_capacity = (*env)->GetDirectBufferCapacity(env, input_buffer);
     jlong output_capacity = (*env)->GetDirectBufferCapacity(env, output_buffer);
     if (encoder == NULL || input == NULL || output == NULL || samples_per_channel != 1536 ||
-            input_capacity < 1536 * 6 || output_capacity < 2560) return -1;
+        input_capacity < 1536 * 6 || output_capacity < 2560)
+        return -1;
     if (av_frame_make_writable(encoder->frame) < 0) return -2;
 
     /* Moonlight decoder order and AV_CH_LAYOUT_5POINT1 are both FL FR FC LFE BL BR. */
@@ -124,14 +125,18 @@ Java_com_starlight_binding_audio_NativeAc3Encoder_nativeEncode(
 JNIEXPORT jint JNICALL
 Java_com_starlight_binding_audio_NativeAc3Encoder_nativeFlush(
         JNIEnv *env, jclass clazz, jlong handle, jobject output_buffer) {
-    (void) env; (void) clazz; (void) handle; (void) output_buffer;
+    (void) env;
+    (void) clazz;
+    (void) handle;
+    (void) output_buffer;
     return 0;
 }
 
 JNIEXPORT void JNICALL
 Java_com_starlight_binding_audio_NativeAc3Encoder_nativeReset(
         JNIEnv *env, jclass clazz, jlong handle) {
-    (void) env; (void) clazz;
+    (void) env;
+    (void) clazz;
     StarlightAc3Encoder *encoder = (StarlightAc3Encoder *) (intptr_t) handle;
     if (encoder != NULL) {
         avcodec_flush_buffers(encoder->codec_context);
@@ -142,7 +147,8 @@ Java_com_starlight_binding_audio_NativeAc3Encoder_nativeReset(
 JNIEXPORT void JNICALL
 Java_com_starlight_binding_audio_NativeAc3Encoder_nativeDestroy(
         JNIEnv *env, jclass clazz, jlong handle) {
-    (void) env; (void) clazz;
+    (void) env;
+    (void) clazz;
     destroy_encoder((StarlightAc3Encoder *) (intptr_t) handle);
 }
 
@@ -154,13 +160,13 @@ Java_com_starlight_binding_audio_NativeAc3Encoder_nativeGetBuildInfo(
 #if defined(__aarch64__)
             "arm64-v8a";
 #elif defined(__arm__)
-            "armeabi-v7a";
+    "armeabi-v7a";
 #elif defined(__x86_64__)
-            "x86_64";
+    "x86_64";
 #elif defined(__i386__)
-            "x86";
+    "x86";
 #else
-            "unknown";
+    "unknown";
 #endif
     char text[160];
     snprintf(text, sizeof(text),

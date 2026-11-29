@@ -9,8 +9,7 @@
 #include "oblas_lite.h"
 #include "rs.h"
 
-static void axpy(reed_solomon *rs, u8 *a, u8 *b, u8 u, int k)
-{
+static void axpy(reed_solomon *rs, u8 *a, u8 *b, u8 u, int k) {
     if (u == 0)
         return;
 
@@ -23,15 +22,13 @@ static void axpy(reed_solomon *rs, u8 *a, u8 *b, u8 u, int k)
     }
 }
 
-static void scal(reed_solomon *rs, u8 *a, u8 u, int k)
-{
+static void scal(reed_solomon *rs, u8 *a, u8 u, int k) {
     if (u < 2)
         return;
     rs->scal(a, u, k);
 }
 
-static void gemm(reed_solomon *rs, u8 *a, u8 **b, u8 **c, int n, int k, int m)
-{
+static void gemm(reed_solomon *rs, u8 *a, u8 **b, u8 **c, int n, int k, int m) {
     int ci = 0;
     for (int row = 0; row < n; row++, ci++) {
         u8 *ap = a + (row * k);
@@ -54,8 +51,8 @@ static void gemm(reed_solomon *rs, u8 *a, u8 **b, u8 **c, int n, int k, int m)
     }
 }
 
-static int invert_mat(reed_solomon *rs, u8 *src, u8 *wrk, u8 **dst, int V0, int K, int T, u8 *c, u8 *d)
-{
+static int
+invert_mat(reed_solomon *rs, u8 *src, u8 *wrk, u8 **dst, int V0, int K, int T, u8 *c, u8 *d) {
     int V0b = V0, W = K - V0;
     u8 u = 0;
     for (int i = 0; i < W; i++) {
@@ -90,18 +87,17 @@ static int invert_mat(reed_solomon *rs, u8 *src, u8 *wrk, u8 **dst, int V0, int 
     return 0;
 }
 
-void reed_solomon_init(void)
-{
+void reed_solomon_init(void) {
 }
 
-reed_solomon *reed_solomon_new_static(void *buf, size_t len, int ds, int ps)
-{
+reed_solomon *reed_solomon_new_static(void *buf, size_t len, int ds, int ps) {
     if (!buf)
         return NULL;
 
-    reed_solomon *rs = (reed_solomon *)buf;
+    reed_solomon *rs = (reed_solomon *) buf;
 
-    if (ds <= 0 || ds > DATA_SHARDS_MAX || ps <= 0 || ps > DATA_SHARDS_MAX || (ds + ps) > DATA_SHARDS_MAX)
+    if (ds <= 0 || ds > DATA_SHARDS_MAX || ps <= 0 || ps > DATA_SHARDS_MAX ||
+        (ds + ps) > DATA_SHARDS_MAX)
         return NULL;
 
     if (len < reed_solomon_bufsize(ds, ps))
@@ -129,9 +125,9 @@ reed_solomon *reed_solomon_new_static(void *buf, size_t len, int ds, int ps)
     return rs;
 }
 
-reed_solomon *reed_solomon_new(int ds, int ps)
-{
-    if (ds <= 0 || ds > DATA_SHARDS_MAX || ps <= 0 || ps > DATA_SHARDS_MAX || (ds + ps) > DATA_SHARDS_MAX)
+reed_solomon *reed_solomon_new(int ds, int ps) {
+    if (ds <= 0 || ds > DATA_SHARDS_MAX || ps <= 0 || ps > DATA_SHARDS_MAX ||
+        (ds + ps) > DATA_SHARDS_MAX)
         return NULL;
 
     struct oblas_impl impl;
@@ -146,29 +142,26 @@ reed_solomon *reed_solomon_new(int ds, int ps)
         return NULL;
     }
 
-    return (reed_solomon *)buf;
+    return (reed_solomon *) buf;
 }
 
-void reed_solomon_release(reed_solomon *rs)
-{
+void reed_solomon_release(reed_solomon *rs) {
     if (rs)
         obl_free(rs);
 }
 
-int reed_solomon_padded_size(int bs)
-{
+int reed_solomon_padded_size(int bs) {
     if (!bs)
         return 0;
     struct oblas_impl impl;
     oblas_get_impl(&impl);
     if (impl.align_size > 1) {
-        return (int)((bs + impl.align_size - 1) & ~(impl.align_size - 1));
+        return (int) ((bs + impl.align_size - 1) & ~(impl.align_size - 1));
     }
     return bs;
 }
 
-void *reed_solomon_aligned_alloc(size_t size)
-{
+void *reed_solomon_aligned_alloc(size_t size) {
     struct oblas_impl impl;
     oblas_get_impl(&impl);
     size_t padded = size;
@@ -178,13 +171,11 @@ void *reed_solomon_aligned_alloc(size_t size)
     return obl_alloc(1, padded, impl.align_size);
 }
 
-void reed_solomon_free(void *ptr)
-{
+void reed_solomon_free(void *ptr) {
     obl_free(ptr);
 }
 
-int reed_solomon_decode(reed_solomon *rs, u8 **data, u8 *marks, int nr_shards, int bs)
-{
+int reed_solomon_decode(reed_solomon *rs, u8 **data, u8 *marks, int nr_shards, int bs) {
     if (!rs || !data || !marks || nr_shards < rs->ts || bs <= 0)
         return -1;
 
@@ -219,8 +210,7 @@ int reed_solomon_decode(reed_solomon *rs, u8 **data, u8 *marks, int nr_shards, i
     return 0;
 }
 
-int reed_solomon_encode(reed_solomon *rs, u8 **shards, int nr_shards, int bs)
-{
+int reed_solomon_encode(reed_solomon *rs, u8 **shards, int nr_shards, int bs) {
     if (!rs || !shards || nr_shards < rs->ts || bs <= 0)
         return -1;
 

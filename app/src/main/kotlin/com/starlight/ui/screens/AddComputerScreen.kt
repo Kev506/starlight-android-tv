@@ -295,7 +295,7 @@ fun AddComputerScreenContent(
                         },
                     content = {
                         Text(
-                            stringResource(id = android.R.string.ok).uppercase(),
+                            stringResource(id = R.string.confirm).uppercase(),
                             fontSize = 14.sp,
                             color = White,
                             textAlign = TextAlign.Center,
@@ -329,13 +329,14 @@ fun AddComputerScreenContent(
                                 dialogTitle = stringResource(R.string.conn_error_title),
                                 dialogText = it,
                                 icon = it1,
-                                confirm = stringResource(android.R.string.ok),
+                                confirm = stringResource(R.string.confirm),
                                 dismiss = stringResource(R.string.help),
                                 neutral = "",
                                 isNeutralRequired = false,
                                 isCancelRequired = true,
                                 onNeutralRequest = { /* Nothing to do here */ },
-                                dismissOnBackPress = true
+                                dismissOnBackPress = true,
+                                viewModel = viewModel
                             )
                         }
                     }
@@ -347,7 +348,8 @@ fun AddComputerScreenContent(
                         title = stringResource(R.string.title_add_pc),
                         message = stringResource(R.string.msg_add_pc),
                         icon = R.drawable.baseline_add_to_queue_24,
-                        onDismissRequest = { viewModel.setLoaderValue(false) }
+                        onDismissRequest = { viewModel.setLoaderValue(false) },
+                        viewModel = viewModel
                     )
                 }
             }

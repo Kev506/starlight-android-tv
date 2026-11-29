@@ -79,8 +79,8 @@ import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.warning
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.Starlight.Companion.dataStore
-import com.starlight.utils.Starlight.Companion.isTvDevice
-import com.starlight.utils.Starlight.Companion.quitGameJob
+import com.starlight.utils.isTvDevice
+import com.starlight.utils.quitGameJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -603,7 +603,7 @@ class GameScreenHelper(
         viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
         viewModel.setIsCancelRequired(false)
         viewModel.setIsNeutralRequired(false)
-        viewModel.setConfirmButtonLabel(activity.getString(android.R.string.ok))
+        viewModel.setConfirmButtonLabel(activity.getString(R.string.confirm))
         viewModel.setIsError(true)
     }
 
@@ -708,7 +708,8 @@ class GameScreenHelper(
 
     // Helper function to update the PiP auto-enter state
     private fun updatePipAutoEnter() {
-        val autoEnter = !isTvDevice() && dataStoreConfiguration.enablePip && connected && suppressPipRefCount == 0
+        val autoEnter =
+            !isTvDevice() && dataStoreConfiguration.enablePip && connected && suppressPipRefCount == 0
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             activity.setPictureInPictureParams(getPictureInPictureParams(autoEnter))
@@ -2007,7 +2008,7 @@ class GameScreenHelper(
                     viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
                     viewModel.setIsCancelRequired(false)
                     viewModel.setIsNeutralRequired(false)
-                    viewModel.setConfirmButtonLabel(activity.getString(android.R.string.ok))
+                    viewModel.setConfirmButtonLabel(activity.getString(R.string.confirm))
                     viewModel.setIsError(true)
                 }
             }
@@ -2073,7 +2074,7 @@ class GameScreenHelper(
         viewModel.setDialogImage(R.drawable.baseline_report_gmailerrorred_24)
         viewModel.setIsCancelRequired(false)
         viewModel.setIsNeutralRequired(false)
-        viewModel.setConfirmButtonLabel(activity.getString(android.R.string.ok))
+        viewModel.setConfirmButtonLabel(activity.getString(R.string.confirm))
         viewModel.setIsError(true)
     }
 

@@ -21,10 +21,12 @@ object InputCaptureManager {
                     targetView = view
                 )
             }
+
             !ShieldCaptureProvider.isCaptureProviderSupported -> {
                 info(TAG + "Using NVIDIA mouse capture extension")
                 ShieldCaptureProvider(activity)
             }
+
             AndroidPointerIconCaptureProvider.isCaptureProviderSupported -> {
                 // Android N's native capture can't capture over system UI elements
                 // so we want to only use it if there's no other option.
@@ -34,6 +36,7 @@ object InputCaptureManager {
                     targetView = view
                 )
             }
+
             else -> {
                 info(TAG + "Mouse capture not available")
                 NullCaptureProvider()

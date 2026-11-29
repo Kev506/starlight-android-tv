@@ -106,57 +106,57 @@ typedef struct {
 typedef struct ossl_hpke_ctx_st OSSL_HPKE_CTX;
 
 OSSL_HPKE_CTX *OSSL_HPKE_CTX_new(int mode, OSSL_HPKE_SUITE suite, int role,
-    OSSL_LIB_CTX *libctx, const char *propq);
+                                 OSSL_LIB_CTX *libctx, const char *propq);
 void OSSL_HPKE_CTX_free(OSSL_HPKE_CTX *ctx);
 
 int OSSL_HPKE_encap(OSSL_HPKE_CTX *ctx,
-    unsigned char *enc, size_t *enclen,
-    const unsigned char *pub, size_t publen,
-    const unsigned char *info, size_t infolen);
+                    unsigned char *enc, size_t *enclen,
+                    const unsigned char *pub, size_t publen,
+                    const unsigned char *info, size_t infolen);
 int OSSL_HPKE_seal(OSSL_HPKE_CTX *ctx,
-    unsigned char *ct, size_t *ctlen,
-    const unsigned char *aad, size_t aadlen,
-    const unsigned char *pt, size_t ptlen);
+                   unsigned char *ct, size_t *ctlen,
+                   const unsigned char *aad, size_t aadlen,
+                   const unsigned char *pt, size_t ptlen);
 
 int OSSL_HPKE_keygen(OSSL_HPKE_SUITE suite,
-    unsigned char *pub, size_t *publen, EVP_PKEY **priv,
-    const unsigned char *ikm, size_t ikmlen,
-    OSSL_LIB_CTX *libctx, const char *propq);
+                     unsigned char *pub, size_t *publen, EVP_PKEY **priv,
+                     const unsigned char *ikm, size_t ikmlen,
+                     OSSL_LIB_CTX *libctx, const char *propq);
 int OSSL_HPKE_decap(OSSL_HPKE_CTX *ctx,
-    const unsigned char *enc, size_t enclen,
-    EVP_PKEY *recippriv,
-    const unsigned char *info, size_t infolen);
+                    const unsigned char *enc, size_t enclen,
+                    EVP_PKEY *recippriv,
+                    const unsigned char *info, size_t infolen);
 int OSSL_HPKE_open(OSSL_HPKE_CTX *ctx,
-    unsigned char *pt, size_t *ptlen,
-    const unsigned char *aad, size_t aadlen,
-    const unsigned char *ct, size_t ctlen);
+                   unsigned char *pt, size_t *ptlen,
+                   const unsigned char *aad, size_t aadlen,
+                   const unsigned char *ct, size_t ctlen);
 
 int OSSL_HPKE_export(OSSL_HPKE_CTX *ctx,
-    unsigned char *secret,
-    size_t secretlen,
-    const unsigned char *label,
-    size_t labellen);
+                     unsigned char *secret,
+                     size_t secretlen,
+                     const unsigned char *label,
+                     size_t labellen);
 
 int OSSL_HPKE_CTX_set1_authpriv(OSSL_HPKE_CTX *ctx, EVP_PKEY *priv);
 int OSSL_HPKE_CTX_set1_authpub(OSSL_HPKE_CTX *ctx,
-    const unsigned char *pub,
-    size_t publen);
+                               const unsigned char *pub,
+                               size_t publen);
 int OSSL_HPKE_CTX_set1_psk(OSSL_HPKE_CTX *ctx,
-    const char *pskid,
-    const unsigned char *psk, size_t psklen);
+                           const char *pskid,
+                           const unsigned char *psk, size_t psklen);
 
 int OSSL_HPKE_CTX_set1_ikme(OSSL_HPKE_CTX *ctx,
-    const unsigned char *ikme, size_t ikmelen);
+                            const unsigned char *ikme, size_t ikmelen);
 
 int OSSL_HPKE_CTX_set_seq(OSSL_HPKE_CTX *ctx, uint64_t seq);
 int OSSL_HPKE_CTX_get_seq(OSSL_HPKE_CTX *ctx, uint64_t *seq);
 
 int OSSL_HPKE_suite_check(OSSL_HPKE_SUITE suite);
 int OSSL_HPKE_get_grease_value(const OSSL_HPKE_SUITE *suite_in,
-    OSSL_HPKE_SUITE *suite,
-    unsigned char *enc, size_t *enclen,
-    unsigned char *ct, size_t ctlen,
-    OSSL_LIB_CTX *libctx, const char *propq);
+                               OSSL_HPKE_SUITE *suite,
+                               unsigned char *enc, size_t *enclen,
+                               unsigned char *ct, size_t ctlen,
+                               OSSL_LIB_CTX *libctx, const char *propq);
 int OSSL_HPKE_str2suite(const char *str, OSSL_HPKE_SUITE *suite);
 size_t OSSL_HPKE_get_ciphertext_size(OSSL_HPKE_SUITE suite, size_t clearlen);
 size_t OSSL_HPKE_get_public_encap_size(OSSL_HPKE_SUITE suite);

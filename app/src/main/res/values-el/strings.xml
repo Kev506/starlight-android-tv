@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Παίζω</string>
@@ -10,16 +9,10 @@
 
 Εάν προσθέσατε το παιχνίδι χειροκίνητα, ελέγξτε τον τίτλο και ενημερώστε εκκαθαριστικά τη βάση δεδομένων.
 Εάν το επιλεγμένο στοιχείο είναι μια εφαρμογή για υπολογιστή, δεν θα υπάρχουν λεπτομέρειες προς εμφάνιση.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Ρυμουλκούμενα</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">Ο υπολογιστής διαγράφηκε</string>
@@ -415,4 +408,5 @@
     <string name="clear_translations">Αυτό θα διαγράψει τις μεταφράσεις που υπάρχουν, θα κατεβάσει το νέο μοντέλο και θα ενεργοποιήσει την ενημέρωση της βάσης δεδομένων. Είστε βέβαιοι ότι θέλετε να διαγράψετε τις μεταφράσεις;</string>
     <string name="clear_translations_title">Σαφείς Μεταφράσεις</string>
     <string name="old_translation">Το παλιό μοντέλο μετάφρασης διαγράφηκε</string>
+    <string name="confirm">ΕΝΤΑΞΕΙ</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Text
+import com.starlight.models.MainViewModel
 
 /**
  * Created by Kevin Andrews on 04/02/2026.
@@ -35,11 +36,15 @@ fun ProgressDialog(
     title: String,
     message: String,
     onDismissRequest: () -> Unit,
-    icon: Int?
+    icon: Int?,
+    viewModel: MainViewModel
 ) {
+    viewModel.setShowDialog(true)
+
     Dialog(
         onDismissRequest = {
             onDismissRequest()
+            viewModel.setShowDialog(false)
         },
         properties = DialogProperties(
             usePlatformDefaultWidth = true,

@@ -30,10 +30,9 @@ typedef SOCKET ENetSocket;
 #define ENET_NET_TO_HOST_16(value) (ntohs (value))
 #define ENET_NET_TO_HOST_32(value) (ntohl (value))
 
-typedef struct
-{
+typedef struct {
     size_t dataLength;
-    void * data;
+    void *data;
 } ENetBuffer;
 
 #define ENET_CALLBACK __cdecl

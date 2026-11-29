@@ -90,8 +90,10 @@ abstract class VirtualControllerElement protected constructor(
         return when (virtualController.controllerMode) {
             VirtualController.ControllerMode.MoveButtons ->
                 configMoveColor
+
             VirtualController.ControllerMode.ResizeButtons ->
                 configResizeColor
+
             else -> normalColor
         }
     }

@@ -7,7 +7,10 @@ import android.view.PointerIcon
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 
-open class AndroidPointerIconCaptureProvider(activity: AppCompatActivity, private val targetView: View) :
+open class AndroidPointerIconCaptureProvider(
+    activity: AppCompatActivity,
+    private val targetView: View
+) :
     InputCaptureProvider() {
 
     private val context: Context = activity

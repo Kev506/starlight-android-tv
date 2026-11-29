@@ -237,7 +237,7 @@ class AddComputerHelper(
     }
 
     // Start Add Job
-    private fun startAddJob()  {
+    private fun startAddJob() {
         addComputerJob = applicationScope.launch {
             while (isActive) {
                 try {

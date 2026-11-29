@@ -43,7 +43,7 @@ class RelativeTouchContext(
 
     // Indexed by MouseButtonPacket.BUTTON_XXX - 1
     private val buttonUpActions = arrayOf(
-        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT) } ,
+        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT) },
         { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_MIDDLE) },
         { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT) },
         { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_X1) },

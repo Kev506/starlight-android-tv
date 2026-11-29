@@ -25,7 +25,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -53,24 +52,26 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
-fun MainNavigation() {
+fun MainNavigation(viewModel: MainViewModel) {
 
     val activity = LocalActivity.current as AppCompatActivity
-    val viewModel = viewModel<MainViewModel>()
     val refreshId by viewModel.refreshId.observeAsState(0)
+    val showDialog by viewModel.showDialog.observeAsState(false)
     val navController = rememberNavController()
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
     viewModel.setNavController(navController)
 
-    val tvBringIntoViewSpec = remember {
+    val tvBringIntoViewSpec = remember(showDialog) {
         object : BringIntoViewSpec {
             override fun calculateScrollDistance(
                 offset: Float,
                 size: Float,
                 containerSize: Float
             ): Float {
+                if (showDialog || containerSize <= 0f) return 0f
+
                 val targetCenter = containerSize / 2f
                 val currentCenter = offset + (size / 2f)
                 return currentCenter - targetCenter
@@ -278,7 +279,7 @@ fun MainNavigation() {
             config?.let { currentConfig ->
                 if (currentConfig.favSelectedPosition != 0) {
                     LaunchedEffect(Unit) {
-                       coroutineScope.launch(Dispatchers.IO) {
+                        coroutineScope.launch(Dispatchers.IO) {
                             activity.dataStore.edit { preferences ->
                                 preferences[intPreferencesKey(KEY_FAV_SELECTED_POSITION)] = 0
                             }
@@ -287,7 +288,7 @@ fun MainNavigation() {
                 }
                 if (currentConfig.selectedPosition != 0) {
                     LaunchedEffect(Unit) {
-                       coroutineScope.launch(Dispatchers.IO) {
+                        coroutineScope.launch(Dispatchers.IO) {
                             activity.dataStore.edit { preferences ->
                                 preferences[intPreferencesKey(KEY_SELECTED_POSITION)] = 0
                             }

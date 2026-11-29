@@ -11,8 +11,8 @@ typedef struct RTPFEC_QUEUE_ENTRY {
     uint64_t receiveTimeMs;
     uint32_t presentationTimeMs;
 
-    struct RTPFEC_QUEUE_ENTRY* next;
-    struct RTPFEC_QUEUE_ENTRY* prev;
+    struct RTPFEC_QUEUE_ENTRY *next;
+    struct RTPFEC_QUEUE_ENTRY *prev;
 } RTPFEC_QUEUE_ENTRY, *PRTPFEC_QUEUE_ENTRY;
 
 typedef struct RTPFEC_QUEUE_LIST {
@@ -46,8 +46,12 @@ typedef struct RTP_FEC_QUEUE {
 #define RTPF_RET_REJECTED  1
 
 void RtpfInitializeQueue(PRTP_FEC_QUEUE queue);
+
 void RtpfCleanupQueue(PRTP_FEC_QUEUE queue);
-int RtpfAddPacket(PRTP_FEC_QUEUE queue, PRTP_PACKET packet, int length, PRTPFEC_QUEUE_ENTRY packetEntry);
+
+int RtpfAddPacket(PRTP_FEC_QUEUE queue, PRTP_PACKET packet, int length,
+                  PRTPFEC_QUEUE_ENTRY packetEntry);
+
 void RtpfSubmitQueuedPackets(PRTP_FEC_QUEUE queue);
 
 #pragma clang diagnostic pop

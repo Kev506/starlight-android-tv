@@ -173,26 +173,26 @@ class AndroidCryptoProvider(c: Context) : StarlightCryptoProvider {
     override val clientCertificate: X509Certificate?
         @Synchronized
         get() {
-                // Return a loaded cert if we have one
-                if (cert != null) {
-                    return cert
-                }
-
-                // No loaded cert yet, let's see if we have one on disk
-                if (loadCertKeyPair()) {
-                    // Got one
-                    return cert
-                }
-
-                // Try to generate a new key pair
-                if (!generateCertKeyPair()) {
-                    // Failed
-                    return null
-                }
-
-                // Load the generated pair
-                loadCertKeyPair()
+            // Return a loaded cert if we have one
+            if (cert != null) {
                 return cert
+            }
+
+            // No loaded cert yet, let's see if we have one on disk
+            if (loadCertKeyPair()) {
+                // Got one
+                return cert
+            }
+
+            // Try to generate a new key pair
+            if (!generateCertKeyPair()) {
+                // Failed
+                return null
+            }
+
+            // Load the generated pair
+            loadCertKeyPair()
+            return cert
         }
 
     override val clientPrivateKey: PrivateKey?

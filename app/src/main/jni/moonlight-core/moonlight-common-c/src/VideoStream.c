@@ -55,8 +55,8 @@ void destroyVideoStream(void) {
 }
 
 // UDP Ping proc
-static void VideoPingThreadProc(void* context) {
-    char legacyPingData[] = { 0x50, 0x49, 0x4E, 0x47 };
+static void VideoPingThreadProc(void *context) {
+    char legacyPingData[] = {0x50, 0x49, 0x4E, 0x47};
     LC_SOCKADDR saddr;
 
     LC_ASSERT(VideoPortNumber != 0);
@@ -74,10 +74,11 @@ static void VideoPingThreadProc(void* context) {
             pingCount++;
             VideoPingPayload.sequenceNumber = BE32(pingCount);
 
-            sendto(rtpSocket, (char*)&VideoPingPayload, sizeof(VideoPingPayload), 0, (struct sockaddr*)&saddr, AddrLen);
-        }
-        else {
-            sendto(rtpSocket, legacyPingData, sizeof(legacyPingData), 0, (struct sockaddr*)&saddr, AddrLen);
+            sendto(rtpSocket, (char *) &VideoPingPayload, sizeof(VideoPingPayload), 0,
+                   (struct sockaddr *) &saddr, AddrLen);
+        } else {
+            sendto(rtpSocket, legacyPingData, sizeof(legacyPingData), 0, (struct sockaddr *) &saddr,
+                   AddrLen);
         }
 
         PltSleepMsInterruptible(&udpPingThread, 500);
@@ -85,11 +86,11 @@ static void VideoPingThreadProc(void* context) {
 }
 
 // Receive thread proc
-static void VideoReceiveThreadProc(void* context) {
+static void VideoReceiveThreadProc(void *context) {
     int err;
     int bufferSize, receiveSize, decryptedSize, minSize;
-    char* buffer;
-    char* encryptedBuffer;
+    char *buffer;
+    char *encryptedBuffer;
     int queueStatus;
     bool useSelect;
     int waitingForVideoMs;
@@ -97,30 +98,30 @@ static void VideoReceiveThreadProc(void* context) {
 
     encrypted = (EncryptionFeaturesEnabled & SS_ENC_VIDEO) != 0;
     decryptedSize = StreamConfig.packetSize + MAX_RTP_HEADER_SIZE;
-    minSize = sizeof(RTP_PACKET) + ((EncryptionFeaturesEnabled & SS_ENC_VIDEO) ? sizeof(ENC_VIDEO_HEADER) : 0);
-    receiveSize = decryptedSize + ((EncryptionFeaturesEnabled & SS_ENC_VIDEO) ? sizeof(ENC_VIDEO_HEADER) : 0);
+    minSize = sizeof(RTP_PACKET) +
+              ((EncryptionFeaturesEnabled & SS_ENC_VIDEO) ? sizeof(ENC_VIDEO_HEADER) : 0);
+    receiveSize = decryptedSize +
+                  ((EncryptionFeaturesEnabled & SS_ENC_VIDEO) ? sizeof(ENC_VIDEO_HEADER) : 0);
     bufferSize = decryptedSize + sizeof(RTPV_QUEUE_ENTRY);
     buffer = NULL;
 
     if (setNonFatalRecvTimeoutMs(rtpSocket, UDP_RECV_POLL_TIMEOUT_MS) < 0) {
         // SO_RCVTIMEO failed, so use select() to wait
         useSelect = true;
-    }
-    else {
+    } else {
         // SO_RCVTIMEO timeout set for recv()
         useSelect = false;
     }
 
     // Allocate a staging buffer to use for each received packet
     if (encrypted) {
-        encryptedBuffer = (char*)malloc(receiveSize);
+        encryptedBuffer = (char *) malloc(receiveSize);
         if (encryptedBuffer == NULL) {
             Limelog("Video Receive: malloc() failed\n");
             ListenerCallbacks.connectionTerminated(-1);
             return;
         }
-    }
-    else {
+    } else {
         encryptedBuffer = NULL;
     }
 
@@ -129,7 +130,7 @@ static void VideoReceiveThreadProc(void* context) {
         PRTP_PACKET packet;
 
         if (buffer == NULL) {
-            buffer = (char*)malloc(bufferSize);
+            buffer = (char *) malloc(bufferSize);
             if (buffer == NULL) {
                 Limelog("Video Receive: malloc() failed\n");
                 ListenerCallbacks.connectionTerminated(-1);
@@ -142,11 +143,10 @@ static void VideoReceiveThreadProc(void* context) {
                             receiveSize,
                             useSelect);
         if (err < 0) {
-            Limelog("Video Receive: recvUdpSocket() failed: %d\n", (int)LastSocketError());
+            Limelog("Video Receive: recvUdpSocket() failed: %d\n", (int) LastSocketError());
             ListenerCallbacks.connectionTerminated(LastSocketFail());
             break;
-        }
-        else if  (err == 0) {
+        } else if (err == 0) {
             if (!receivedDataFromPeer) {
                 // If we wait many seconds without ever receiving a video packet,
                 // assume something is broken and terminate the connection.
@@ -186,7 +186,7 @@ static void VideoReceiveThreadProc(void* context) {
 
         // Decrypt the packet into the buffer if encryption is enabled
         if (encrypted) {
-            PENC_VIDEO_HEADER encHeader = (PENC_VIDEO_HEADER)encryptedBuffer;
+            PENC_VIDEO_HEADER encHeader = (PENC_VIDEO_HEADER) encryptedBuffer;
 
             // If this frame is below our current frame number, discard it before decryption
             // to save CPU cycles decrypting FEC shards for a frame we already reassembled.
@@ -209,28 +209,32 @@ static void VideoReceiveThreadProc(void* context) {
             // couldn't already do. If they're not on-link, we just throw their malicious
             // traffic away (as mentioned in the paragraph above) and continue accepting
             // legitmate video traffic.
-            if (encHeader->frameNumber && LE32(encHeader->frameNumber) < RtpvGetCurrentFrameNumber(&rtpQueue)) {
+            if (encHeader->frameNumber &&
+                LE32(encHeader->frameNumber) < RtpvGetCurrentFrameNumber(&rtpQueue)) {
                 continue;
             }
 
             if (!PltDecryptMessage(decryptionCtx, ALGORITHM_AES_GCM, 0,
-                                   (unsigned char*)StreamConfig.remoteInputAesKey, sizeof(StreamConfig.remoteInputAesKey),
+                                   (unsigned char *) StreamConfig.remoteInputAesKey,
+                                   sizeof(StreamConfig.remoteInputAesKey),
                                    encHeader->iv, sizeof(encHeader->iv),
                                    encHeader->tag, sizeof(encHeader->tag),
-                                   ((unsigned char*)(encHeader + 1)), err - sizeof(ENC_VIDEO_HEADER), // The ciphertext is after the header
-                                   (unsigned char*)buffer, &err)) {
+                                   ((unsigned char *) (encHeader + 1)), err -
+                                                                        sizeof(ENC_VIDEO_HEADER), // The ciphertext is after the header
+                                   (unsigned char *) buffer, &err)) {
                 Limelog("Failed to decrypt video packet!\n");
                 continue;
             }
         }
 
         // Convert fields to host byte-order
-        packet = (PRTP_PACKET)&buffer[0];
+        packet = (PRTP_PACKET) &buffer[0];
         packet->sequenceNumber = BE16(packet->sequenceNumber);
         packet->timestamp = BE32(packet->timestamp);
         packet->ssrc = BE32(packet->ssrc);
 
-        queueStatus = RtpvAddPacket(&rtpQueue, packet, err, (PRTPV_QUEUE_ENTRY)&buffer[decryptedSize]);
+        queueStatus = RtpvAddPacket(&rtpQueue, packet, err,
+                                    (PRTPV_QUEUE_ENTRY) &buffer[decryptedSize]);
 
         if (queueStatus == RTPF_RET_QUEUED) {
             // The queue owns the buffer
@@ -253,7 +257,7 @@ void notifyKeyFrameReceived(void) {
 }
 
 // Decoder thread proc
-static void VideoDecoderThreadProc(void* context) {
+static void VideoDecoderThreadProc(void *context) {
     while (!PltIsThreadInterrupted(&decoderThread)) {
         VIDEO_FRAME_HANDLE frameHandle;
         PDECODE_UNIT decodeUnit;
@@ -290,7 +294,8 @@ void stopVideoStream(void) {
 
     PltInterruptThread(&udpPingThread);
     PltInterruptThread(&receiveThread);
-    if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+    if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) ==
+        0) {
         PltInterruptThread(&decoderThread);
     }
 
@@ -300,7 +305,8 @@ void stopVideoStream(void) {
 
     PltJoinThread(&udpPingThread);
     PltJoinThread(&receiveThread);
-    if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+    if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) ==
+        0) {
         PltJoinThread(&decoderThread);
     }
 
@@ -317,7 +323,7 @@ void stopVideoStream(void) {
 }
 
 // Start the video stream
-int startVideoStream(void* rendererContext, int drFlags) {
+int startVideoStream(void *rendererContext, int drFlags) {
     int err;
 
     firstFrameSocket = INVALID_SOCKET;
@@ -332,7 +338,8 @@ int startVideoStream(void* rendererContext, int drFlags) {
     }
 
     rtpSocket = bindUdpSocket(RemoteAddr.ss_family, &LocalAddr, AddrLen,
-                              RTP_RECV_PACKETS_BUFFERED * (StreamConfig.packetSize + MAX_RTP_HEADER_SIZE),
+                              RTP_RECV_PACKETS_BUFFERED *
+                              (StreamConfig.packetSize + MAX_RTP_HEADER_SIZE),
                               SOCK_QOS_TYPE_VIDEO);
     if (rtpSocket == INVALID_SOCKET) {
         VideoCallbacks.cleanup();
@@ -349,7 +356,8 @@ int startVideoStream(void* rendererContext, int drFlags) {
         return err;
     }
 
-    if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+    if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) ==
+        0) {
         err = PltCreateThread("VideoDec", VideoDecoderThreadProc, NULL, &decoderThread);
         if (err != 0) {
             VideoCallbacks.stop();
@@ -369,11 +377,13 @@ int startVideoStream(void* rendererContext, int drFlags) {
             VideoCallbacks.stop();
             stopVideoDepacketizer();
             PltInterruptThread(&receiveThread);
-            if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+            if ((VideoCallbacks.capabilities &
+                 (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
                 PltInterruptThread(&decoderThread);
             }
             PltJoinThread(&receiveThread);
-            if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+            if ((VideoCallbacks.capabilities &
+                 (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
                 PltJoinThread(&decoderThread);
             }
             closeSocket(rtpSocket);
@@ -389,11 +399,13 @@ int startVideoStream(void* rendererContext, int drFlags) {
         VideoCallbacks.stop();
         stopVideoDepacketizer();
         PltInterruptThread(&receiveThread);
-        if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+        if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) ==
+            0) {
             PltInterruptThread(&decoderThread);
         }
         PltJoinThread(&receiveThread);
-        if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) == 0) {
+        if ((VideoCallbacks.capabilities & (CAPABILITY_DIRECT_SUBMIT | CAPABILITY_PULL_RENDERER)) ==
+            0) {
             PltJoinThread(&decoderThread);
         }
         closeSocket(rtpSocket);
@@ -417,7 +429,8 @@ int startVideoStream(void* rendererContext, int drFlags) {
     return 0;
 }
 
-const RTP_VIDEO_STATS* LiGetRTPVideoStats(void) {
+const RTP_VIDEO_STATS *LiGetRTPVideoStats(void) {
     return &rtpQueue.stats;
 }
+
 #pragma clang diagnostic pop

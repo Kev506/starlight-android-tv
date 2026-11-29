@@ -24,11 +24,11 @@ typedef struct AUDIO_FEC_HEADER {
 } AUDIO_FEC_HEADER, *PAUDIO_FEC_HEADER;
 
 typedef struct RTPA_FEC_BLOCK {
-    struct RTPA_FEC_BLOCK* prev;
-    struct RTPA_FEC_BLOCK* next;
+    struct RTPA_FEC_BLOCK *prev;
+    struct RTPA_FEC_BLOCK *next;
 
     PRTP_PACKET dataPackets[RTPA_DATA_SHARDS];
-    uint8_t* fecPackets[RTPA_FEC_SHARDS];
+    uint8_t *fecPackets[RTPA_FEC_SHARDS];
     uint8_t marks[RTPA_TOTAL_SHARDS];
 
     AUDIO_FEC_HEADER fecHeader;
@@ -51,7 +51,7 @@ typedef struct RTP_AUDIO_QUEUE {
     PRTPA_FEC_BLOCK blockHead;
     PRTPA_FEC_BLOCK blockTail;
 
-    reed_solomon* rs;
+    reed_solomon *rs;
 
     PRTPA_FEC_BLOCK freeBlockHead;
     uint16_t freeBlockCount;
@@ -76,6 +76,10 @@ typedef struct RTP_AUDIO_QUEUE {
 #define RTPQ_HANDLE_NOW(x)      ((x) == RTPQ_RET_HANDLE_NOW)
 
 void RtpaInitializeQueue(PRTP_AUDIO_QUEUE queue);
+
 void RtpaCleanupQueue(PRTP_AUDIO_QUEUE queue);
+
 int RtpaAddPacket(PRTP_AUDIO_QUEUE queue, PRTP_PACKET packet, uint16_t length);
-PRTP_PACKET RtpaGetQueuedPacket(PRTP_AUDIO_QUEUE queue, uint16_t customHeaderLength, uint16_t* length);
+
+PRTP_PACKET
+RtpaGetQueuedPacket(PRTP_AUDIO_QUEUE queue, uint16_t customHeaderLength, uint16_t *length);

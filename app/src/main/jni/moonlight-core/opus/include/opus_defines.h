@@ -78,15 +78,15 @@ extern "C" {
 #endif
 
 # if !defined(OPUS_GNUC_PREREQ)
-#  if defined(__GNUC__)&&defined(__GNUC_MINOR__)
-#   define OPUS_GNUC_PREREQ(_maj,_min) \
+#  if defined(__GNUC__) && defined(__GNUC_MINOR__)
+#   define OPUS_GNUC_PREREQ(_maj, _min) \
  ((__GNUC__<<16)+__GNUC_MINOR__>=((_maj)<<16)+(_min))
 #  else
 #   define OPUS_GNUC_PREREQ(_maj,_min) 0
 #  endif
 # endif
 
-#if (!defined(__STDC_VERSION__) || (__STDC_VERSION__ < 199901L) )
+#if (!defined(__STDC_VERSION__) || (__STDC_VERSION__ < 199901L))
 # if OPUS_GNUC_PREREQ(3,0)
 #  define OPUS_RESTRICT __restrict__
 # elif (defined(_MSC_VER) && _MSC_VER >= 1400)
@@ -98,7 +98,7 @@ extern "C" {
 # define OPUS_RESTRICT restrict
 #endif
 
-#if (!defined(__STDC_VERSION__) || (__STDC_VERSION__ < 199901L) )
+#if (!defined(__STDC_VERSION__) || (__STDC_VERSION__ < 199901L))
 # if OPUS_GNUC_PREREQ(2,7)
 #  define OPUS_INLINE __inline__
 # elif (defined(_MSC_VER))
@@ -821,12 +821,12 @@ extern "C" {
   * The default is 0.
   *
   * @hideinitializer */
- #define OPUS_SET_OSCE_BWE(x) OPUS_SET_OSCE_BWE_REQUEST, opus_check_int(x)
+#define OPUS_SET_OSCE_BWE(x) OPUS_SET_OSCE_BWE_REQUEST, opus_check_int(x)
 /** Gets blind bandwidth extension flag for wideband signals if decoding sampling rate is 48 kHz.
   * @param[out] x <tt>opus_int32 *</tt>: 1 if bwe enabled, 0 if disabled.
   *
   * @hideinitializer */
- #define OPUS_GET_OSCE_BWE(x) OPUS_GET_OSCE_BWE_REQUEST, opus_check_int_ptr(x)
+#define OPUS_GET_OSCE_BWE(x) OPUS_GET_OSCE_BWE_REQUEST, opus_check_int_ptr(x)
 
 /** If set to 1, the decoder will ignore all extensions found in the padding area
   * (does not affect DRED, which is decoded separately).

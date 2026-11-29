@@ -197,10 +197,13 @@ class UsbDriverService : Service(), UsbDriverListener {
         return when {
             XboxOneController.canClaimDevice(device) ->
                 XboxOneController(device, connection, nextDeviceId++, this)
+
             Xbox360Controller.canClaimDevice(device) ->
                 Xbox360Controller(device, connection, nextDeviceId++, this)
+
             Xbox360WirelessDongle.canClaimDevice(device) ->
                 Xbox360WirelessDongle(device, connection, nextDeviceId++, this)
+
             else -> {
                 warning("Unsupported USB device: ${device.deviceName}")
                 null // Indicate an unsupported device

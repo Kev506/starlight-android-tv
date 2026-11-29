@@ -95,7 +95,8 @@ data class ComputerDetails(
             return address == other.address && port == other.port
         }
 
-        override fun toString() = if (address!!.contains(":")) "[$address]:$port" else "$address:$port"
+        override fun toString() =
+            if (address!!.contains(":")) "[$address]:$port" else "$address:$port"
     }
 
     // Your helper functions can now be simplified
@@ -117,7 +118,7 @@ data class ComputerDetails(
         pairState = details.pairState
         runningGameId = details.runningGameId
         nvidiaServer = details.nvidiaServer
-        rawAppList= details.rawAppList
+        rawAppList = details.rawAppList
         data = details
 
         details.activeAddress?.let { activeAddress = it }

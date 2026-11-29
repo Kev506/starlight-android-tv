@@ -91,7 +91,8 @@ open class AnalogStick(controller: VirtualController?, context: Context?, elemen
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         // calculate new radius sizes
-        radiusComplete = calculatePercentage(correctWidth.toFloat() / 2, 100f) - 2 * defaultStrokeWidth
+        radiusComplete =
+            calculatePercentage(correctWidth.toFloat() / 2, 100f) - 2 * defaultStrokeWidth
         radiusDeadZone = calculatePercentage(correctWidth.toFloat() / 2, 30f)
         radiusAnalogStick = calculatePercentage(correctWidth.toFloat() / 2, 20f)
         super.onSizeChanged(w, h, oldw, oldh)
@@ -104,7 +105,8 @@ open class AnalogStick(controller: VirtualController?, context: Context?, elemen
         paint.strokeWidth = defaultStrokeWidth.toFloat()
 
         // draw outer circle
-        paint.color = if (!isPressed || clickState == AnalogClickState.SINGLE) defaultColor() else pressedColor
+        paint.color =
+            if (!isPressed || clickState == AnalogClickState.SINGLE) defaultColor() else pressedColor
         canvas.drawCircle(width.toFloat() / 2, height.toFloat() / 2, radiusComplete, paint)
 
         // draw dead zone

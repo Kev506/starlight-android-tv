@@ -517,7 +517,8 @@ fun FavoritesAppGridContent(
                     onNeutralRequest = {},
                     dismiss = cancelButtonLabel,
                     neutral = neutralButtonLabel,
-                    dismissOnBackPress = true
+                    dismissOnBackPress = true,
+                    viewModel = viewModel
                 )
             }
         }
@@ -535,7 +536,7 @@ fun FavoritesAppGridContent(
                     )
                     viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
                     viewModel.setConfirmButtonLabel(
-                        stringResource(android.R.string.ok)
+                        stringResource(R.string.confirm)
                     )
                     viewModel.setIsCrash(true)
                     viewModel.setIsCancelRequired(false)
@@ -548,7 +549,7 @@ fun FavoritesAppGridContent(
                     )
                     viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
                     viewModel.setConfirmButtonLabel(
-                        stringResource(android.R.string.ok)
+                        stringResource(R.string.confirm)
                     )
                     viewModel.setIsCrash(true)
                     viewModel.setIsCancelRequired(false)

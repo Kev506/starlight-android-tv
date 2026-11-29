@@ -65,7 +65,7 @@ class DetailsLoaderHelper(
     }
 
     // Get the video from the database
-    fun getGameTrailer(app: NvApp?, context: Context): String  {
+    fun getGameTrailer(app: NvApp?, context: Context): String {
         val dbHandler = GameDataBaseManager.getInstance(context)
         val appData = dbHandler?.getAppData(app?.id.toString())
 
@@ -79,7 +79,7 @@ class DetailsLoaderHelper(
     }
 
     // Get the slug from the database
-    fun getGameSlug(app: NvApp?, context: Context): String  {
+    fun getGameSlug(app: NvApp?, context: Context): String {
         val dbHandler = GameDataBaseManager.getInstance(context)
         val appData = dbHandler?.getAppData(app?.id.toString())
 

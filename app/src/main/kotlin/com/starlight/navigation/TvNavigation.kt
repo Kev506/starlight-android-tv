@@ -9,9 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -30,12 +27,12 @@ import com.starlight.utils.AppComputerObject
 fun TvNavigation(
     app: AppComputerObject,
     computer: ComputerDetails,
-    managerBinder: ComputerManagerBinder
+    managerBinder: ComputerManagerBinder,
+    resumedSession: Boolean,
+    viewModel: MainViewModel
 ) {
     val navController = rememberNavController()
-    val viewModel = viewModel<MainViewModel>()
 
-    val ressumedSession by viewModel.resumeSession.observeAsState(false)
     viewModel.setNavController(navController)
 
     NavHost(
@@ -45,7 +42,8 @@ fun TvNavigation(
         popEnterTransition = { slideInHorizontally(initialOffsetX = { -500 }) + fadeIn() },
         popExitTransition = { slideOutHorizontally(targetOffsetX = { 500 }) + fadeOut() },
         sizeTransform = { SizeTransform { _, _ -> SnapSpec() } },
-        startDestination = if (ressumedSession) Screens.GameStreamingScreen.route else Screens.DetailsScreen.route) {
+        startDestination = if (resumedSession) Screens.GameStreamingScreen.route else Screens.DetailsScreen.route
+    ) {
 
         composable(Screens.DetailsScreen.route) {
             viewModel.setScreenState("DetailsScreen")
@@ -65,6 +63,7 @@ fun TvNavigation(
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
             sizeTransform = { SizeTransform { _, _ -> SnapSpec() } }) {
+
             viewModel.setScreenState("GameStreamingScreen")
 
             GameScreen(

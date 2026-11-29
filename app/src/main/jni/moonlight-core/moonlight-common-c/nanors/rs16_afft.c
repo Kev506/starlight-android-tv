@@ -12,20 +12,20 @@
 #endif
 #if defined(__aarch64__) || defined(_M_ARM64) || defined(__arm__) || defined(_M_ARM)
 #ifdef __ARM_NEON
+
 #include <arm_neon.h>
+
 #endif
 #endif
 
-static int next_power_of_2(int n)
-{
+static int next_power_of_2(int n) {
     int v = 1;
     while (v < n)
         v <<= 1;
     return v;
 }
 
-static int log2_int(int n)
-{
+static int log2_int(int n) {
     int v = 0;
     while (n > 1) {
         n >>= 1;
@@ -51,8 +51,7 @@ static uint32_t LogWalsh[65536];
         }                                                                                                                          \
     }
 
-static void fwht_mod(uint32_t *data, int n)
-{
+static void fwht_mod(uint32_t *data, int n) {
     if (n < 8)
         return;
 
@@ -74,13 +73,12 @@ static void fwht_mod(uint32_t *data, int n)
     }
 }
 
-void reed_solomon16_afft_init(void)
-{
+void reed_solomon16_afft_init(void) {
     if (omegas_initialized)
         return;
     reed_solomon16_init();
     oblas16_afft_init();
-    uint16_t *buf = (uint16_t *)calloc(65536, sizeof(uint16_t));
+    uint16_t *buf = (uint16_t *) calloc(65536, sizeof(uint16_t));
     if (buf) {
         buf[1] = 1;
         /* compute omegas using 65536 length fft */
@@ -117,20 +115,23 @@ struct afft_workspace {
     int *erasures;
     int *E;
     void *flat_alloc;
+
     void (*axpy)(uint16_t *a, const uint16_t *b, uint16_t u, unsigned k);
+
     void (*axiy)(uint16_t *dst, const uint16_t *src, uint16_t twist, unsigned batch);
+
     struct oblas16_impl o16;
     struct oblas16_afft_impl afft;
 };
 
-reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards)
-{
-    if (data_shards <= 0 || data_shards > DATA_SHARDS_MAX || parity_shards <= 0 || parity_shards > DATA_SHARDS_MAX)
+reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards) {
+    if (data_shards <= 0 || data_shards > DATA_SHARDS_MAX || parity_shards <= 0 ||
+        parity_shards > DATA_SHARDS_MAX)
         return NULL;
 
     reed_solomon16_afft_init();
 
-    reed_solomon16_afft *rs = (reed_solomon16_afft *)calloc(1, sizeof(reed_solomon16_afft));
+    reed_solomon16_afft *rs = (reed_solomon16_afft *) calloc(1, sizeof(reed_solomon16_afft));
     if (!rs)
         return NULL;
     rs->ds = data_shards;
@@ -146,7 +147,7 @@ reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards)
     if (M < 2)
         M = 2;
 
-    struct afft_workspace *ws = (struct afft_workspace *)calloc(1, sizeof(struct afft_workspace));
+    struct afft_workspace *ws = (struct afft_workspace *) calloc(1, sizeof(struct afft_workspace));
     if (!ws) {
         free(rs);
         return NULL;
@@ -176,8 +177,10 @@ reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards)
     sz_erasures = (sz_erasures + 63) & ~63;
     sz_E = (sz_E + 63) & ~63;
 
-    size_t total_size = sz_chunk_buf + sz_needed_buf + sz_acc + sz_tmp_buf + sz_L_eval + sz_inv_Lp_eval + sz_is_erased +
-                        sz_error_locations + sz_buf + sz_erasures + sz_E;
+    size_t total_size =
+            sz_chunk_buf + sz_needed_buf + sz_acc + sz_tmp_buf + sz_L_eval + sz_inv_Lp_eval +
+            sz_is_erased +
+            sz_error_locations + sz_buf + sz_erasures + sz_E;
 
     ws->flat_alloc = obl_alloc(1, total_size, 64);
     if (!ws->flat_alloc) {
@@ -186,43 +189,42 @@ reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards)
         return NULL;
     }
 
-    uint8_t *ptr = (uint8_t *)ws->flat_alloc;
-    ws->chunk_buf = (uint16_t *)ptr;
+    uint8_t *ptr = (uint8_t *) ws->flat_alloc;
+    ws->chunk_buf = (uint16_t *) ptr;
     ptr += sz_chunk_buf;
     ws->needed_buf = ptr;
     ptr += sz_needed_buf;
-    ws->acc = (uint16_t *)ptr;
+    ws->acc = (uint16_t *) ptr;
     ptr += sz_acc;
-    ws->tmp_buf = (uint16_t *)ptr;
+    ws->tmp_buf = (uint16_t *) ptr;
     ptr += sz_tmp_buf;
-    ws->L_eval = (uint16_t *)ptr;
+    ws->L_eval = (uint16_t *) ptr;
     ptr += sz_L_eval;
-    ws->inv_Lp_eval = (uint16_t *)ptr;
+    ws->inv_Lp_eval = (uint16_t *) ptr;
     ptr += sz_inv_Lp_eval;
     ws->is_erased = ptr;
     ptr += sz_is_erased;
-    ws->error_locations = (uint32_t *)ptr;
+    ws->error_locations = (uint32_t *) ptr;
     ptr += sz_error_locations;
-    ws->buf = (uint16_t *)ptr;
+    ws->buf = (uint16_t *) ptr;
     ptr += sz_buf;
-    ws->erasures = (int *)ptr;
+    ws->erasures = (int *) ptr;
     ptr += sz_erasures;
-    ws->E = (int *)ptr;
+    ws->E = (int *) ptr;
 
     oblas16_get_impl(&ws->o16);
     oblas16_afft_get_impl(&ws->afft);
     ws->axpy = ws->o16.axpy;
     ws->axiy = ws->o16.axiy;
 
-    rs->p = (void *)ws;
+    rs->p = (void *) ws;
     return rs;
 }
 
-void reed_solomon16_afft_release(reed_solomon16_afft *rs)
-{
+void reed_solomon16_afft_release(reed_solomon16_afft *rs) {
     if (rs) {
         if (rs->p) {
-            struct afft_workspace *ws = (struct afft_workspace *)rs->p;
+            struct afft_workspace *ws = (struct afft_workspace *) rs->p;
             if (ws->flat_alloc)
                 obl_free(ws->flat_alloc);
             free(ws);
@@ -231,12 +233,11 @@ void reed_solomon16_afft_release(reed_solomon16_afft *rs)
     }
 }
 
-int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int nr_shards, int bs)
-{
+int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int nr_shards, int bs) {
     if (!rs || !shards || nr_shards < rs->ts || bs <= 0)
         return -1;
 
-    struct afft_workspace *ws = (struct afft_workspace *)rs->p;
+    struct afft_workspace *ws = (struct afft_workspace *) rs->p;
     int K = rs->ds;
     int P = rs->ps;
     int K_prime = next_power_of_2(K);
@@ -272,7 +273,7 @@ int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int n
         uint16_t *acc = ws->acc;
         uint16_t *tmp_buf = ws->tmp_buf;
 
-        uint16_t *gamma_arr = (uint16_t *)calloc(K / M + 1, sizeof(uint16_t));
+        uint16_t *gamma_arr = (uint16_t *) calloc(K / M + 1, sizeof(uint16_t));
         for (int c = 0; c * M < K; c++) {
             gamma_arr[c] = oblas16_afft_compute_gamma(c, log_M, log_K_prime, log_N, K_prime / M);
         }
@@ -287,10 +288,12 @@ int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int n
                 memset(chunk_buf, 0, M * BATCH_SIZE * sizeof(uint16_t));
 
                 for (int i = 0; i < chunk_items; i++) {
-                    memcpy(&chunk_buf[i * BATCH_SIZE], &shards[c * M + i][start], current_chunk * sizeof(uint16_t));
+                    memcpy(&chunk_buf[i * BATCH_SIZE], &shards[c * M + i][start],
+                           current_chunk * sizeof(uint16_t));
                 }
 
-                oblas16_afft_ifft(chunk_buf, log_M, BATCH_SIZE, chunk_items, c, &ws->o16, &ws->afft);
+                oblas16_afft_ifft(chunk_buf, log_M, BATCH_SIZE, chunk_items, c, &ws->o16,
+                                  &ws->afft);
 
                 uint16_t gamma = gamma_arr[c];
                 if (gamma == 1) {
@@ -307,7 +310,8 @@ int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int n
 
             /* extract parity */
             for (int i = 0; i < P; i++) {
-                memcpy(&shards[K + i][start], &acc[i * BATCH_SIZE], current_chunk * sizeof(uint16_t));
+                memcpy(&shards[K + i][start], &acc[i * BATCH_SIZE],
+                       current_chunk * sizeof(uint16_t));
             }
         }
         free(gamma_arr);
@@ -324,7 +328,8 @@ int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int n
             memset(chunk_buf, 0, N * BATCH_SIZE * sizeof(uint16_t));
 
             for (int i = 0; i < K; i++) {
-                memcpy(&chunk_buf[i * BATCH_SIZE], &shards[i][start], current_chunk * sizeof(uint16_t));
+                memcpy(&chunk_buf[i * BATCH_SIZE], &shards[i][start],
+                       current_chunk * sizeof(uint16_t));
             }
 
             /* apply ifft of length k_prime on the data */
@@ -335,21 +340,22 @@ int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int n
 
             /* extract parity */
             for (int i = 0; i < P; i++) {
-                memcpy(&shards[K + i][start], &chunk_buf[(K_prime + i) * BATCH_SIZE], current_chunk * sizeof(uint16_t));
+                memcpy(&shards[K + i][start], &chunk_buf[(K_prime + i) * BATCH_SIZE],
+                       current_chunk * sizeof(uint16_t));
             }
         }
     }
     return 0;
 }
 
-int reed_solomon16_afft_decode(reed_solomon16_afft *rs, uint16_t **shards, uint8_t *marks, int nr_shards, int bs)
-{
+int reed_solomon16_afft_decode(reed_solomon16_afft *rs, uint16_t **shards, uint8_t *marks,
+                               int nr_shards, int bs) {
     if (!rs || !shards || !marks || nr_shards < rs->ts || bs <= 0)
         return -1;
 
     reed_solomon16_afft_init();
 
-    struct afft_workspace *ws = (struct afft_workspace *)rs->p;
+    struct afft_workspace *ws = (struct afft_workspace *) rs->p;
     int K = rs->ds;
     int P = rs->ps;
     int K_prime = next_power_of_2(K);

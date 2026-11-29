@@ -44,7 +44,11 @@ object ServerHelper {
     }
 
     // Helper function to create an app shortcut intent
-    fun createAppShortcutIntent(parent: AppCompatActivity, computer: ComputerDetails, app: NvApp): Intent {
+    fun createAppShortcutIntent(
+        parent: AppCompatActivity,
+        computer: ComputerDetails,
+        app: NvApp
+    ): Intent {
         val intent = Intent(parent, MainView::class.java).apply {
             putExtra("NAME", computer.name)
             putExtra("UUID", computer.uuid)

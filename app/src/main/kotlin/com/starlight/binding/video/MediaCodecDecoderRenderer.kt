@@ -382,7 +382,8 @@ class MediaCodecDecoderRenderer(
             avcDecoder != null -> {
                 directSubmit = MediaCodecHelper.decoderCanDirectSubmit(avcDecoder.name)
                 refFrameInvalidationAvc = MediaCodecHelper.decoderSupportsRefFrameInvalidationAvc(
-                    avcDecoder)
+                    avcDecoder
+                )
                 avcOptimalSlicesPerFrame =
                     MediaCodecHelper.getDecoderOptimalSlicesPerFrame(avcDecoder.name)
                         .toInt()
@@ -592,7 +593,8 @@ class MediaCodecDecoderRenderer(
 
             try {
                 applySurfaceFrameRate(decoderSurface, this.refreshRate)
-            } catch (ignored: Throwable) { }
+            } catch (ignored: Throwable) {
+            }
 
             VIDEO_SR_UPSCALE_RATIO =
                 renderTarget.surfaceFrame.width() / initialWidth.toFloat()
@@ -603,7 +605,8 @@ class MediaCodecDecoderRenderer(
 
             try {
                 applySurfaceFrameRate(renderSurface, this.refreshRate)
-            } catch (ignored: Throwable) { }
+            } catch (ignored: Throwable) {
+            }
         }
 
         configuredFormat = format
@@ -1484,7 +1487,8 @@ class MediaCodecDecoderRenderer(
                 // Track enqueue time for this PTS
                 try {
                     enqueueNsByPtsUs.put(timestampUs, System.nanoTime())
-                } catch (ignored: Throwable) { }
+                } catch (ignored: Throwable) {
+                }
 
                 // Reset buffer tracking
                 nextInputBufferIndex = -1

@@ -93,6 +93,7 @@ class XboxOneController(
                     true
                 }
             }
+
             else -> false
         }
     }

@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Bermain</string>
@@ -10,16 +9,10 @@
 
 Jika Anda menambahkan game secara manual, harap periksa judulnya dan perbarui basis data.
 Jika item yang dipilih adalah aplikasi desktop, tidak akan ada detail yang ditampilkan.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Trailer</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC dihapus</string>
@@ -415,4 +408,5 @@ Menggunakan perangkat lunak desktop jarak jauh juga dapat menyebabkan kesalahan 
     <string name="clear_translations">Ini akan menghapus terjemahan yang ada, mengunduh model baru, dan memicu pembaruan basis data. Apakah Anda yakin ingin menghapus terjemahan\?</string>
     <string name="clear_translations_title">Terjemahan Jelas</string>
     <string name="old_translation">Model terjemahan lama telah dihapus.</string>
+    <string name="confirm">OKE</string>
 </resources>

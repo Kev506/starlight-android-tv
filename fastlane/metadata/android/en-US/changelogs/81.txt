@@ -1,0 +1,4 @@
+- Added fallback function to return public IP address.
+- Updated String translations.
+- Fixed resume session from Watch Next.
+- Minor bug fixes and improvements.

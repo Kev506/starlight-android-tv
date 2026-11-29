@@ -20,6 +20,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_CRYPTO_H
 #endif
@@ -30,7 +31,9 @@
 #include <openssl/e_os2.h>
 
 #ifndef OPENSSL_NO_STDIO
+
 #include <stdio.h>
+
 #endif
 
 #include <openssl/safestack.h>
@@ -51,7 +54,9 @@
 #include <openssl/symhacks.h>
 
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
+
 #include <openssl/opensslv.h>
+
 #endif
 
 #ifdef __cplusplus
@@ -81,21 +86,32 @@ typedef struct {
 typedef void CRYPTO_RWLOCK;
 
 CRYPTO_RWLOCK *CRYPTO_THREAD_lock_new(void);
+
 __owur int CRYPTO_THREAD_read_lock(CRYPTO_RWLOCK *lock);
+
 __owur int CRYPTO_THREAD_write_lock(CRYPTO_RWLOCK *lock);
+
 int CRYPTO_THREAD_unlock(CRYPTO_RWLOCK *lock);
+
 void CRYPTO_THREAD_lock_free(CRYPTO_RWLOCK *lock);
 
 int CRYPTO_atomic_add(int *val, int amount, int *ret, CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_add64(uint64_t *val, uint64_t op, uint64_t *ret,
-    CRYPTO_RWLOCK *lock);
+                        CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_and(uint64_t *val, uint64_t op, uint64_t *ret,
-    CRYPTO_RWLOCK *lock);
+                      CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_or(uint64_t *val, uint64_t op, uint64_t *ret,
-    CRYPTO_RWLOCK *lock);
+                     CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_load(uint64_t *val, uint64_t *ret, CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_load_int(int *val, int *ret, CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_store(uint64_t *dst, uint64_t val, CRYPTO_RWLOCK *lock);
+
 int CRYPTO_atomic_store_int(int *dst, int val, CRYPTO_RWLOCK *lock);
 
 /* No longer needed, so this is a no-op */
@@ -152,18 +168,28 @@ int CRYPTO_atomic_store_int(int *dst, int val, CRYPTO_RWLOCK *lock);
     CRYPTO_secure_actual_size(ptr)
 
 size_t OPENSSL_strlcpy(char *dst, const char *src, size_t siz);
+
 size_t OPENSSL_strlcat(char *dst, const char *src, size_t siz);
+
 size_t OPENSSL_strnlen(const char *str, size_t maxlen);
+
 int OPENSSL_strtoul(const char *str, char **endptr, int base, unsigned long *num);
+
 int OPENSSL_buf2hexstr_ex(char *str, size_t str_n, size_t *strlength,
-    const unsigned char *buf, size_t buflen,
-    const char sep);
+                          const unsigned char *buf, size_t buflen,
+                          const char sep);
+
 char *OPENSSL_buf2hexstr(const unsigned char *buf, long buflen);
+
 int OPENSSL_hexstr2buf_ex(unsigned char *buf, size_t buf_n, size_t *buflen,
-    const char *str, const char sep);
+                          const char *str, const char sep);
+
 unsigned char *OPENSSL_hexstr2buf(const char *str, long *buflen);
+
 int OPENSSL_hexchar2int(unsigned char c);
+
 int OPENSSL_strcasecmp(const char *s1, const char *s2);
+
 int OPENSSL_strncasecmp(const char *s1, const char *s2, size_t n);
 
 #define OPENSSL_MALLOC_MAX_NELEMS(type) (((1U << (sizeof(int) * 8 - 1)) - 1) / sizeof(type))
@@ -174,13 +200,19 @@ int OPENSSL_strncasecmp(const char *s1, const char *s2, size_t n);
  * and OPENSSL_VERSION_BUILD_METADATA, respectively.
  */
 unsigned int OPENSSL_version_major(void);
+
 unsigned int OPENSSL_version_minor(void);
+
 unsigned int OPENSSL_version_patch(void);
+
 const char *OPENSSL_version_pre_release(void);
+
 const char *OPENSSL_version_build_metadata(void);
 
 unsigned long OpenSSL_version_num(void);
+
 const char *OpenSSL_version(int type);
+
 #define OPENSSL_VERSION 0
 #define OPENSSL_CFLAGS 1
 #define OPENSSL_BUILT_ON 2
@@ -217,6 +249,7 @@ struct crypto_ex_data_st {
 
 /* clang-format off */
 SKM_DEFINE_STACK_OF_INTERNAL(void, void, void)
+
 #define sk_void_num(sk) OPENSSL_sk_num(ossl_check_const_void_sk_type(sk))
 #define sk_void_value(sk, idx) ((void *)OPENSSL_sk_value(ossl_check_const_void_sk_type(sk), (idx)))
 #define sk_void_new(cmp) ((STACK_OF(void) *)OPENSSL_sk_set_cmp_thunks(OPENSSL_sk_new(ossl_check_void_compfunc_type(cmp)), sk_void_cmpfunc_thunk))
@@ -270,15 +303,19 @@ SKM_DEFINE_STACK_OF_INTERNAL(void, void, void)
 #define CRYPTO_EX_INDEX__COUNT 18
 
 typedef void CRYPTO_EX_new(void *parent, void *ptr, CRYPTO_EX_DATA *ad,
-    int idx, long argl, void *argp);
+                           int idx, long argl, void *argp);
+
 typedef void CRYPTO_EX_free(void *parent, void *ptr, CRYPTO_EX_DATA *ad,
-    int idx, long argl, void *argp);
+                            int idx, long argl, void *argp);
+
 typedef int CRYPTO_EX_dup(CRYPTO_EX_DATA *to, const CRYPTO_EX_DATA *from,
-    void **from_d, int idx, long argl, void *argp);
+                          void **from_d, int idx, long argl, void *argp);
+
 __owur int CRYPTO_get_ex_new_index(int class_index, long argl, void *argp,
-    CRYPTO_EX_new *new_func,
-    CRYPTO_EX_dup *dup_func,
-    CRYPTO_EX_free *free_func);
+                                   CRYPTO_EX_new *new_func,
+                                   CRYPTO_EX_dup *dup_func,
+                                   CRYPTO_EX_free *free_func);
+
 /* No longer use an index. */
 int CRYPTO_free_ex_index(int class_index, int idx);
 
@@ -287,20 +324,22 @@ int CRYPTO_free_ex_index(int class_index, int idx);
  * given class (invokes whatever per-class callbacks are applicable)
  */
 int CRYPTO_new_ex_data(int class_index, void *obj, CRYPTO_EX_DATA *ad);
+
 int CRYPTO_dup_ex_data(int class_index, CRYPTO_EX_DATA *to,
-    const CRYPTO_EX_DATA *from);
+                       const CRYPTO_EX_DATA *from);
 
 void CRYPTO_free_ex_data(int class_index, void *obj, CRYPTO_EX_DATA *ad);
 
 /* Allocate a single item in the CRYPTO_EX_DATA variable */
 int CRYPTO_alloc_ex_data(int class_index, void *obj, CRYPTO_EX_DATA *ad,
-    int idx);
+                         int idx);
 
 /*
  * Get/set data in a CRYPTO_EX_DATA variable corresponding to a particular
  * index (relative to the class type involved)
  */
 int CRYPTO_set_ex_data(CRYPTO_EX_DATA *ad, int idx, void *val);
+
 void *CRYPTO_get_ex_data(const CRYPTO_EX_DATA *ad, int idx);
 
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
@@ -367,55 +406,84 @@ typedef struct crypto_threadid_st {
 #endif /* OPENSSL_NO_DEPRECATED_1_1_0 */
 
 typedef void *(*CRYPTO_malloc_fn)(size_t num, const char *file, int line);
+
 typedef void *(*CRYPTO_realloc_fn)(void *addr, size_t num, const char *file,
-    int line);
+                                   int line);
+
 typedef void (*CRYPTO_free_fn)(void *addr, const char *file, int line);
+
 int CRYPTO_set_mem_functions(CRYPTO_malloc_fn malloc_fn,
-    CRYPTO_realloc_fn realloc_fn,
-    CRYPTO_free_fn free_fn);
+                             CRYPTO_realloc_fn realloc_fn,
+                             CRYPTO_free_fn free_fn);
+
 void CRYPTO_get_mem_functions(CRYPTO_malloc_fn *malloc_fn,
-    CRYPTO_realloc_fn *realloc_fn,
-    CRYPTO_free_fn *free_fn);
+                              CRYPTO_realloc_fn *realloc_fn,
+                              CRYPTO_free_fn *free_fn);
 
 OSSL_CRYPTO_ALLOC void *CRYPTO_malloc(size_t num, const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_zalloc(size_t num, const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_malloc_array(size_t num, size_t size,
-    const char *file, int line);
+                                            const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_calloc(size_t num, size_t size,
-    const char *file, int line);
+                                      const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_aligned_alloc(size_t num, size_t align,
-    void **freeptr, const char *file,
-    int line);
+                                             void **freeptr, const char *file,
+                                             int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_aligned_alloc_array(size_t num, size_t size,
-    size_t align, void **freeptr,
-    const char *file, int line);
+                                                   size_t align, void **freeptr,
+                                                   const char *file, int line);
+
 void *CRYPTO_memdup(const void *str, size_t siz, const char *file, int line);
+
 char *CRYPTO_strdup(const char *str, const char *file, int line);
+
 char *CRYPTO_strndup(const char *str, size_t s, const char *file, int line);
+
 void CRYPTO_free(void *ptr, const char *file, int line);
+
 void CRYPTO_clear_free(void *ptr, size_t num, const char *file, int line);
+
 void *CRYPTO_realloc(void *addr, size_t num, const char *file, int line);
+
 void *CRYPTO_clear_realloc(void *addr, size_t old_num, size_t num,
-    const char *file, int line);
+                           const char *file, int line);
+
 void *CRYPTO_realloc_array(void *addr, size_t num, size_t size,
-    const char *file, int line);
+                           const char *file, int line);
+
 void *CRYPTO_clear_realloc_array(void *addr, size_t old_num, size_t num,
-    size_t size, const char *file, int line);
+                                 size_t size, const char *file, int line);
 
 int CRYPTO_secure_malloc_init(size_t sz, size_t minsize);
+
 int CRYPTO_secure_malloc_done(void);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_secure_malloc(size_t num, const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_secure_zalloc(size_t num, const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_secure_malloc_array(size_t num, size_t size,
-    const char *file, int line);
+                                                   const char *file, int line);
+
 OSSL_CRYPTO_ALLOC void *CRYPTO_secure_calloc(size_t num, size_t size,
-    const char *file, int line);
+                                             const char *file, int line);
+
 void CRYPTO_secure_free(void *ptr, const char *file, int line);
+
 void CRYPTO_secure_clear_free(void *ptr, size_t num,
-    const char *file, int line);
+                              const char *file, int line);
+
 int CRYPTO_secure_allocated(const void *ptr);
+
 int CRYPTO_secure_malloc_initialized(void);
+
 size_t CRYPTO_secure_actual_size(void *ptr);
+
 size_t CRYPTO_secure_used(void);
 
 void OPENSSL_cleanse(void *ptr, size_t len);
@@ -470,6 +538,7 @@ OSSL_DEPRECATEDIN_3_0 int CRYPTO_mem_leaks(BIO *bio);
 
 /* die if we have to */
 ossl_noreturn void OPENSSL_die(const char *assertion, const char *file, int line);
+
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
 #define OpenSSLDie(f, l, a) OPENSSL_die((a), (f), (l))
 #endif
@@ -479,18 +548,25 @@ ossl_noreturn void OPENSSL_die(const char *assertion, const char *file, int line
 int OPENSSL_isservice(void);
 
 void OPENSSL_init(void);
+
 #ifdef OPENSSL_SYS_UNIX
 #ifndef OPENSSL_NO_DEPRECATED_3_0
+
 OSSL_DEPRECATEDIN_3_0 void OPENSSL_fork_prepare(void);
+
 OSSL_DEPRECATEDIN_3_0 void OPENSSL_fork_parent(void);
+
 OSSL_DEPRECATEDIN_3_0 void OPENSSL_fork_child(void);
+
 #endif
 #endif
 
 struct tm *OPENSSL_gmtime(const time_t *timer, struct tm *result);
+
 int OPENSSL_gmtime_adj(struct tm *tm, int offset_day, long offset_sec);
+
 int OPENSSL_gmtime_diff(int *pday, int *psec,
-    const struct tm *from, const struct tm *to);
+                        const struct tm *from, const struct tm *to);
 
 /*
  * CRYPTO_memcmp returns zero iff the |len| bytes at |a| and |b| are equal.
@@ -539,20 +615,29 @@ int CRYPTO_memcmp(const void *in_a, const void *in_b, size_t len);
 
 /* Library initialisation functions */
 void OPENSSL_cleanup(void);
+
 int OPENSSL_init_crypto(uint64_t opts, const OPENSSL_INIT_SETTINGS *settings);
+
 void OPENSSL_thread_stop(void);
+
 void OPENSSL_thread_stop_ex(OSSL_LIB_CTX *ctx);
 
 /* Low-level control of initialization */
 OPENSSL_INIT_SETTINGS *OPENSSL_INIT_new(void);
+
 #ifndef OPENSSL_NO_STDIO
+
 int OPENSSL_INIT_set_config_filename(OPENSSL_INIT_SETTINGS *settings,
-    const char *config_filename);
+                                     const char *config_filename);
+
 void OPENSSL_INIT_set_config_file_flags(OPENSSL_INIT_SETTINGS *settings,
-    unsigned long flags);
+                                        unsigned long flags);
+
 int OPENSSL_INIT_set_config_appname(OPENSSL_INIT_SETTINGS *settings,
-    const char *config_appname);
+                                    const char *config_appname);
+
 #endif
+
 void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *settings);
 
 #if defined(OPENSSL_THREADS) && !defined(CRYPTO_TDEBUG)
@@ -571,7 +656,9 @@ typedef LONG CRYPTO_ONCE;
 #define SPT_THREAD_AWARE 1
 #include <spthread.h>
 #else
+
 #include <pthread.h>
+
 #endif
 typedef pthread_once_t CRYPTO_ONCE;
 typedef pthread_key_t CRYPTO_THREAD_LOCAL;
@@ -591,23 +678,35 @@ typedef unsigned int CRYPTO_THREAD_ID;
 int CRYPTO_THREAD_run_once(CRYPTO_ONCE *once, void (*init)(void));
 
 int CRYPTO_THREAD_init_local(CRYPTO_THREAD_LOCAL *key, void (*cleanup)(void *));
+
 void *CRYPTO_THREAD_get_local(CRYPTO_THREAD_LOCAL *key);
+
 int CRYPTO_THREAD_set_local(CRYPTO_THREAD_LOCAL *key, void *val);
+
 int CRYPTO_THREAD_cleanup_local(CRYPTO_THREAD_LOCAL *key);
 
 CRYPTO_THREAD_ID CRYPTO_THREAD_get_current_id(void);
+
 int CRYPTO_THREAD_compare_id(CRYPTO_THREAD_ID a, CRYPTO_THREAD_ID b);
 
 OSSL_LIB_CTX *OSSL_LIB_CTX_new(void);
+
 OSSL_LIB_CTX *OSSL_LIB_CTX_new_from_dispatch(const OSSL_CORE_HANDLE *handle,
-    const OSSL_DISPATCH *in);
+                                             const OSSL_DISPATCH *in);
+
 OSSL_LIB_CTX *OSSL_LIB_CTX_new_child(const OSSL_CORE_HANDLE *handle,
-    const OSSL_DISPATCH *in);
+                                     const OSSL_DISPATCH *in);
+
 int OSSL_LIB_CTX_load_config(OSSL_LIB_CTX *ctx, const char *config_file);
+
 void OSSL_LIB_CTX_free(OSSL_LIB_CTX *);
+
 OSSL_LIB_CTX *OSSL_LIB_CTX_get0_global_default(void);
+
 OSSL_LIB_CTX *OSSL_LIB_CTX_set0_default(OSSL_LIB_CTX *libctx);
+
 int OSSL_LIB_CTX_get_conf_diagnostics(OSSL_LIB_CTX *ctx);
+
 void OSSL_LIB_CTX_set_conf_diagnostics(OSSL_LIB_CTX *ctx, int value);
 
 void OSSL_sleep(uint64_t millis);

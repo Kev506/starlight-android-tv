@@ -75,10 +75,10 @@ import com.starlight.utils.Constants.DATABASE_PREF
 import com.starlight.utils.Constants.ENABLE_HDR_PREF_STRING
 import com.starlight.utils.Constants.SETUP_GUIDE_URL
 import com.starlight.utils.Starlight.Companion.dataStore
-import com.starlight.utils.Starlight.Companion.isClassicAndroidTV
-import com.starlight.utils.Starlight.Companion.isGoogleTV
-import com.starlight.utils.Starlight.Companion.isProjectivyInstalled
-import com.starlight.utils.Starlight.Companion.isTvDevice
+import com.starlight.utils.isClassicAndroidTV
+import com.starlight.utils.isGoogleTV
+import com.starlight.utils.isProjectivyInstalled
+import com.starlight.utils.isTvDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -429,7 +429,8 @@ fun OptionsScreenContent(
                         isNeutralRequired = false,
                         isCancelRequired = isCancelRequired,
                         onNeutralRequest = { /* Nothing to do here */ },
-                        dismissOnBackPress = true
+                        dismissOnBackPress = true,
+                        viewModel = viewModel
                     )
                 }
             }

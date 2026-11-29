@@ -1,5 +1,6 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "cppcoreguidelines-narrowing-conversions"
+
 #include <Limelight.h>
 
 #include <jni.h>
@@ -15,43 +16,59 @@
 
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "UnusedParameter"
+
 JNIEXPORT void JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_sendMouseMove(JNIEnv *env, jclass clazz, jshort deltaX, jshort deltaY) {
+Java_com_starlight_nvstream_jni_StarBridge_sendMouseMove(JNIEnv *env, jclass clazz, jshort deltaX,
+                                                         jshort deltaY) {
     LiSendMouseMoveEvent(deltaX, deltaY);
 }
 
 JNIEXPORT void JNICALL
 Java_com_starlight_nvstream_jni_StarBridge_sendMousePosition(JNIEnv *env, jclass clazz,
-        jshort x, jshort y, jshort referenceWidth, jshort referenceHeight) {
+                                                             jshort x, jshort y,
+                                                             jshort referenceWidth,
+                                                             jshort referenceHeight) {
     LiSendMousePositionEvent(x, y, referenceWidth, referenceHeight);
 }
 
 JNIEXPORT void JNICALL
 Java_com_starlight_nvstream_jni_StarBridge_sendMouseMoveAsMousePosition(JNIEnv *env, jclass clazz,
-        jshort deltaX, jshort deltaY, jshort referenceWidth, jshort referenceHeight) {
+                                                                        jshort deltaX,
+                                                                        jshort deltaY,
+                                                                        jshort referenceWidth,
+                                                                        jshort referenceHeight) {
     LiSendMouseMoveAsMousePositionEvent(deltaX, deltaY, referenceWidth, referenceHeight);
 }
 
 JNIEXPORT void JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_sendMouseButton(JNIEnv *env, jclass clazz, jbyte buttonEvent, jbyte mouseButton) {
+Java_com_starlight_nvstream_jni_StarBridge_sendMouseButton(JNIEnv *env, jclass clazz,
+                                                           jbyte buttonEvent, jbyte mouseButton) {
     LiSendMouseButtonEvent(buttonEvent, mouseButton);
 }
 
 JNIEXPORT void JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_sendMultiControllerInput(JNIEnv *env, jclass clazz, jshort controllerNumber,
-                                                           jshort activeGamepadMask, jint buttonFlags,
-                                                           jbyte leftTrigger, jbyte rightTrigger,
-                                                           jshort leftStickX, jshort leftStickY,
-                                                           jshort rightStickX, jshort rightStickY) {
+Java_com_starlight_nvstream_jni_StarBridge_sendMultiControllerInput(JNIEnv *env, jclass clazz,
+                                                                    jshort controllerNumber,
+                                                                    jshort activeGamepadMask,
+                                                                    jint buttonFlags,
+                                                                    jbyte leftTrigger,
+                                                                    jbyte rightTrigger,
+                                                                    jshort leftStickX,
+                                                                    jshort leftStickY,
+                                                                    jshort rightStickX,
+                                                                    jshort rightStickY) {
     LiSendMultiControllerEvent(controllerNumber, activeGamepadMask, buttonFlags,
-        leftTrigger, rightTrigger, leftStickX, leftStickY, rightStickX, rightStickY);
+                               leftTrigger, rightTrigger, leftStickX, leftStickY, rightStickX,
+                               rightStickY);
 }
 
 JNIEXPORT jint JNICALL
 Java_com_starlight_nvstream_jni_StarBridge_sendTouchEvent(JNIEnv *env, jclass clazz,
                                                           jbyte eventType, jint pointerId,
-                                                          jfloat x, jfloat y, jfloat pressureOrDistance,
-                                                          jfloat contactAreaMajor, jfloat contactAreaMinor,
+                                                          jfloat x, jfloat y,
+                                                          jfloat pressureOrDistance,
+                                                          jfloat contactAreaMajor,
+                                                          jfloat contactAreaMinor,
                                                           jshort rotation) {
     return LiSendTouchEvent(eventType, pointerId, x, y, pressureOrDistance,
                             contactAreaMajor, contactAreaMinor, rotation);
@@ -60,8 +77,10 @@ Java_com_starlight_nvstream_jni_StarBridge_sendTouchEvent(JNIEnv *env, jclass cl
 JNIEXPORT jint JNICALL
 Java_com_starlight_nvstream_jni_StarBridge_sendPenEvent(JNIEnv *env, jclass clazz, jbyte eventType,
                                                         jbyte toolType, jbyte penButtons,
-                                                        jfloat x, jfloat y, jfloat pressureOrDistance,
-                                                        jfloat contactAreaMajor, jfloat contactAreaMinor,
+                                                        jfloat x, jfloat y,
+                                                        jfloat pressureOrDistance,
+                                                        jfloat contactAreaMajor,
+                                                        jfloat contactAreaMinor,
                                                         jshort rotation, jbyte tilt) {
     return LiSendPenEvent(eventType, toolType, penButtons, x, y, pressureOrDistance,
                           contactAreaMajor, contactAreaMinor, rotation, tilt);
@@ -74,7 +93,8 @@ Java_com_starlight_nvstream_jni_StarBridge_sendControllerArrivalEvent(JNIEnv *en
                                                                       jbyte type,
                                                                       jint supportedButtonFlags,
                                                                       jshort capabilities) {
-    return LiSendControllerArrivalEvent(controllerNumber, activeGamepadMask, type, supportedButtonFlags, capabilities);
+    return LiSendControllerArrivalEvent(controllerNumber, activeGamepadMask, type,
+                                        supportedButtonFlags, capabilities);
 }
 
 JNIEXPORT jint JNICALL
@@ -103,23 +123,27 @@ Java_com_starlight_nvstream_jni_StarBridge_sendControllerBatteryEvent(JNIEnv *en
 }
 
 JNIEXPORT void JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_sendKeyboardInput(JNIEnv *env, jclass clazz, jshort keyCode, jbyte keyAction, jbyte modifiers, jbyte flags) {
+Java_com_starlight_nvstream_jni_StarBridge_sendKeyboardInput(JNIEnv *env, jclass clazz,
+                                                             jshort keyCode, jbyte keyAction,
+                                                             jbyte modifiers, jbyte flags) {
     LiSendKeyboardEvent2(keyCode, keyAction, modifiers, flags);
 }
 
 JNIEXPORT void JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_sendMouseHighResScroll(JNIEnv *env, jclass clazz, jshort scrollAmount) {
+Java_com_starlight_nvstream_jni_StarBridge_sendMouseHighResScroll(JNIEnv *env, jclass clazz,
+                                                                  jshort scrollAmount) {
     LiSendHighResScrollEvent(scrollAmount);
 }
 
 JNIEXPORT void JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_sendMouseHighResHScroll(JNIEnv *env, jclass clazz, jshort scrollAmount) {
+Java_com_starlight_nvstream_jni_StarBridge_sendMouseHighResHScroll(JNIEnv *env, jclass clazz,
+                                                                   jshort scrollAmount) {
     LiSendHighResHScrollEvent(scrollAmount);
 }
 
 JNIEXPORT void JNICALL
 Java_com_starlight_nvstream_jni_StarBridge_sendUtf8Text(JNIEnv *env, jclass clazz, jstring text) {
-    const char* utf8Text = (*env)->GetStringUTFChars(env, text, NULL);
+    const char *utf8Text = (*env)->GetStringUTFChars(env, text, NULL);
     LiSendUtf8TextEvent(utf8Text, strlen(utf8Text));
     (*env)->ReleaseStringUTFChars(env, text, utf8Text);
 }
@@ -140,10 +164,12 @@ Java_com_starlight_nvstream_jni_StarBridge_getStageName(JNIEnv *env, jclass claz
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_findExternalAddressIP4(JNIEnv *env, jclass clazz, jstring stunHostName, jint stunPort) {
+Java_com_starlight_nvstream_jni_StarBridge_findExternalAddressIP4(JNIEnv *env, jclass clazz,
+                                                                  jstring stunHostName,
+                                                                  jint stunPort) {
     int err;
     struct in_addr wanAddr;
-    const char* stunHostNameStr = (*env)->GetStringUTFChars(env, stunHostName, NULL);
+    const char *stunHostNameStr = (*env)->GetStringUTFChars(env, stunHostName, NULL);
 
     err = LiFindExternalAddressIP4(stunHostNameStr, stunPort, &wanAddr.s_addr);
     (*env)->ReleaseStringUTFChars(env, stunHostName, stunHostNameStr);
@@ -153,12 +179,13 @@ Java_com_starlight_nvstream_jni_StarBridge_findExternalAddressIP4(JNIEnv *env, j
 
         inet_ntop(AF_INET, &wanAddr, addrStr, sizeof(addrStr));
 
-        __android_log_print(ANDROID_LOG_INFO, "moonlight-common-c", "Resolved WAN address to %s", addrStr);
+        __android_log_print(ANDROID_LOG_INFO, "moonlight-common-c", "Resolved WAN address to %s",
+                            addrStr);
 
         return (*env)->NewStringUTF(env, addrStr);
-    }
-    else {
-        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "STUN failed to get WAN address: %d", err);
+    } else {
+        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c",
+                            "STUN failed to get WAN address: %d", err);
         return NULL;
     }
 }
@@ -174,11 +201,15 @@ Java_com_starlight_nvstream_jni_StarBridge_getPendingVideoFrames(JNIEnv *env, jc
 }
 
 JNIEXPORT jint JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_testClientConnectivity(JNIEnv *env, jclass clazz, jstring testServerHostName, jint referencePort, jint testFlags) {
+Java_com_starlight_nvstream_jni_StarBridge_testClientConnectivity(JNIEnv *env, jclass clazz,
+                                                                  jstring testServerHostName,
+                                                                  jint referencePort,
+                                                                  jint testFlags) {
     int ret;
-    const char* testServerHostNameStr = (*env)->GetStringUTFChars(env, testServerHostName, NULL);
+    const char *testServerHostNameStr = (*env)->GetStringUTFChars(env, testServerHostName, NULL);
 
-    ret = LiTestClientConnectivity(testServerHostNameStr, (unsigned short)referencePort, testFlags);
+    ret = LiTestClientConnectivity(testServerHostNameStr, (unsigned short) referencePort,
+                                   testFlags);
 
     (*env)->ReleaseStringUTFChars(env, testServerHostName, testServerHostNameStr);
 
@@ -186,18 +217,22 @@ Java_com_starlight_nvstream_jni_StarBridge_testClientConnectivity(JNIEnv *env, j
 }
 
 JNIEXPORT jint JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_getPortFlagsFromStage(JNIEnv *env, jclass clazz, jint stage) {
+Java_com_starlight_nvstream_jni_StarBridge_getPortFlagsFromStage(JNIEnv *env, jclass clazz,
+                                                                 jint stage) {
     return LiGetPortFlagsFromStage(stage);
 }
 
 JNIEXPORT jint JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_getPortFlagsFromTerminationErrorCode(JNIEnv *env, jclass clazz, jint errorCode) {
+Java_com_starlight_nvstream_jni_StarBridge_getPortFlagsFromTerminationErrorCode(JNIEnv *env,
+                                                                                jclass clazz,
+                                                                                jint errorCode) {
     return LiGetPortFlagsFromTerminationErrorCode(errorCode);
 }
 
 JNIEXPORT jstring JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_stringifyPortFlags(JNIEnv *env, jclass clazz, jint portFlags, jstring separator) {
-    const char* separatorStr = (*env)->GetStringUTFChars(env, separator, NULL);
+Java_com_starlight_nvstream_jni_StarBridge_stringifyPortFlags(JNIEnv *env, jclass clazz,
+                                                              jint portFlags, jstring separator) {
+    const char *separatorStr = (*env)->GetStringUTFChars(env, separator, NULL);
     char outputBuffer[512];
 
     LiStringifyPortFlags(portFlags, separatorStr, outputBuffer, sizeof(outputBuffer));
@@ -223,7 +258,8 @@ Java_com_starlight_nvstream_jni_StarBridge_getLaunchUrlQueryParameters(JNIEnv *e
 }
 
 JNIEXPORT jbyte JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_guessControllerType(JNIEnv *env, jclass clazz, jint vendorId, jint productId) {
+Java_com_starlight_nvstream_jni_StarBridge_guessControllerType(JNIEnv *env, jclass clazz,
+                                                               jint vendorId, jint productId) {
     unsigned int unDeviceID = MAKE_CONTROLLER_ID(vendorId, productId);
     for (int i = 0; i < sizeof(arrControllers) / sizeof(arrControllers[0]); i++) {
         if (unDeviceID == arrControllers[i].m_unDeviceID) {
@@ -266,15 +302,21 @@ Java_com_starlight_nvstream_jni_StarBridge_guessControllerType(JNIEnv *env, jcla
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_guessControllerHasPaddles(JNIEnv *env, jclass clazz, jint vendorId, jint productId) {
+Java_com_starlight_nvstream_jni_StarBridge_guessControllerHasPaddles(JNIEnv *env, jclass clazz,
+                                                                     jint vendorId,
+                                                                     jint productId) {
     // Xbox Elite and DualSense Edge controllers have paddles
-    return SDL_IsJoystickXboxOneElite(vendorId, productId) || SDL_IsJoystickDualSenseEdge(vendorId, productId);
+    return SDL_IsJoystickXboxOneElite(vendorId, productId) ||
+           SDL_IsJoystickDualSenseEdge(vendorId, productId);
 }
 
 JNIEXPORT jboolean JNICALL
-Java_com_starlight_nvstream_jni_StarBridge_guessControllerHasShareButton(JNIEnv *env, jclass clazz, jint vendorId, jint productId) {
+Java_com_starlight_nvstream_jni_StarBridge_guessControllerHasShareButton(JNIEnv *env, jclass clazz,
+                                                                         jint vendorId,
+                                                                         jint productId) {
     // Xbox Series X controllers have a share button
     return SDL_IsJoystickXboxSeriesX(vendorId, productId);
 }
+
 #pragma clang diagnostic pop
 #pragma clang diagnostic pop

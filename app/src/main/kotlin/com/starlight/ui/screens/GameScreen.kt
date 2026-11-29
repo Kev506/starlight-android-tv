@@ -391,7 +391,9 @@ fun GameScreen(
                             title = stringResource(R.string.conn_establishing_title),
                             message = progressMessage,
                             icon = R.drawable.baseline_private_connectivity_24,
-                            onDismissRequest = { viewModel.setProgressDialog(false) })
+                            onDismissRequest = { viewModel.setProgressDialog(false) },
+                            viewModel = viewModel
+                        )
                     }
                 }
 
@@ -446,7 +448,8 @@ fun GameScreen(
                             },
                             dismiss = cancelButtonLabel,
                             neutral = neutralButtonLabel,
-                            dismissOnBackPress = false
+                            dismissOnBackPress = false,
+                            viewModel = viewModel
                         )
                     }
                 }

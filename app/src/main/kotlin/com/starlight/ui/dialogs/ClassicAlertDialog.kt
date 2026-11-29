@@ -107,6 +107,7 @@ private fun AlertDialogButtonStack(
                     centerButtons -> {
                         (constraints.maxWidth + widthOfButtons) / 2
                     }
+
                     else -> {
                         constraints.maxWidth
                     }

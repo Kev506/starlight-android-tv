@@ -25,97 +25,97 @@ set(CMAKE_EXTRA_INCLUDE_FILES "winsock2.h;qos2.h")
 check_type_size("QOS_FLOWID" HAS_QOS_FLOWID BUILTIN_TYPES_ONLY)
 check_type_size("PQOS_FLOWID" HAS_PQOS_FLOWID BUILTIN_TYPES_ONLY)
 unset(CMAKE_EXTRA_INCLUDE_FILES)
-if(MSVC)
-	add_definitions(-W3)
-else()
-	add_definitions(-Wno-error)
-endif()
+if (MSVC)
+    add_definitions(-W3)
+else ()
+    add_definitions(-Wno-error)
+endif ()
 
-if(HAS_FCNTL)
+if (HAS_FCNTL)
     add_definitions(-DHAS_FCNTL=1)
-endif()
-if(HAS_IOCTL)
+endif ()
+if (HAS_IOCTL)
     add_definitions(-DHAS_IOCTL=1)
-endif()
-if(HAS_POLL)
+endif ()
+if (HAS_POLL)
     add_definitions(-DHAS_POLL=1)
-endif()
-if(HAS_GETNAMEINFO)
+endif ()
+if (HAS_GETNAMEINFO)
     add_definitions(-DHAS_GETNAMEINFO=1)
-endif()
-if(HAS_GETADDRINFO)
+endif ()
+if (HAS_GETADDRINFO)
     add_definitions(-DHAS_GETADDRINFO=1)
-endif()
-if(HAS_GETHOSTBYNAME_R)
+endif ()
+if (HAS_GETHOSTBYNAME_R)
     add_definitions(-DHAS_GETHOSTBYNAME_R=1)
-endif()
-if(HAS_GETHOSTBYADDR_R)
+endif ()
+if (HAS_GETHOSTBYADDR_R)
     add_definitions(-DHAS_GETHOSTBYADDR_R=1)
-endif()
-if(HAS_INET_PTON)
+endif ()
+if (HAS_INET_PTON)
     add_definitions(-DHAS_INET_PTON=1)
-endif()
-if(HAS_INET_NTOP)
+endif ()
+if (HAS_INET_NTOP)
     add_definitions(-DHAS_INET_NTOP=1)
-endif()
-if(HAS_MSGHDR_FLAGS)
+endif ()
+if (HAS_MSGHDR_FLAGS)
     add_definitions(-DHAS_MSGHDR_FLAGS=1)
-endif()
-if(HAS_SOCKLEN_T)
+endif ()
+if (HAS_SOCKLEN_T)
     add_definitions(-DHAS_SOCKLEN_T=1)
-endif()
-if(HAS_QOS_FLOWID)
+endif ()
+if (HAS_QOS_FLOWID)
     add_definitions(-DHAS_QOS_FLOWID=1)
-endif()
-if(HAS_PQOS_FLOWID)
+endif ()
+if (HAS_PQOS_FLOWID)
     add_definitions(-DHAS_PQOS_FLOWID=1)
-endif()
+endif ()
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 set(INCLUDE_FILES_PREFIX include/enet)
 set(INCLUDE_FILES
-    ${INCLUDE_FILES_PREFIX}/callbacks.h
-    ${INCLUDE_FILES_PREFIX}/enet.h
-    ${INCLUDE_FILES_PREFIX}/list.h
-    ${INCLUDE_FILES_PREFIX}/protocol.h
-    ${INCLUDE_FILES_PREFIX}/time.h
-    ${INCLUDE_FILES_PREFIX}/types.h
-    ${INCLUDE_FILES_PREFIX}/unix.h
-    ${INCLUDE_FILES_PREFIX}/utility.h
-    ${INCLUDE_FILES_PREFIX}/win32.h
+        ${INCLUDE_FILES_PREFIX}/callbacks.h
+        ${INCLUDE_FILES_PREFIX}/enet.h
+        ${INCLUDE_FILES_PREFIX}/list.h
+        ${INCLUDE_FILES_PREFIX}/protocol.h
+        ${INCLUDE_FILES_PREFIX}/time.h
+        ${INCLUDE_FILES_PREFIX}/types.h
+        ${INCLUDE_FILES_PREFIX}/unix.h
+        ${INCLUDE_FILES_PREFIX}/utility.h
+        ${INCLUDE_FILES_PREFIX}/win32.h
 )
 
 set(SOURCE_FILES
-    callbacks.c
-    compress.c
-    host.c
-    list.c
-    packet.c
-    peer.c
-    protocol.c
-    unix.c
-    win32.c)
+        callbacks.c
+        compress.c
+        host.c
+        list.c
+        packet.c
+        peer.c
+        protocol.c
+        unix.c
+        win32.c)
 
 source_group(include FILES ${INCLUDE_FILES})
 source_group(source FILES ${SOURCE_FILES})
 
 add_library(enet STATIC
-    ${INCLUDE_FILES}
-    ${SOURCE_FILES}
+        ${INCLUDE_FILES}
+        ${SOURCE_FILES}
 )
 target_include_directories(enet SYSTEM PUBLIC include)
 
 if (MINGW)
     target_link_libraries(enet winmm ws2_32)
-endif()
+endif ()
 
-if(NOT ENET_NO_INSTALL)
+if (NOT ENET_NO_INSTALL)
     install(TARGETS enet
-        RUNTIME DESTINATION bin
-        ARCHIVE DESTINATION lib/static
-        LIBRARY DESTINATION lib)
+            RUNTIME DESTINATION bin
+            ARCHIVE DESTINATION lib/static
+            LIBRARY DESTINATION lib)
 
     install(DIRECTORY include/
             DESTINATION include)
-endif()
+endif ()

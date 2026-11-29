@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Játék</string>
@@ -11,16 +10,10 @@
 Ha manuálisan adtad hozzá a játékot, kérlek ellenőrizd a címét, és frissítsd az adatbázist.
 
 Ha a kiválasztott elem egy asztali alkalmazás, akkor nem lesznek megjeleníthető részletek.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Pótkocsik</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC törölve</string>
@@ -416,4 +409,5 @@ A távoli asztali szoftver használata is okozhatja ezt a hibát. Próbálja új
     <string name="clear_translations">Ez törli a meglévő fordításokat, letölti az új modellt és elindítja az adatbázis frissítését. Biztosan törölni szeretné a fordításokat\?</string>
     <string name="clear_translations_title">Tiszta fordítások</string>
     <string name="old_translation">Régi fordítási modell törölve</string>
+    <string name="confirm">RENDBEN</string>
 </resources>

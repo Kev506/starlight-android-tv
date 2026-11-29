@@ -114,22 +114,22 @@ DECLARE_ASN1_FUNCTIONS(ESS_SIGNING_CERT_V2)
 DECLARE_ASN1_DUP_FUNCTION(ESS_SIGNING_CERT_V2)
 
 ESS_SIGNING_CERT *OSSL_ESS_signing_cert_new_init(const X509 *signcert,
-    const STACK_OF(X509) *certs,
-    int set_issuer_serial);
+                                                 const STACK_OF(X509) *certs,
+                                                 int set_issuer_serial);
 ESS_SIGNING_CERT_V2 *OSSL_ESS_signing_cert_v2_new_init(const EVP_MD *hash_alg,
-    const X509 *signcert,
-    const STACK_OF(X509) *certs,
-    int set_issuer_serial);
+                                                       const X509 *signcert,
+                                                       const STACK_OF(X509) *certs,
+                                                       int set_issuer_serial);
 int OSSL_ESS_check_signing_certs(const ESS_SIGNING_CERT *ss,
-    const ESS_SIGNING_CERT_V2 *ssv2,
-    const STACK_OF(X509) *chain,
-    int require_signing_cert);
+                                 const ESS_SIGNING_CERT_V2 *ssv2,
+                                 const STACK_OF(X509) *chain,
+                                 int require_signing_cert);
 int OSSL_ESS_check_signing_certs_ex(const ESS_SIGNING_CERT *ss,
-    const ESS_SIGNING_CERT_V2 *ssv2,
-    const STACK_OF(X509) *chain,
-    OSSL_LIB_CTX *libctx,
-    const char *propq,
-    int require_signing_cert);
+                                    const ESS_SIGNING_CERT_V2 *ssv2,
+                                    const STACK_OF(X509) *chain,
+                                    OSSL_LIB_CTX *libctx,
+                                    const char *propq,
+                                    int require_signing_cert);
 #ifdef __cplusplus
 }
 #endif

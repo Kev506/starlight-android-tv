@@ -419,4 +419,5 @@
     <string name="clear_translations">This will clear translations that exist, download the new model and trigger the Database update. Are you sure you want to clear translations?</string>
     <string name="clear_translations_title">Clear Translations</string>
     <string name="old_translation">Old translation model deleted</string>
+    <string name="confirm">OK</string>
 </resources>

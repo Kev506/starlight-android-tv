@@ -39,6 +39,7 @@ typedef struct ossl_core_bio_st OSSL_CORE_BIO;
  */
 struct ossl_dispatch_st {
     int function_id;
+
     void (*function)(void);
 };
 
@@ -190,9 +191,10 @@ typedef void (*OSSL_thread_stop_handler_fn)(void *arg);
  *              functions, notably other context constructors.
  */
 typedef int(OSSL_provider_init_fn)(const OSSL_CORE_HANDLE *handle,
-    const OSSL_DISPATCH *in,
-    const OSSL_DISPATCH **out,
-    void **provctx);
+                                   const OSSL_DISPATCH *in,
+                                   const OSSL_DISPATCH **out,
+                                   void **provctx);
+
 #ifdef __VMS
 #pragma names save
 #pragma names uppercase, truncated
@@ -216,8 +218,10 @@ OPENSSL_EXPORT OSSL_provider_init_fn OSSL_provider_init;
  * application callback it knows about.
  */
 typedef int(OSSL_CALLBACK)(const OSSL_PARAM params[], void *arg);
+
 typedef int(OSSL_INOUT_CALLBACK)(const OSSL_PARAM in_params[],
-    OSSL_PARAM out_params[], void *arg);
+                                 OSSL_PARAM out_params[], void *arg);
+
 /*
  * Passphrase callback function signature
  *
@@ -225,8 +229,8 @@ typedef int(OSSL_INOUT_CALLBACK)(const OSSL_PARAM in_params[],
  * result parameter.
  */
 typedef int(OSSL_PASSPHRASE_CALLBACK)(char *pass, size_t pass_size,
-    size_t *pass_len,
-    const OSSL_PARAM params[], void *arg);
+                                      size_t *pass_len,
+                                      const OSSL_PARAM params[], void *arg);
 
 #ifdef __cplusplus
 }

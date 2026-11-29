@@ -344,7 +344,11 @@ object PreferenceKeys {
             aaudio = this[booleanPreferencesKey(AAUDIO_PREF_STRING)] ?: DEFAULT_AAUDIO,
             areCaptionsVisible = this[booleanPreferencesKey(DEFAULT_CAPTIONS_STRING)]
                 ?: DEFAULT_CAPTIONS,
-            audioOutputMode = AudioOutputMode.fromPreference(this[stringPreferencesKey(AUDIO_OUTPUT_MODE_PREF_STRING)] ?: DEFAULT_AUDIO_MODE)
+            audioOutputMode = AudioOutputMode.fromPreference(
+                this[stringPreferencesKey(
+                    AUDIO_OUTPUT_MODE_PREF_STRING
+                )] ?: DEFAULT_AUDIO_MODE
+            )
         )
     }
 

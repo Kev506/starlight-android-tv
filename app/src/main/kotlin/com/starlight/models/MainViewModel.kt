@@ -37,7 +37,6 @@ import com.starlight.utils.Constants.URL
 import com.starlight.utils.Constants.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.collections.mutableListOf
 
 // Helper class for managing state and live data in the ViewModel
 class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
@@ -179,6 +178,10 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
     // LiveData for navigation controller
     val navController: LiveData<NavHostController>
         field = MutableLiveData<NavHostController>()
+
+    // LiveData for show dialog state
+    val showDialog: LiveData<Boolean>
+        field = MutableLiveData(false)
 
     // LiveData for alert dialog state
     val openAlertDialog: LiveData<Boolean>
@@ -853,6 +856,10 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
 
     fun getIsComputerScreen(): Boolean {
         return isComputerScreen.value ?: false
+    }
+
+    fun setShowDialog(value: Boolean) {
+        showDialog.value = value
     }
 
 }

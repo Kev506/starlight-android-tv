@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Jugar</string>
@@ -11,16 +10,10 @@
 Si agregaste el juego manualmente, verifica el título y actualiza la base de datos.
 
 Si el elemento seleccionado es una aplicación de escritorio, no habrá detalles para mostrar.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Tráileres</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC eliminada</string>
@@ -416,4 +409,5 @@ El uso de software de escritorio remoto también puede provocar este error. Inte
     <string name="clear_translations">Esto borrará las traducciones existentes, descargará el nuevo modelo y activará la actualización de la base de datos. ¿Está seguro de que desea borrar las traducciones\?</string>
     <string name="clear_translations_title">Traducciones claras</string>
     <string name="old_translation">Modelo de traducción antiguo eliminado</string>
+    <string name="confirm">DE ACUERDO</string>
 </resources>

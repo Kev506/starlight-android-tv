@@ -14,14 +14,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-class AndroidNativePointerCaptureProvider(activity: AppCompatActivity, private val targetView: View) :
-    AndroidPointerIconCaptureProvider(activity,targetView), InputDeviceListener {
+class AndroidNativePointerCaptureProvider(
+    activity: AppCompatActivity,
+    private val targetView: View
+) :
+    AndroidPointerIconCaptureProvider(activity, targetView), InputDeviceListener {
 
     private val inputManager: InputManager = activity.getSystemService(InputManager::class.java)
 
     // Check if the device supports pointer capture.
     private fun isPointerCaptureSupported(): Boolean {
-        return InputDevice.getDeviceIds().any{ deviceId ->
+        return InputDevice.getDeviceIds().any { deviceId ->
             val device = InputDevice.getDevice(deviceId) ?: return@any false
             device.supportsSource(InputDevice.SOURCE_TOUCHSCREEN) &&
                     !targetView.context.packageManager.hasSystemFeature("org.chromium.arc.device_management") ||
@@ -65,7 +68,7 @@ class AndroidNativePointerCaptureProvider(activity: AppCompatActivity, private v
     // Check if the event source is supported.
     override fun eventHasRelativeMouseAxes(event: MotionEvent?): Boolean {
         return when (event?.source) {
-            InputDevice.SOURCE_MOUSE_RELATIVE-> event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE
+            InputDevice.SOURCE_MOUSE_RELATIVE -> event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE
             InputDevice.SOURCE_TOUCHPAD -> targetView.hasPointerCapture()
             else -> false
         }

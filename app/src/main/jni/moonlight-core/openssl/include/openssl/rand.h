@@ -12,6 +12,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_RAND_H
 #endif
@@ -37,19 +38,27 @@ extern "C" {
 #define RAND_DRBG_STRENGTH 256
 
 #ifndef OPENSSL_NO_DEPRECATED_3_0
+
 struct rand_meth_st {
     int (*seed)(const void *buf, int num);
+
     int (*bytes)(unsigned char *buf, int num);
+
     void (*cleanup)(void);
+
     int (*add)(const void *buf, int num, double randomness);
+
     int (*pseudorand)(unsigned char *buf, int num);
+
     int (*status)(void);
 };
 
 OSSL_DEPRECATEDIN_3_0 int RAND_set_rand_method(const RAND_METHOD *meth);
+
 OSSL_DEPRECATEDIN_3_0 const RAND_METHOD *RAND_get_rand_method(void);
 
 OSSL_DEPRECATEDIN_3_0 RAND_METHOD *RAND_OpenSSL(void);
+
 #endif /* OPENSSL_NO_DEPRECATED_3_0 */
 
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
@@ -57,7 +66,9 @@ OSSL_DEPRECATEDIN_3_0 RAND_METHOD *RAND_OpenSSL(void);
     while (0)          \
     continue
 #endif
+
 int RAND_bytes(unsigned char *buf, int num);
+
 int RAND_priv_bytes(unsigned char *buf, int num);
 
 /*
@@ -65,40 +76,53 @@ int RAND_priv_bytes(unsigned char *buf, int num);
  * a strength.
  */
 int RAND_priv_bytes_ex(OSSL_LIB_CTX *ctx, unsigned char *buf, size_t num,
-    unsigned int strength);
+                       unsigned int strength);
 
 /*
  * Equivalent of RAND_bytes() but additionally taking an OSSL_LIB_CTX and
  * a strength.
  */
 int RAND_bytes_ex(OSSL_LIB_CTX *ctx, unsigned char *buf, size_t num,
-    unsigned int strength);
+                  unsigned int strength);
 
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
+
 OSSL_DEPRECATEDIN_1_1_0 int RAND_pseudo_bytes(unsigned char *buf, int num);
+
 #endif
 
 EVP_RAND_CTX *RAND_get0_primary(OSSL_LIB_CTX *ctx);
+
 EVP_RAND_CTX *RAND_get0_public(OSSL_LIB_CTX *ctx);
+
 EVP_RAND_CTX *RAND_get0_private(OSSL_LIB_CTX *ctx);
+
 int RAND_set0_public(OSSL_LIB_CTX *ctx, EVP_RAND_CTX *rand);
+
 int RAND_set0_private(OSSL_LIB_CTX *ctx, EVP_RAND_CTX *rand);
 
 int RAND_set_DRBG_type(OSSL_LIB_CTX *ctx, const char *drbg, const char *propq,
-    const char *cipher, const char *digest);
+                       const char *cipher, const char *digest);
+
 int RAND_set_seed_source_type(OSSL_LIB_CTX *ctx, const char *seed,
-    const char *propq);
+                              const char *propq);
 
 void RAND_seed(const void *buf, int num);
+
 void RAND_keep_random_devices_open(int keep);
 
 #if defined(__ANDROID__) && defined(__NDK_FPABI__)
 __NDK_FPABI__ /* __attribute__((pcs("aapcs"))) on ARM */
 #endif
-    void RAND_add(const void *buf, int num, double randomness);
+
+void RAND_add(const void *buf, int num, double randomness);
+
 int RAND_load_file(const char *file, long max_bytes);
+
 int RAND_write_file(const char *file);
+
 const char *RAND_file_name(char *file, size_t num);
+
 int RAND_status(void);
 
 #ifndef OPENSSL_NO_EGD

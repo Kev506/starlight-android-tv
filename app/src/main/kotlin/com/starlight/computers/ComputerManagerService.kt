@@ -74,31 +74,36 @@ class ComputerManagerService : Service() {
     private val activePollJobs = Collections.synchronizedList(mutableListOf<Job>())
     private val mutex: Mutex = Mutex()
 
-    private val discoveryServiceConnection: ExtendedServiceConnection = object : ExtendedServiceConnection() {
-        override fun onServiceConnected(name: ComponentName, service: IBinder) {
-            val privateBinder = service as DiscoveryServiceBinder
+    private val discoveryServiceConnection: ExtendedServiceConnection =
+        object : ExtendedServiceConnection() {
+            override fun onServiceConnected(name: ComponentName, service: IBinder) {
+                val privateBinder = service as DiscoveryServiceBinder
 
-            // Set us as the event listener
-            privateBinder.setListener(createDiscoveryListener())
+                // Set us as the event listener
+                privateBinder.setListener(createDiscoveryListener())
 
-            // Store the binder
-            discoveryBinder = privateBinder
+                // Store the binder
+                discoveryBinder = privateBinder
 
-            // Signal that the binder is ready by completing the Deferred object with the binder itself.
-            binderReadySignal.complete(privateBinder)
+                // Signal that the binder is ready by completing the Deferred object with the binder itself.
+                binderReadySignal.complete(privateBinder)
+            }
+
+            override fun onServiceDisconnected(name: ComponentName) {
+                discoveryBinder = null
+
+                // Create a new Deferred for the next time the service connects.
+                binderReadySignal = CompletableDeferred()
+            }
         }
-
-        override fun onServiceDisconnected(name: ComponentName) {
-            discoveryBinder = null
-
-            // Create a new Deferred for the next time the service connects.
-            binderReadySignal = CompletableDeferred()
-        }
-    }
 
     // Returns true if the details object was modified
     @Throws(InterruptedException::class)
-    private suspend fun runPoll(details: ComputerDetails, isNewPc: Boolean, offlineCount: Int): Boolean {
+    private suspend fun runPoll(
+        details: ComputerDetails,
+        isNewPc: Boolean,
+        offlineCount: Int
+    ): Boolean {
         val maxPollTries = if (details.state == ComputerDetails.State.UNKNOWN) {
             INITIAL_POLL_TRIES
         } else {
@@ -240,7 +245,8 @@ class ComputerManagerService : Service() {
         suspend fun waitForReady() {
             try {
                 // Suspend until the binderReadySignal is completed. This is non-blocking.
-                if (discoveryBinder == null) {binderReadySignal.await()
+                if (discoveryBinder == null) {
+                    binderReadySignal.await()
                 }
             } catch (e: CancellationException) {
                 // This is the standard way coroutines are canceled.
@@ -353,8 +359,11 @@ class ComputerManagerService : Service() {
 
         // Perform the STUN request if necessary
         if (!activeNetworkIsVpn || boundToNetwork) {
-            resolveExternalAddress(details).let { externalAddress ->
-                details.remoteAddress = AddressTuple(externalAddress, details.returnExternalPort())
+            applicationScope.launch {
+                resolveExternalAddress(details).let { externalAddress ->
+                    details.remoteAddress =
+                        AddressTuple(externalAddress, details.returnExternalPort())
+                }
             }
         }
 
@@ -385,7 +394,7 @@ class ComputerManagerService : Service() {
     }
 
     // Helper function to encapsulate external address resolution
-    private fun resolveExternalAddress(details: ComputerDetails): String? {
+    private suspend fun resolveExternalAddress(details: ComputerDetails): String? {
         try {
             val stunResolvedAddress =
                 NvConnection.findExternalAddressForMdns("stun.starlight-stream.com", 3478)
@@ -421,7 +430,7 @@ class ComputerManagerService : Service() {
                 }
 
                 try {
-                    // Kick off a blocking serverinfo poll on this machine
+                    // Kick off a non-blocking serverinfo poll on this machine
                     applicationScope.launch {
                         if (!addComputerBlocking(details)) {
                             warning("Auto-discovered PC failed to respond: $details")
@@ -510,7 +519,10 @@ class ComputerManagerService : Service() {
     }
 
     // Try to poll an IP address
-    private suspend fun tryPollIp(details: ComputerDetails, address: AddressTuple?): ComputerDetails? {
+    private suspend fun tryPollIp(
+        details: ComputerDetails,
+        address: AddressTuple?
+    ): ComputerDetails? {
         // This ensures the network call doesn't block the main thread.
         return withContext(Dispatchers.IO) {
             try {
@@ -749,8 +761,8 @@ class ComputerManagerService : Service() {
                     // Pre-condition checks
                     if (computer.state != ComputerDetails.State.ONLINE ||
                         computer.pairState != PairingManager.PairState.PAIRED ||
-                        computer.uuid == null)
-                    {
+                        computer.uuid == null
+                    ) {
                         // If conditions aren't met, wait a bit before checking again.
                         delay(APPLIST_FAILED_POLLING_RETRY_MS.milliseconds)
                         continue // Skip to the next loop iteration
@@ -815,7 +827,7 @@ class ComputerManagerService : Service() {
                     // select expression waits for EITHER the timer to run out OR a "poll now" signal.
                     select {
                         // Wait for the calculated delay
-                        this.onTimeout(delayMs.milliseconds)  { /* Do nothing */ }
+                        this.onTimeout(delayMs.milliseconds) { /* Do nothing */ }
                         // OR wait for a signal from pollNow()
                         pollNowChannel.onReceive { /* Do nothing */ }
                     }

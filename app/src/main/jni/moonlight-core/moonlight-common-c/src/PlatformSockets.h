@@ -4,6 +4,7 @@
 
 #include "Limelight.h"
 #include "Platform.h"
+
 #ifdef __3DS__
 #include <netinet/in.h>
 
@@ -116,36 +117,60 @@ typedef struct sockaddr_in LC_SOCKADDR;
 #else
 #define URLSAFESTRING_LEN INET_ADDRSTRLEN
 #endif
-void addrToUrlSafeString(struct sockaddr_storage* addr, char* string, size_t stringLength);
+
+void addrToUrlSafeString(struct sockaddr_storage *addr, char *string, size_t stringLength);
 
 #define SOCK_QOS_TYPE_BEST_EFFORT 0
 #define SOCK_QOS_TYPE_AUDIO 1
 #define SOCK_QOS_TYPE_VIDEO 2
 
 SOCKET createSocket(int addressFamily, int socketType, int protocol, bool nonBlocking);
-SOCKET connectTcpSocket(struct sockaddr_storage* dstaddr, SOCKADDR_LEN addrlen, unsigned short port, int timeoutSec);
-int getLocalAddressByUdpConnect(const struct sockaddr_storage* targetAddr, SOCKADDR_LEN targetAddrLen,  unsigned short targetPort,
-                                struct sockaddr_storage* localAddr, SOCKADDR_LEN* localAddrLen);
-int sendMtuSafe(SOCKET s, char* buffer, int size);
-SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage* localAddr, SOCKADDR_LEN addrLen, int bufferSize, int socketQosType);
+
+SOCKET connectTcpSocket(struct sockaddr_storage *dstaddr, SOCKADDR_LEN addrlen, unsigned short port,
+                        int timeoutSec);
+
+int
+getLocalAddressByUdpConnect(const struct sockaddr_storage *targetAddr, SOCKADDR_LEN targetAddrLen,
+                            unsigned short targetPort,
+                            struct sockaddr_storage *localAddr, SOCKADDR_LEN *localAddrLen);
+
+int sendMtuSafe(SOCKET s, char *buffer, int size);
+
+SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage *localAddr, SOCKADDR_LEN addrLen,
+                     int bufferSize, int socketQosType);
+
 int enableNoDelay(SOCKET s);
+
 int setSocketNonBlocking(SOCKET s, bool enabled);
-int recvUdpSocket(SOCKET s, char* buffer, int size, bool useSelect);
+
+int recvUdpSocket(SOCKET s, char *buffer, int size, bool useSelect);
+
 void shutdownTcpSocket(SOCKET s);
+
 int setNonFatalRecvTimeoutMs(SOCKET s, int timeoutMs);
+
 void closeSocket(SOCKET s);
-bool isPrivateNetworkAddress(struct sockaddr_storage* address);
-bool isNat64SynthesizedAddress(struct sockaddr_storage* address);
-int pollSockets(struct pollfd* pollFds, int pollFdsCount, int timeoutMs);
+
+bool isPrivateNetworkAddress(struct sockaddr_storage *address);
+
+bool isNat64SynthesizedAddress(struct sockaddr_storage *address);
+
+int pollSockets(struct pollfd *pollFds, int pollFdsCount, int timeoutMs);
+
 bool isSocketReadable(SOCKET s);
 
 #define TCP_PORT_MASK 0xFFFF
 #define TCP_PORT_FLAG_ALWAYS_TEST 0x10000
-int resolveHostName(const char* host, int family, int tcpTestPort, struct sockaddr_storage* addr, SOCKADDR_LEN* addrLen);
+
+int resolveHostName(const char *host, int family, int tcpTestPort, struct sockaddr_storage *addr,
+                    SOCKADDR_LEN *addrLen);
 
 void enterLowLatencyMode(void);
+
 void exitLowLatencyMode(void);
 
 int initializePlatformSockets(void);
+
 void cleanupPlatformSockets(void);
+
 #pragma clang diagnostic pop

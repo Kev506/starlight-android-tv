@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">遊ぶ</string>
@@ -11,16 +10,10 @@
 ゲームを手動で追加した場合は、タイトルを確認し、データベースをクリアして更新してください。
 
 選択したアイテムがデスクトップアプリケーションの場合、表示できる詳細情報はありません。</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">予告編</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PCが削除されました</string>
@@ -416,4 +409,5 @@
     <string name="clear_translations">これにより、既存の翻訳が削除され、新しいモデルがダウンロードされ、データベースの更新が実行されます。翻訳を削除してもよろしいですか？</string>
     <string name="clear_translations_title">明確な翻訳</string>
     <string name="old_translation">古い翻訳モデルが削除されました</string>
+    <string name="confirm">わかりました</string>
 </resources>

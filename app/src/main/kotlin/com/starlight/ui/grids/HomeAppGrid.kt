@@ -557,7 +557,8 @@ fun HomeAppGridContent(
                     onNeutralRequest = {},
                     dismiss = cancelButtonLabel,
                     neutral = neutralButtonLabel,
-                    dismissOnBackPress = true
+                    dismissOnBackPress = true,
+                    viewModel = viewModel
                 )
             }
         }
@@ -575,7 +576,7 @@ fun HomeAppGridContent(
                     )
                     viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
                     viewModel.setConfirmButtonLabel(
-                        stringResource(android.R.string.ok)
+                        stringResource(R.string.confirm)
                     )
                     viewModel.setIsCrash(true)
                     viewModel.setIsCancelRequired(false)
@@ -588,7 +589,7 @@ fun HomeAppGridContent(
                     )
                     viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
                     viewModel.setConfirmButtonLabel(
-                        stringResource(android.R.string.ok)
+                        stringResource(R.string.confirm)
                     )
                     viewModel.setIsCrash(true)
                     viewModel.setIsCancelRequired(false)

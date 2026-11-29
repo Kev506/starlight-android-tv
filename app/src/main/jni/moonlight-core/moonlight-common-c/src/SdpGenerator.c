@@ -8,9 +8,9 @@
 
 typedef struct SDP_OPTION {
     char name[MAX_OPTION_NAME_LEN + 1];
-    void* payload;
+    void *payload;
     int payloadLen;
-    struct SDP_OPTION* next;
+    struct SDP_OPTION *next;
 } SDP_OPTION, *PSDP_OPTION;
 
 // Cleanup the attribute list
@@ -37,40 +37,37 @@ static int getSerializedAttributeListSize(PSDP_OPTION head) {
         currentEntry = currentEntry->next;
     }
     // Add one for the null terminator
-    return (int)size + 1;
+    return (int) size + 1;
 }
 
 // Populate the serialized attribute list into a string
-static int fillSerializedAttributeList(char* buffer, size_t length, PSDP_OPTION head) {
+static int fillSerializedAttributeList(char *buffer, size_t length, PSDP_OPTION head) {
     PSDP_OPTION currentEntry = head;
     int offset = 0;
     while (currentEntry != NULL) {
         int ret = snprintf(&buffer[offset], length, "a=%s:", currentEntry->name);
-        if (ret > 0 && (size_t)ret < length) {
+        if (ret > 0 && (size_t) ret < length) {
             offset += ret;
             length -= ret;
-        }
-        else {
+        } else {
             LC_ASSERT(false);
             break;
         }
 
-        if ((size_t)currentEntry->payloadLen < length) {
+        if ((size_t) currentEntry->payloadLen < length) {
             memcpy(&buffer[offset], currentEntry->payload, currentEntry->payloadLen);
             offset += currentEntry->payloadLen;
             length -= currentEntry->payloadLen;
-        }
-        else {
+        } else {
             LC_ASSERT(false);
             break;
         }
 
         ret = snprintf(&buffer[offset], length, " \r\n");
-        if (ret > 0 && (size_t)ret < length) {
+        if (ret > 0 && (size_t) ret < length) {
             offset += ret;
             length -= ret;
-        }
-        else {
+        } else {
             LC_ASSERT(false);
             break;
         }
@@ -84,7 +81,7 @@ static int fillSerializedAttributeList(char* buffer, size_t length, PSDP_OPTION 
 }
 
 // Add an attribute
-static int addAttributeBinary(PSDP_OPTION* head, char* name, const void* payload, int payloadLen) {
+static int addAttributeBinary(PSDP_OPTION *head, char *name, const void *payload, int payloadLen) {
     PSDP_OPTION option, currentOption;
 
     option = malloc(sizeof(*option) + payloadLen);
@@ -99,13 +96,12 @@ static int addAttributeBinary(PSDP_OPTION* head, char* name, const void* payload
 
     option->next = NULL;
     option->payloadLen = payloadLen;
-    option->payload = (void*)(option + 1);
+    option->payload = (void *) (option + 1);
     memcpy(option->payload, payload, payloadLen);
 
     if (*head == NULL) {
         *head = option;
-    }
-    else {
+    } else {
         currentOption = *head;
         while (currentOption->next != NULL) {
             currentOption = currentOption->next;
@@ -117,12 +113,12 @@ static int addAttributeBinary(PSDP_OPTION* head, char* name, const void* payload
 }
 
 // Add an attribute string
-static int addAttributeString(PSDP_OPTION* head, char* name, const char* payload) {
+static int addAttributeString(PSDP_OPTION *head, char *name, const char *payload) {
     // We purposefully omit the null terminating character
-    return addAttributeBinary(head, name, payload, (int)strlen(payload));
+    return addAttributeBinary(head, name, payload, (int) strlen(payload));
 }
 
-static int addGen3Options(PSDP_OPTION* head, char* addrStr) {
+static int addGen3Options(PSDP_OPTION *head, char *addrStr) {
     int payloadInt;
     int err = 0;
 
@@ -163,7 +159,7 @@ static int addGen3Options(PSDP_OPTION* head, char* addrStr) {
     return err;
 }
 
-static int addGen4Options(PSDP_OPTION* head, char* addrStr) {
+static int addGen4Options(PSDP_OPTION *head, char *addrStr) {
     char payloadStr[92];
     int err = 0;
 
@@ -178,7 +174,7 @@ static int addGen4Options(PSDP_OPTION* head, char* addrStr) {
 #define NVFF_AUDIO_ENCRYPTION 0x20
 #define NVFF_RI_ENCRYPTION    0x80
 
-static int addGen5Options(PSDP_OPTION* head) {
+static int addGen5Options(PSDP_OPTION *head) {
     int err = 0;
     char payloadStr[32];
 
@@ -192,7 +188,8 @@ static int addGen5Options(PSDP_OPTION* head) {
         featureFlags = NVFF_BASE | NVFF_RI_ENCRYPTION;
 
         // Enable audio encryption if the client opted in or the host required it
-        if ((StreamConfig.encryptionFlags & ENCFLG_AUDIO) || (EncryptionFeaturesEnabled & SS_ENC_AUDIO)) {
+        if ((StreamConfig.encryptionFlags & ENCFLG_AUDIO) ||
+            (EncryptionFeaturesEnabled & SS_ENC_AUDIO)) {
             featureFlags |= NVFF_AUDIO_ENCRYPTION;
             AudioEncryptionEnabled = true;
         }
@@ -216,8 +213,7 @@ static int addGen5Options(PSDP_OPTION* head) {
         // large frames) and the result is worse performance during packet loss. Disabling BLL-FEC
         // results in GFE 3.26 falling back to the legacy FEC method as we would like.
         err |= addAttributeString(head, "x-nv-vqos[0].bllFec.enable", "0");
-    }
-    else {
+    } else {
         // We want to use the new ENet connections for control and input
         err |= addAttributeString(head, "x-nv-general.useReliableUdp", "1");
         err |= addAttributeString(head, "x-nv-ri.useControlChannel", "1");
@@ -225,13 +221,13 @@ static int addGen5Options(PSDP_OPTION* head) {
         // When streaming 4K, lower FEC levels to reduce stream overhead
         if (StreamConfig.width >= 3840 && StreamConfig.height >= 2160) {
             err |= addAttributeString(head, "x-nv-vqos[0].fec.repairPercent", "5");
-        }
-        else {
+        } else {
             err |= addAttributeString(head, "x-nv-vqos[0].fec.repairPercent", "20");
         }
     }
 
-    if (APP_VERSION_AT_LEAST(7, 1, 446) && (StreamConfig.width < 720 || StreamConfig.height < 540)) {
+    if (APP_VERSION_AT_LEAST(7, 1, 446) &&
+        (StreamConfig.width < 720 || StreamConfig.height < 540)) {
         // We enable DRC with a static DRC table for very low resoutions on GFE 3.26 to work around
         // a bug that causes nvstreamer.exe to crash due to failing to populate a list of valid resolutions.
         //
@@ -240,8 +236,7 @@ static int addGen5Options(PSDP_OPTION* head) {
         // the host otherwise.
         err |= addAttributeString(head, "x-nv-vqos[0].drc.enable", "1");
         err |= addAttributeString(head, "x-nv-vqos[0].drc.tableType", "2");
-    }
-    else {
+    } else {
         // Disable dynamic resolution switching
         err |= addAttributeString(head, "x-nv-vqos[0].drc.enable", "0");
     }
@@ -253,7 +248,7 @@ static int addGen5Options(PSDP_OPTION* head) {
     return err;
 }
 
-static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
+static PSDP_OPTION getAttributesList(char *urlSafeAddr) {
     PSDP_OPTION optionHead;
     char payloadStr[92];
     int audioChannelCount;
@@ -279,10 +274,11 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
         }
 
         // If video encryption is supported by the host and desired by the client, use it
-        if ((EncryptionFeaturesSupported & SS_ENC_VIDEO) && (StreamConfig.encryptionFlags & ENCFLG_VIDEO)) {
+        if ((EncryptionFeaturesSupported & SS_ENC_VIDEO) &&
+            (StreamConfig.encryptionFlags & ENCFLG_VIDEO)) {
             EncryptionFeaturesEnabled |= SS_ENC_VIDEO;
-        }
-        else if ((EncryptionFeaturesRequested & SS_ENC_VIDEO) && !(StreamConfig.encryptionFlags & ENCFLG_VIDEO)) {
+        } else if ((EncryptionFeaturesRequested & SS_ENC_VIDEO) &&
+                   !(StreamConfig.encryptionFlags & ENCFLG_VIDEO)) {
             // If video encryption is explicitly requested by the host but *not* by the client,
             // we'll encrypt anyway (since we are capable of doing so) and print a warning.
             Limelog("Enabling video encryption by host request despite client opt-out. Performance may suffer!");
@@ -290,10 +286,11 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
         }
 
         // If audio encryption is supported by the host and desired by the client, use it
-        if ((EncryptionFeaturesSupported & SS_ENC_AUDIO) && (StreamConfig.encryptionFlags & ENCFLG_AUDIO)) {
+        if ((EncryptionFeaturesSupported & SS_ENC_AUDIO) &&
+            (StreamConfig.encryptionFlags & ENCFLG_AUDIO)) {
             EncryptionFeaturesEnabled |= SS_ENC_AUDIO;
-        }
-        else if ((EncryptionFeaturesRequested & SS_ENC_AUDIO) && !(StreamConfig.encryptionFlags & ENCFLG_AUDIO)) {
+        } else if ((EncryptionFeaturesRequested & SS_ENC_AUDIO) &&
+                   !(StreamConfig.encryptionFlags & ENCFLG_AUDIO)) {
             // If audio encryption is explicitly requested by the host but *not* by the client,
             // we'll encrypt anyway (since we are capable of doing so) and print a warning.
             Limelog("Enabling audio encryption by host request despite client opt-out. Audio quality may suffer!");
@@ -306,8 +303,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
         // Enable YUV444 if requested
         if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_YUV444) {
             err |= addAttributeString(&optionHead, "x-ss-video[0].chromaSamplingType", "1");
-        }
-        else {
+        } else {
             err |= addAttributeString(&optionHead, "x-ss-video[0].chromaSamplingType", "0");
         }
     }
@@ -335,7 +331,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
     err |= addAttributeString(&optionHead, "x-nv-video[0].framesWithInvalidRefThreshold", "0");
 
     // 20% of the video bitrate will added to the user-specified bitrate for FEC
-    adjustedBitrate = (int)(StreamConfig.bitrate * 0.80);
+    adjustedBitrate = (int) (StreamConfig.bitrate * 0.80);
 
     // Use more strict bitrate logic when streaming remotely. The theory here is that remote
     // streaming is much more bandwidth sensitive. Someone might select 5 Mbps because that's
@@ -371,8 +367,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
             snprintf(payloadStr, sizeof(payloadStr), "%u", StreamConfig.bitrate);
             err |= addAttributeString(&optionHead, "x-ml-video.configuredBitrateKbps", payloadStr);
         }
-    }
-    else {
+    } else {
         if (StreamConfig.streamingRemotely == REMOTE) {
             err |= addAttributeString(&optionHead, "x-nv-video[0].averageBitrate", "4");
             err |= addAttributeString(&optionHead, "x-nv-video[0].peakBitrate", "4");
@@ -400,19 +395,16 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
     if (StreamConfig.streamingRemotely == LOCAL) {
         err |= addAttributeString(&optionHead, "x-nv-vqos[0].qosTrafficType", "5");
         err |= addAttributeString(&optionHead, "x-nv-aqos.qosTrafficType", "4");
-    }
-    else {
+    } else {
         err |= addAttributeString(&optionHead, "x-nv-vqos[0].qosTrafficType", "0");
         err |= addAttributeString(&optionHead, "x-nv-aqos.qosTrafficType", "0");
     }
 
     if (AppVersionQuad[0] == 3) {
         err |= addGen3Options(&optionHead, urlSafeAddr);
-    }
-    else if (AppVersionQuad[0] == 4) {
+    } else if (AppVersionQuad[0] == 4) {
         err |= addGen4Options(&optionHead, urlSafeAddr);
-    }
-    else {
+    } else {
         err |= addGen5Options(&optionHead);
     }
 
@@ -423,18 +415,18 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
         unsigned char slicesPerFrame;
 
         // Use slicing for increased performance on some decoders
-        slicesPerFrame = (unsigned char)(VideoCallbacks.capabilities >> 24);
+        slicesPerFrame = (unsigned char) (VideoCallbacks.capabilities >> 24);
         if (slicesPerFrame == 0) {
             // If not using slicing, we request 1 slice per frame
             slicesPerFrame = 1;
         }
         snprintf(payloadStr, sizeof(payloadStr), "%d", slicesPerFrame);
-        err |= addAttributeString(&optionHead, "x-nv-video[0].videoEncoderSlicesPerFrame", payloadStr);
+        err |= addAttributeString(&optionHead, "x-nv-video[0].videoEncoderSlicesPerFrame",
+                                  payloadStr);
 
         if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_AV1) {
             err |= addAttributeString(&optionHead, "x-nv-vqos[0].bitStreamFormat", "2");
-        }
-        else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+        } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
             err |= addAttributeString(&optionHead, "x-nv-clientSupportHevc", "1");
             err |= addAttributeString(&optionHead, "x-nv-vqos[0].bitStreamFormat", "1");
 
@@ -445,8 +437,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
                 Limelog("Disabling split encode for HEVC on older GFE version");
                 err |= addAttributeString(&optionHead, "x-nv-video[0].encoderFeatureSetting", "0");
             }
-        }
-        else {
+        } else {
             err |= addAttributeString(&optionHead, "x-nv-clientSupportHevc", "0");
             err |= addAttributeString(&optionHead, "x-nv-vqos[0].bitStreamFormat", "0");
         }
@@ -455,8 +446,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
             // Enable HDR if requested
             if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_10BIT) {
                 err |= addAttributeString(&optionHead, "x-nv-video[0].dynamicRangeMode", "1");
-            }
-            else {
+            } else {
                 err |= addAttributeString(&optionHead, "x-nv-video[0].dynamicRangeMode", "0");
             }
 
@@ -466,8 +456,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
             // frames greater than 1 to improve encoding efficiency.
             if (isReferenceFrameInvalidationSupportedByDecoder()) {
                 err |= addAttributeString(&optionHead, "x-nv-video[0].maxNumReferenceFrames", "0");
-            }
-            else {
+            } else {
                 // Restrict the video stream to 1 reference frame if we're not using
                 // reference frame invalidation. This helps to improve compatibility with
                 // some decoders that don't like the default of having 16 reference frames.
@@ -475,7 +464,8 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
             }
 
             snprintf(payloadStr, sizeof(payloadStr), "%d", StreamConfig.clientRefreshRateX100);
-            err |= addAttributeString(&optionHead, "x-nv-video[0].clientRefreshRateX100", payloadStr);
+            err |= addAttributeString(&optionHead, "x-nv-video[0].clientRefreshRateX100",
+                                      payloadStr);
         }
 
         snprintf(payloadStr, sizeof(payloadStr), "%d", audioChannelCount);
@@ -484,15 +474,15 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
         err |= addAttributeString(&optionHead, "x-nv-audio.surround.channelMask", payloadStr);
         if (audioChannelCount > 2) {
             err |= addAttributeString(&optionHead, "x-nv-audio.surround.enable", "1");
-        }
-        else {
+        } else {
             err |= addAttributeString(&optionHead, "x-nv-audio.surround.enable", "0");
         }
     }
 
     if (AppVersionQuad[0] >= 7) {
         if (StreamConfig.bitrate >= HIGH_AUDIO_BITRATE_THRESHOLD && audioChannelCount > 2 &&
-            HighQualitySurroundSupported && (AudioCallbacks.capabilities & CAPABILITY_SLOW_OPUS_DECODER) == 0) {
+            HighQualitySurroundSupported &&
+            (AudioCallbacks.capabilities & CAPABILITY_SLOW_OPUS_DECODER) == 0) {
             // Enable high quality mode for surround sound
             err |= addAttributeString(&optionHead, "x-nv-audio.surround.AudioQuality", "1");
 
@@ -502,18 +492,17 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
 
             // Use 5 ms frames since we don't have a slow decoder
             AudioPacketDuration = 5;
-        }
-        else {
+        } else {
             err |= addAttributeString(&optionHead, "x-nv-audio.surround.AudioQuality", "0");
             HighQualitySurroundEnabled = false;
 
             if ((AudioCallbacks.capabilities & CAPABILITY_SLOW_OPUS_DECODER) ||
-                ((AudioCallbacks.capabilities & CAPABILITY_SUPPORTS_ARBITRARY_AUDIO_DURATION) != 0 &&
+                ((AudioCallbacks.capabilities & CAPABILITY_SUPPORTS_ARBITRARY_AUDIO_DURATION) !=
+                 0 &&
                  StreamConfig.bitrate < LOW_AUDIO_BITRATE_TRESHOLD)) {
                 // Use 10 ms packets for slow devices and networks to balance latency and bandwidth usage
                 AudioPacketDuration = 10;
-            }
-            else {
+            } else {
                 // Use 5 ms packets by default for lowest latency
                 AudioPacketDuration = 5;
             }
@@ -521,8 +510,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
 
         snprintf(payloadStr, sizeof(payloadStr), "%d", AudioPacketDuration);
         err |= addAttributeString(&optionHead, "x-nv-aqos.packetDuration", payloadStr);
-    }
-    else {
+    } else {
         // 5 ms duration for legacy servers
         AudioPacketDuration = 5;
 
@@ -531,7 +519,8 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
     }
 
     if (AppVersionQuad[0] >= 7) {
-        snprintf(payloadStr, sizeof(payloadStr), "%d", (StreamConfig.colorSpace << 1) | StreamConfig.colorRange);
+        snprintf(payloadStr, sizeof(payloadStr), "%d",
+                 (StreamConfig.colorSpace << 1) | StreamConfig.colorRange);
         err |= addAttributeString(&optionHead, "x-nv-video[0].encoderCscMode", payloadStr);
     }
 
@@ -544,7 +533,7 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
 }
 
 // Populate the SDP header with required information
-static int fillSdpHeader(char* buffer, size_t length, int rtspClientVersion, char*urlSafeAddr) {
+static int fillSdpHeader(char *buffer, size_t length, int rtspClientVersion, char *urlSafeAddr) {
     return snprintf(buffer, length,
                     "v=0\r\n"
                     "o=android 0 %d IN %s %s\r\n"
@@ -555,7 +544,7 @@ static int fillSdpHeader(char* buffer, size_t length, int rtspClientVersion, cha
 }
 
 // Populate the SDP tail with required information
-static int fillSdpTail(char* buffer, size_t length) {
+static int fillSdpTail(char *buffer, size_t length) {
     LC_ASSERT(VideoPortNumber != 0);
     return snprintf(buffer, length,
                     "t=0 0\r\n"
@@ -564,11 +553,11 @@ static int fillSdpTail(char* buffer, size_t length) {
 }
 
 // Get the SDP attributes for the stream config
-char* getSdpPayloadForStreamConfig(int rtspClientVersion, int* length) {
+char *getSdpPayloadForStreamConfig(int rtspClientVersion, int *length) {
     PSDP_OPTION attributeList;
     int attributeListSize;
     int offset, written;
-    char* payload;
+    char *payload;
     char urlSafeAddr[URLSAFESTRING_LEN];
 
     addrToUrlSafeString(&RemoteAddr, urlSafeAddr, sizeof(urlSafeAddr));
@@ -592,8 +581,7 @@ char* getSdpPayloadForStreamConfig(int rtspClientVersion, int* length) {
         free(payload);
         freeAttributeList(attributeList);
         return NULL;
-    }
-    else {
+    } else {
         offset += written;
     }
     written = fillSerializedAttributeList(&payload[offset], attributeListSize, attributeList);
@@ -602,8 +590,7 @@ char* getSdpPayloadForStreamConfig(int rtspClientVersion, int* length) {
         free(payload);
         freeAttributeList(attributeList);
         return NULL;
-    }
-    else {
+    } else {
         offset += written;
     }
     written = fillSdpTail(&payload[offset], MAX_SDP_TAIL_LEN);
@@ -612,8 +599,7 @@ char* getSdpPayloadForStreamConfig(int rtspClientVersion, int* length) {
         free(payload);
         freeAttributeList(attributeList);
         return NULL;
-    }
-    else {
+    } else {
         offset += written;
     }
 

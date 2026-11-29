@@ -3,8 +3,6 @@ package com.starlight.utils
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -28,7 +26,6 @@ import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.warning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -126,46 +123,5 @@ class Starlight : Application() {
 
         val Context.dataStore by preferencesDataStore(name = DATASTORE_NAME)
 
-        // Job and scope for quitting the game
-        var quitGameJob: Job? = null
-
-        fun isTvDevice(): Boolean {
-            return instance.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-        }
-
-        fun isGoogleTV(): Boolean {
-            return isTvDevice() && try {
-                instance.packageManager.getPackageInfoCompat(
-                    "com.google.android.apps.tv.launcherx",
-                    0
-                )
-                true
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            }
-        }
-
-        fun isClassicAndroidTV(): Boolean {
-            return isTvDevice() && !isGoogleTV()
-        }
-
-        fun isProjectivyInstalled(): Boolean {
-            return try {
-                instance.packageManager.getPackageInfoCompat("com.spocky.projengmenu", 0)
-                true
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            }
-        }
-
-        private fun PackageManager.getPackageInfoCompat(
-            packageName: String,
-            flags: Int = 0
-        ): PackageInfo =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags.toLong()))
-            } else {
-                @Suppress("DEPRECATION") getPackageInfo(packageName, flags)
-            }
     }
 }

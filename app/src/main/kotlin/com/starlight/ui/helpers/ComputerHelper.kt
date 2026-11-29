@@ -174,7 +174,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                             )
                             viewModel.setDialogMessage(pinMessage)
                             viewModel.setConfirmButtonLabel(
-                                uiContext.getString(android.R.string.ok)
+                                uiContext.getString(R.string.confirm)
                             )
                             viewModel.setCancelButtonLabel(
                                 uiContext.getString(R.string.cancel)

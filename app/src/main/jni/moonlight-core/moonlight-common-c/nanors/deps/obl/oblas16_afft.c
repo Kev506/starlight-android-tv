@@ -1,11 +1,14 @@
 #include "oblas16_afft.h"
 #include "rs16.h"
 #include <string.h>
+
 static uint16_t fft_twiddles[16][32768];
 static int fft_twiddles_initialized = 0;
 
-static const uint16_t CANTOR_BASIS[16] = {0x0001, 0xacca, 0x3c0e, 0x163e, 0x4378, 0x029c, 0x0188, 0x007e,
-                                          0x0426, 0x0022, 0x000c, 0x0092, 0x0012, 0x0006, 0x0002, 0x0800};
+static const uint16_t CANTOR_BASIS[16] = {0x0001, 0xacca, 0x3c0e, 0x163e, 0x4378, 0x029c, 0x0188,
+                                          0x007e,
+                                          0x0426, 0x0022, 0x000c, 0x0092, 0x0012, 0x0006, 0x0002,
+                                          0x0800};
 
 #include "oblas16.h"
 
@@ -20,8 +23,7 @@ static uint64_t (*gfni_twiddles)[4];
 #include <immintrin.h>
 #endif
 
-static void oblas16_afft_bfly_fwd_ref(u16 *p0, u16 *p1, u16 twist, unsigned batch)
-{
+static void oblas16_afft_bfly_fwd_ref(u16 *p0, u16 *p1, u16 twist, unsigned batch) {
     for (unsigned j = 0; j < batch; j++) {
         u16 v0 = p0[j];
         u16 v1 = p1[j];
@@ -31,8 +33,7 @@ static void oblas16_afft_bfly_fwd_ref(u16 *p0, u16 *p1, u16 twist, unsigned batc
     }
 }
 
-static void oblas16_afft_bfly_inv_ref(u16 *p0, u16 *p1, u16 twist, unsigned batch)
-{
+static void oblas16_afft_bfly_inv_ref(u16 *p0, u16 *p1, u16 twist, unsigned batch) {
     for (unsigned j = 0; j < batch; j++) {
         u16 h0 = p0[j];
         u16 h1 = p1[j];
@@ -347,6 +348,7 @@ OBLAS16_AFFT_GENERATE_IMPL_X2(avx512_gfni, __attribute__((target("avx512f,avx512
 #endif /* OBLAS_ARCH_X86 */
 
 #if defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)
+
 #include <arm_neon.h>
 
 #define VEC_MUL_INIT_neon()                                                                                                        \
@@ -381,7 +383,9 @@ OBLAS16_AFFT_GENERATE_IMPL_X2(avx512_gfni, __attribute__((target("avx512f,avx512
 #define VEC_LOAD_neon(ptr) vld1q_u16((const uint16_t *)(ptr))
 #define VEC_STORE_neon(ptr, val) vst1q_u16((uint16_t *)(ptr), val)
 
-OBLAS16_AFFT_GENERATE_IMPL_X2(neon, , uint16x8_t, VEC_LOAD_neon, VEC_STORE_neon, veorq_u16, VEC_MUL_INIT_neon, VEC_MUL_CORE_neon)
+OBLAS16_AFFT_GENERATE_IMPL_X2(neon, , uint16x8_t, VEC_LOAD_neon, VEC_STORE_neon, veorq_u16,
+                              VEC_MUL_INIT_neon, VEC_MUL_CORE_neon)
+
 #endif /* OBLAS_ARCH_ARM */
 
 #if defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector)
@@ -518,8 +522,7 @@ static void oblas16_afft_bfly_inv_rvv(u16 *p0, u16 *p1, u16 twist, unsigned batc
 }
 #endif
 
-void oblas16_afft_get_impl(struct oblas16_afft_impl *impl)
-{
+void oblas16_afft_get_impl(struct oblas16_afft_impl *impl) {
     impl->bfly_fwd = oblas16_afft_bfly_fwd_ref;
     impl->bfly_inv = oblas16_afft_bfly_inv_ref;
     impl->align_size = sizeof(void *);
@@ -567,8 +570,7 @@ void oblas16_afft_get_impl(struct oblas16_afft_impl *impl)
 #endif
 }
 
-static void oblas16_afft_init_twiddles(void)
-{
+static void oblas16_afft_init_twiddles(void) {
     if (fft_twiddles_initialized)
         return;
 
@@ -600,8 +602,7 @@ static void oblas16_afft_init_twiddles(void)
 
 static int afft_impl_initialized = 0;
 
-void oblas16_afft_init(void)
-{
+void oblas16_afft_init(void) {
     if (afft_impl_initialized)
         return;
 
@@ -621,7 +622,7 @@ void oblas16_afft_init(void)
         }
     }
 #elif defined(OBLAS_ARCH_ARM) || (defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector))
-    std_twiddles = (uint8_t (*)[8][16])obl_alloc(65536, 128, 64);
+    std_twiddles = (uint8_t (*)[8][16]) obl_alloc(65536, 128, 64);
     for (int i = 0; i < 65536; i++) {
         for (int j = 0; j < 16; j++) {
             u16 p0 = gf16_mul(i, j);
@@ -642,9 +643,10 @@ void oblas16_afft_init(void)
     afft_impl_initialized = 1;
 }
 
-static inline void afft_process_block(uint16_t *f, int half, int block_start, int batch, uint16_t twist, struct oblas16_impl *o16,
-                                      struct oblas16_afft_impl *afft, int is_inv)
-{
+static inline void
+afft_process_block(uint16_t *f, int half, int block_start, int batch, uint16_t twist,
+                   struct oblas16_impl *o16,
+                   struct oblas16_afft_impl *afft, int is_inv) {
     int offset0 = block_start * batch;
     int offset1 = (block_start + half) * batch;
     if (twist == 0) {
@@ -660,9 +662,9 @@ static inline void afft_process_block(uint16_t *f, int half, int block_start, in
     }
 }
 
-void oblas16_afft_fft(uint16_t *f, int log_n, int batch, uint8_t **needed, int chunk_idx, struct oblas16_impl *o16,
-                      struct oblas16_afft_impl *afft)
-{
+void oblas16_afft_fft(uint16_t *f, int log_n, int batch, uint8_t **needed, int chunk_idx,
+                      struct oblas16_impl *o16,
+                      struct oblas16_afft_impl *afft) {
     if (log_n <= 0)
         return;
     int target_working_set = 2 * 1024 * 1024;
@@ -701,15 +703,16 @@ void oblas16_afft_fft(uint16_t *f, int log_n, int batch, uint8_t **needed, int c
                 if (needed && !needed[k][b])
                     continue;
                 int global_b = chunk_idx * (1 << (log_n - 1 - k)) + b;
-                afft_process_block(f, half, b * step, batch, fft_twiddles[k][global_b], o16, afft, 0);
+                afft_process_block(f, half, b * step, batch, fft_twiddles[k][global_b], o16, afft,
+                                   0);
             }
         }
     }
 }
 
-void oblas16_afft_ifft(uint16_t *f, int log_n, int batch, int max_input, int chunk_idx, struct oblas16_impl *o16,
-                       struct oblas16_afft_impl *afft)
-{
+void oblas16_afft_ifft(uint16_t *f, int log_n, int batch, int max_input, int chunk_idx,
+                       struct oblas16_impl *o16,
+                       struct oblas16_afft_impl *afft) {
     if (log_n <= 0)
         return;
     int target_working_set = 1024 * 1024;
@@ -742,7 +745,8 @@ void oblas16_afft_ifft(uint16_t *f, int log_n, int batch, int max_input, int chu
                 if (b >= active_b)
                     break;
                 int global_b = chunk_idx * (1 << (log_n - 1 - k)) + b;
-                afft_process_block(f, half, b * step, batch, fft_twiddles[k][global_b], o16, afft, 1);
+                afft_process_block(f, half, b * step, batch, fft_twiddles[k][global_b], o16, afft,
+                                   1);
             }
         }
     }
@@ -761,8 +765,8 @@ void oblas16_afft_ifft(uint16_t *f, int log_n, int batch, int max_input, int chu
     }
 }
 
-static inline void gamma_process_block(uint16_t *arr, int half, int block_start, uint16_t twist, int is_fft)
-{
+static inline void
+gamma_process_block(uint16_t *arr, int half, int block_start, uint16_t twist, int is_fft) {
     if (twist == 0) {
         for (int i = 0; i < half; i++) {
             arr[block_start + half + i] ^= arr[block_start + i];
@@ -784,13 +788,12 @@ static inline void gamma_process_block(uint16_t *arr, int half, int block_start,
     }
 }
 
-uint16_t oblas16_afft_compute_gamma(int c, int log_M, int log_K_prime, int log_N, int c_out)
-{
+uint16_t oblas16_afft_compute_gamma(int c, int log_M, int log_K_prime, int log_N, int c_out) {
     if (log_M == log_N)
         return (c == c_out) ? 1 : 0;
     int log_macro_ifft = log_K_prime - log_M;
     int log_macro_fft = log_N - log_M;
-    uint16_t *arr = (uint16_t *)obl_alloc(1, 32768 * sizeof(uint16_t), 64);
+    uint16_t *arr = (uint16_t *) obl_alloc(1, 32768 * sizeof(uint16_t), 64);
     if (!arr)
         return 0;
     arr[c] = 1;

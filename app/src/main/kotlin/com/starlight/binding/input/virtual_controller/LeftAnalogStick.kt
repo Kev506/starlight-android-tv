@@ -6,7 +6,7 @@ import com.starlight.nvstream.input.ControllerButtons
 
 @SuppressLint("ViewConstructor")
 class LeftAnalogStick(controller: VirtualController, context: Context?) :
-    AnalogStick(controller, context, EID_LS){
+    AnalogStick(controller, context, EID_LS) {
 
     companion object {
         private const val MAX_ANALOG_VALUE = 0x7FFE
@@ -14,12 +14,13 @@ class LeftAnalogStick(controller: VirtualController, context: Context?) :
     }
 
     init {
-        addAnalogStickListener(object : AnalogStickListener {override fun onMovement(x: Float, y: Float) {
-            val inputContext = controller.controllerInputContext
-            inputContext.leftStickX = (x * MAX_ANALOG_VALUE).toInt().toShort()
-            inputContext.leftStickY = (y * MAX_ANALOG_VALUE).toInt().toShort()
-            controller.sendControllerInputContext()
-        }
+        addAnalogStickListener(object : AnalogStickListener {
+            override fun onMovement(x: Float, y: Float) {
+                val inputContext = controller.controllerInputContext
+                inputContext.leftStickX = (x * MAX_ANALOG_VALUE).toInt().toShort()
+                inputContext.leftStickY = (y * MAX_ANALOG_VALUE).toInt().toShort()
+                controller.sendControllerInputContext()
+            }
 
             override fun onClick() {} // Not used for left analog stick
 

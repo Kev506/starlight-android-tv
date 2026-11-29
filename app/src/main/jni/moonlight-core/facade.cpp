@@ -79,7 +79,7 @@ Java_com_starlight_utils_NativeKeyLoader_getChars(
 
     std::string key;
     key.reserve(keyLength);
-    for (unsigned char i : encryptedKey) {
+    for (unsigned char i: encryptedKey) {
         key.push_back(static_cast<char>(i ^ xorMask));
     }
 

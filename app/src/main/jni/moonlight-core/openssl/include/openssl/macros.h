@@ -79,9 +79,9 @@
 #define OSSL_DEPRECATED_MESSAGE(message) __attribute__((deprecated))
 #endif
 #define OSSL_BEGIN_ALLOW_DEPRECATED \
-    #pragma error_messages(off, E_DEPRECATED_ATT, E_DEPRECATED_ATT_MESS)
+#pragma error_messages(off, E_DEPRECATED_ATT, E_DEPRECATED_ATT_MESS)
 #define OSSL_END_ALLOW_DEPRECATED \
-    #pragma error_messages(on, E_DEPRECATED_ATT, E_DEPRECATED_ATT_MESS)
+#pragma error_messages(on, E_DEPRECATED_ATT, E_DEPRECATED_ATT_MESS)
 #endif
 #endif
 #endif

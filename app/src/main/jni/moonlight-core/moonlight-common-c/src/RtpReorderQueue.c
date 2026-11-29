@@ -17,7 +17,8 @@ void RtpqCleanupQueue(PRTP_REORDER_QUEUE queue) {
 }
 
 // newEntry is contained within the packet buffer so we free the whole entry by freeing entry->packet
-static bool queuePacket(PRTP_REORDER_QUEUE queue, PRTP_QUEUE_ENTRY newEntry, bool head, PRTP_PACKET packet) {
+static bool
+queuePacket(PRTP_REORDER_QUEUE queue, PRTP_QUEUE_ENTRY newEntry, bool head, PRTP_PACKET packet) {
     PRTP_QUEUE_ENTRY entry;
 
     LC_ASSERT(!isBefore16(packet->sequenceNumber, queue->nextRtpSequenceNumber));
@@ -44,16 +45,14 @@ static bool queuePacket(PRTP_REORDER_QUEUE queue, PRTP_QUEUE_ENTRY newEntry, boo
     if (queue->queueHead == NULL) {
         LC_ASSERT(queue->queueSize == 0);
         queue->queueHead = queue->queueTail = newEntry;
-    }
-    else if (head) {
+    } else if (head) {
         LC_ASSERT(queue->queueSize > 0);
         PRTP_QUEUE_ENTRY oldHead = queue->queueHead;
         newEntry->next = oldHead;
         LC_ASSERT(oldHead->prev == NULL);
         oldHead->prev = newEntry;
         queue->queueHead = newEntry;
-    }
-    else {
+    } else {
         LC_ASSERT(queue->queueSize > 0);
         PRTP_QUEUE_ENTRY oldTail = queue->queueTail;
         newEntry->prev = oldTail;
@@ -149,8 +148,7 @@ static PRTP_QUEUE_ENTRY enforceQueueConstraints(PRTP_REORDER_QUEUE queue) {
     if (dequeuePacket) {
         // Return the lowest seq queued
         return getEntryByLowestSeq(queue);
-    }
-    else {
+    } else {
         return NULL;
     }
 }
@@ -168,18 +166,15 @@ int RtpqAddPacket(PRTP_REORDER_QUEUE queue, PRTP_PACKET packet, PRTP_QUEUE_ENTRY
             packet->sequenceNumber == queue->nextRtpSequenceNumber) {
             queue->nextRtpSequenceNumber = packet->sequenceNumber + 1;
             return RTPQ_RET_HANDLE_NOW;
-        }
-        else {
+        } else {
             // Queue is empty currently so we'll put this packet on there
             if (!queuePacket(queue, packetEntry, false, packet)) {
                 return 0;
-            }
-            else {
+            } else {
                 return RTPQ_RET_PACKET_CONSUMED;
             }
         }
-    }
-    else {
+    } else {
         PRTP_QUEUE_ENTRY lowestEntry;
 
         // Validate that the queue remains within our contraints
@@ -191,9 +186,8 @@ int RtpqAddPacket(PRTP_REORDER_QUEUE queue, PRTP_PACKET packet, PRTP_QUEUE_ENTRY
         if (lowestEntry == NULL && queue->queueHead == NULL) {
             queue->nextRtpSequenceNumber = packet->sequenceNumber + 1;
             return RTPQ_RET_HANDLE_NOW;
-        }
-        else if (lowestEntry != NULL && queue->nextRtpSequenceNumber != UINT16_MAX &&
-                 isBefore16(packet->sequenceNumber, queue->nextRtpSequenceNumber)) {
+        } else if (lowestEntry != NULL && queue->nextRtpSequenceNumber != UINT16_MAX &&
+                   isBefore16(packet->sequenceNumber, queue->nextRtpSequenceNumber)) {
             // The queue constraints were enforced and a new lowest entry was
             // made available for retrieval. This packet was behind the new lowest
             // so it will not be consumed by the queue.
@@ -205,19 +199,17 @@ int RtpqAddPacket(PRTP_REORDER_QUEUE queue, PRTP_PACKET packet, PRTP_QUEUE_ENTRY
             // It fits in a hole where we need a packet, now we have some ready
             if (!queuePacket(queue, packetEntry, false, packet)) {
                 return 0;
-            }
-            else {
+            } else {
                 return RTPQ_RET_PACKET_READY | RTPQ_RET_PACKET_CONSUMED;
             }
-        }
-        else {
+        } else {
             if (!queuePacket(queue, packetEntry, false, packet)) {
                 return 0;
-            }
-            else {
+            } else {
                 // Constraint validation may have changed the oldest packet to one that
                 // matches the next sequence number
-                return RTPQ_RET_PACKET_CONSUMED | ((lowestEntry != NULL) ? RTPQ_RET_PACKET_READY : 0);
+                return RTPQ_RET_PACKET_CONSUMED |
+                       ((lowestEntry != NULL) ? RTPQ_RET_PACKET_READY : 0);
             }
         }
     }

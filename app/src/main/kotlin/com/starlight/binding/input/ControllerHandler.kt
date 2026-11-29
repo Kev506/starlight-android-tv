@@ -2028,7 +2028,10 @@ class ControllerHandler(
     }
 
     // Helper function to cancel the sensor job
-    @Deprecated("Use context-specific cancelSensorJob()", ReplaceWith("deviceContext.cancelSensorJob()"))
+    @Deprecated(
+        "Use context-specific cancelSensorJob()",
+        ReplaceWith("deviceContext.cancelSensorJob()")
+    )
     fun cancelSensorJob() {
         // This is now a no-op as jobs are managed per-context
     }

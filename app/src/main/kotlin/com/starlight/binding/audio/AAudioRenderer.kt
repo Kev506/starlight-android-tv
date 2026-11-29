@@ -13,7 +13,11 @@ import com.starlight.utils.LimeLog
 internal object AAudioRenderer {
     val isSupported: Boolean = aAudioIsSupported()
 
-    fun setup(audioConfiguration: StarBridge.AudioConfiguration, sampleRate: Int, samplesPerFrame: Int): Int {
+    fun setup(
+        audioConfiguration: StarBridge.AudioConfiguration,
+        sampleRate: Int,
+        samplesPerFrame: Int
+    ): Int {
         if (!isSupported) {
             return -1
         }

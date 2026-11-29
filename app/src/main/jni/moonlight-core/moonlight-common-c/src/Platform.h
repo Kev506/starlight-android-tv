@@ -57,6 +57,7 @@
 #include <3ds.h>
 #include <fcntl.h>
 #else
+
 #include <unistd.h>
 #include <pthread.h>
 #include <sys/time.h>
@@ -64,6 +65,7 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <fcntl.h>
+
 #endif
 
 #ifdef _WIN32
@@ -117,7 +119,9 @@
 #undef NDEBUG
 #endif
 #endif
+
 #include <assert.h>
+
 #define LC_ASSERT(x) assert(x)
 #endif
 
@@ -175,8 +179,10 @@
 #endif
 
 int initializePlatform(void);
+
 void cleanupPlatform(void);
-bool PltSafeStrcpy(char* dest, size_t dest_size, const char* src);
+
+bool PltSafeStrcpy(char *dest, size_t dest_size, const char *src);
 
 void PltTicksInit(void);
 

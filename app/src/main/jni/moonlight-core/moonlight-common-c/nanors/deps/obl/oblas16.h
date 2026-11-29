@@ -17,20 +17,21 @@ extern uint16_t GF16_EXP[131072];
 
 void oblas16_init(void);
 
-static inline uint16_t gf16_mul(uint16_t a, uint16_t b)
-{
+static inline uint16_t gf16_mul(uint16_t a, uint16_t b) {
     return (a && b) ? GF16_EXP[GF16_LOG[a] + GF16_LOG[b]] : 0;
 }
 
-static inline uint16_t gf16_inv(uint16_t a)
-{
+static inline uint16_t gf16_inv(uint16_t a) {
     return a ? GF16_EXP[65535 - GF16_LOG[a]] : 0;
 }
 
 struct oblas16_impl {
     void (*axpy)(u16 *a, const u16 *b, u16 u, unsigned k);
+
     void (*scal)(u16 *a, u16 u, unsigned k);
+
     void (*axiy)(u16 *a, const u16 *b, u16 u, unsigned k);
+
     size_t align_size;
 };
 

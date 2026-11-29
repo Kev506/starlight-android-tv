@@ -74,16 +74,16 @@ extern "C" {
 OSSL_ECHSTORE *OSSL_ECHSTORE_new(OSSL_LIB_CTX *libctx, const char *propq);
 void OSSL_ECHSTORE_free(OSSL_ECHSTORE *es);
 int OSSL_ECHSTORE_new_config(OSSL_ECHSTORE *es,
-    uint16_t echversion, uint8_t max_name_length,
-    const char *public_name, OSSL_HPKE_SUITE suite);
+                             uint16_t echversion, uint8_t max_name_length,
+                             const char *public_name, OSSL_HPKE_SUITE suite);
 int OSSL_ECHSTORE_write_pem(OSSL_ECHSTORE *es, int index, BIO *out);
 int OSSL_ECHSTORE_read_echconfiglist(OSSL_ECHSTORE *es, BIO *in);
 int OSSL_ECHSTORE_get1_info(OSSL_ECHSTORE *es, int index, time_t *loaded_secs,
-    char **public_name, char **echconfig,
-    int *has_private, int *for_retry);
+                            char **public_name, char **echconfig,
+                            int *has_private, int *for_retry);
 int OSSL_ECHSTORE_downselect(OSSL_ECHSTORE *es, int index);
 int OSSL_ECHSTORE_set1_key_and_read_pem(OSSL_ECHSTORE *es, EVP_PKEY *priv,
-    BIO *in, int for_retry);
+                                        BIO *in, int for_retry);
 int OSSL_ECHSTORE_read_pem(OSSL_ECHSTORE *es, BIO *in, int for_retry);
 int OSSL_ECHSTORE_num_entries(const OSSL_ECHSTORE *es, int *numentries);
 int OSSL_ECHSTORE_num_keys(OSSL_ECHSTORE *es, int *numkeys);
@@ -99,7 +99,7 @@ OSSL_ECHSTORE *SSL_CTX_get1_echstore(const SSL_CTX *ctx);
 OSSL_ECHSTORE *SSL_get1_echstore(const SSL *s);
 
 int SSL_ech_set1_server_names(SSL *s, const char *inner_name,
-    const char *outer_name, int no_outer);
+                              const char *outer_name, int no_outer);
 int SSL_ech_set1_outer_server_name(SSL *s, const char *outer_name, int no_outer);
 /*
  * Note that this function returns 1 for success and 0 for error. This
@@ -107,7 +107,7 @@ int SSL_ech_set1_outer_server_name(SSL *s, const char *outer_name, int no_outer)
  * returns 0 for success and 1 on error.
  */
 int SSL_ech_set1_outer_alpn_protos(SSL *s, const unsigned char *protos,
-    const size_t protos_len);
+                                   const size_t protos_len);
 
 int SSL_ech_get1_status(SSL *s, char **inner_sni, char **outer_sni);
 int SSL_ech_set1_grease_suite(SSL *s, const char *suite);
@@ -122,7 +122,7 @@ int SSL_ech_get1_retry_config(SSL *s, unsigned char **ec, size_t *eclen);
  * returns 0 for success and 1 on error.
  */
 int SSL_CTX_ech_set1_outer_alpn_protos(SSL_CTX *s, const unsigned char *protos,
-    const size_t protos_len);
+                                       const size_t protos_len);
 void SSL_CTX_ech_set_callback(SSL_CTX *ctx, SSL_ech_cb_func f);
 int SSL_set1_ech_config_list(SSL *ssl, const uint8_t *ecl, size_t ecl_len);
 

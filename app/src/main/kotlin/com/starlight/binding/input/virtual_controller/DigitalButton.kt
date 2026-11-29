@@ -203,7 +203,7 @@ open class DigitalButton(
         return true
     }
 
-    companion object{
+    companion object {
         private const val LONG_CLICK_TIMEOUT = 3000L
     }
 }

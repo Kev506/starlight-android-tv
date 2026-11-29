@@ -46,7 +46,7 @@ enum StreamConfig {
 // query parameter string. This is used to enable certain extended functionality
 // with Sunshine hosts. The returned string is owned by moonlight-common-c and
 // should not be freed by the caller.
-const char* LiGetLaunchUrlQueryParameters(void);
+const char *LiGetLaunchUrlQueryParameters(void);
 
 typedef struct STREAM_CONFIGURATION {
     // Dimensions in pixels of the desired video stream
@@ -122,10 +122,10 @@ void LiInitializeStreamConfiguration(PSTREAM_CONFIGURATION streamConfig);
 
 typedef struct LENTRY {
     // Pointer to the next entry or NULL if this is the last entry
-    struct LENTRY* next;
+    struct LENTRY *next;
 
     // Pointer to data (never NULL)
-    char* data;
+    char *data;
 
     // Size of data in bytes (never <= 0)
     int length;
@@ -290,7 +290,8 @@ typedef struct DECODE_UNIT {
 
 // This callback is invoked to provide details about the video stream and allow configuration of the decoder.
 // Returns 0 on success, non-zero on failure.
-typedef int(*DecoderRendererSetup)(int videoFormat, int width, int height, int redrawRate, void* context, int drFlags);
+typedef int(*DecoderRendererSetup)(int videoFormat, int width, int height, int redrawRate,
+                                   void *context, int drFlags);
 
 // This callback notifies the decoder that the stream is starting. No frames can be submitted before this callback returns.
 typedef void(*DecoderRendererStart)(void);
@@ -307,6 +308,7 @@ typedef void(*DecoderRendererCleanup)(void);
 // it must return DR_NEED_IDR to generate a keyframe.
 #define DR_OK 0
 #define DR_NEED_IDR (-1)
+
 typedef int(*DecoderRendererSubmitDecodeUnit)(PDECODE_UNIT decodeUnit);
 
 typedef struct DECODER_RENDERER_CALLBACKS {
@@ -349,7 +351,9 @@ typedef struct OPUS_MULTISTREAM_CONFIGURATION {
 // This callback initializes the audio renderer. The audio configuration parameter
 // provides the negotiated audio configuration. This may differ from the one
 // specified in the stream configuration. Returns 0 on success, non-zero on failure.
-typedef int(*AudioRendererInit)(int audioConfiguration, const POPUS_MULTISTREAM_CONFIGURATION opusConfig, void* context, int arFlags);
+typedef int(*AudioRendererInit)(int audioConfiguration,
+                                const POPUS_MULTISTREAM_CONFIGURATION opusConfig, void *context,
+                                int arFlags);
 
 // This callback notifies the decoder that the stream is starting. No audio can be submitted before this callback returns.
 typedef void(*AudioRendererStart)(void);
@@ -361,7 +365,7 @@ typedef void(*AudioRendererStop)(void);
 typedef void(*AudioRendererCleanup)(void);
 
 // This callback provides Opus audio data to be decoded and played. sampleLength is in bytes.
-typedef void(*AudioRendererDecodeAndPlaySample)(char* sampleData, int sampleLength);
+typedef void(*AudioRendererDecodeAndPlaySample)(char *sampleData, int sampleLength);
 
 typedef struct AUDIO_RENDERER_CALLBACKS {
     AudioRendererInit init;
@@ -447,20 +451,22 @@ typedef void(*ConnListenerConnectionTerminated)(int errorCode);
 #define ML_ERROR_FRAME_CONVERSION (-104)
 
 // This callback is invoked to log debug message
-typedef void(*ConnListenerLogMessage)(const char* format, ...);
+typedef void(*ConnListenerLogMessage)(const char *format, ...);
 
 // This callback is invoked to rumble a gamepad. The rumble effect values
 // set in this callback are expected to persist until a future call sets a
 // different haptic effect or turns off the motors by passing 0 for both
 // motors. It is possible to receive rumble events for gamepads that aren't
 // physically present, so your callback should handle this possibility.
-typedef void(*ConnListenerRumble)(unsigned short controllerNumber, unsigned short lowFreqMotor, unsigned short highFreqMotor);
+typedef void(*ConnListenerRumble)(unsigned short controllerNumber, unsigned short lowFreqMotor,
+                                  unsigned short highFreqMotor);
 
 // This callback is used to notify the client of a connection status change.
 // Consider displaying an overlay for the user to notify them why their stream
 // is not performing as expected.
 #define CONN_STATUS_OKAY    0
 #define CONN_STATUS_POOR    1
+
 typedef void(*ConnListenerConnectionStatusUpdate)(int connectionStatus);
 
 // This callback is invoked to notify the client of a change in HDR mode on
@@ -471,24 +477,30 @@ typedef void(*ConnListenerSetHdrMode)(bool hdrEnabled);
 
 // This callback is invoked to rumble a gamepad's triggers. For more details,
 // see the comment above on ConnListenerRumble().
-typedef void(*ConnListenerRumbleTriggers)(uint16_t controllerNumber, uint16_t leftTriggerMotor, uint16_t rightTriggerMotor);
+typedef void(*ConnListenerRumbleTriggers)(uint16_t controllerNumber, uint16_t leftTriggerMotor,
+                                          uint16_t rightTriggerMotor);
 
 // This callback is invoked to notify the client that the host would like motion
 // sensor reports for the specified gamepad (see LiSendControllerMotionEvent())
 // at the specified reporting rate (or as close as possible).
 //
 // If reportRateHz is 0, the host is asking for motion event reporting to stop.
-typedef void(*ConnListenerSetMotionEventState)(uint16_t controllerNumber, uint8_t motionType, uint16_t reportRateHz);
+typedef void(*ConnListenerSetMotionEventState)(uint16_t controllerNumber, uint8_t motionType,
+                                               uint16_t reportRateHz);
 
 // This callback is invoked to notify the client of a change in the dualsense
 // adaptive trigger configuration.
 #define DS_EFFECT_PAYLOAD_SIZE 10
 #define DS_EFFECT_RIGHT_TRIGGER 0x04
 #define DS_EFFECT_LEFT_TRIGGER 0x08
-typedef void(*ConnListenerSetAdaptiveTriggers)(uint16_t controllerNumber, uint8_t eventFlags, uint8_t typeLeft, uint8_t typeRight, uint8_t *left, uint8_t *right);
+
+typedef void(*ConnListenerSetAdaptiveTriggers)(uint16_t controllerNumber, uint8_t eventFlags,
+                                               uint8_t typeLeft, uint8_t typeRight, uint8_t *left,
+                                               uint8_t *right);
 
 // This callback is invoked to set a controller's RGB LED (if present).
-typedef void(*ConnListenerSetControllerLED)(uint16_t controllerNumber, uint8_t r, uint8_t g, uint8_t b);
+typedef void(*ConnListenerSetControllerLED)(uint16_t controllerNumber, uint8_t r, uint8_t g,
+                                            uint8_t b);
 
 typedef struct CONNECTION_LISTENER_CALLBACKS {
     ConnListenerStageStarting stageStarting;
@@ -530,16 +542,16 @@ void LiInitializeConnectionCallbacks(PCONNECTION_LISTENER_CALLBACKS clCallbacks)
 
 typedef struct SERVER_INFORMATION {
     // Server host name or IP address in text form
-    const char* address;
+    const char *address;
 
     // Text inside 'appversion' tag in /serverinfo
-    const char* serverInfoAppVersion;
+    const char *serverInfoAppVersion;
 
     // Text inside 'GfeVersion' tag in /serverinfo (if present)
-    const char* serverInfoGfeVersion;
+    const char *serverInfoGfeVersion;
 
     // Text inside 'sessionUrl0' tag in /resume and /launch (if present)
-    const char* rtspSessionUrl;
+    const char *rtspSessionUrl;
 
     // Specifies the 'ServerCodecModeSupport' from the /serverinfo response.
     int serverCodecModeSupport;
@@ -555,9 +567,11 @@ void LiInitializeServerInformation(PSERVER_INFORMATION serverInfo);
 //
 // This function is not thread-safe.
 //
-int LiStartConnection(PSERVER_INFORMATION serverInfo, PSTREAM_CONFIGURATION streamConfig, PCONNECTION_LISTENER_CALLBACKS clCallbacks,
-                      PDECODER_RENDERER_CALLBACKS drCallbacks, PAUDIO_RENDERER_CALLBACKS arCallbacks, void* renderContext, int drFlags,
-                      void* audioContext, int arFlags);
+int LiStartConnection(PSERVER_INFORMATION serverInfo, PSTREAM_CONFIGURATION streamConfig,
+                      PCONNECTION_LISTENER_CALLBACKS clCallbacks,
+                      PDECODER_RENDERER_CALLBACKS drCallbacks,
+                      PAUDIO_RENDERER_CALLBACKS arCallbacks, void *renderContext, int drFlags,
+                      void *audioContext, int arFlags);
 
 // This function stops streaming. This function is not thread-safe.
 void LiStopConnection(void);
@@ -568,13 +582,13 @@ void LiInterruptConnection(void);
 
 // Use to get a user-visible string to display initialization progress
 // from the integer passed to the ConnListenerStageXXX callbacks
-const char* LiGetStageName(int stage);
+const char *LiGetStageName(int stage);
 
 // This function returns an estimate of the current RTT to the host PC obtained via ENet
 // protocol statistics. This function will fail if the current GFE version does not use
 // ENet for the control stream (very old versions), or if the ENet peer is not connected.
 // This function may only be called between LiStartConnection() and LiStopConnection().
-bool LiGetEstimatedRttInfo(uint32_t* estimatedRtt, uint32_t* estimatedRttVariance);
+bool LiGetEstimatedRttInfo(uint32_t *estimatedRtt, uint32_t *estimatedRttVariance);
 
 // This function queues a relative mouse move event to be sent to the remote server.
 int LiSendMouseMoveEvent(short deltaX, short deltaY);
@@ -614,7 +628,8 @@ int LiSendMousePositionEvent(short x, short y, short referenceWidth, short refer
 // This function can be useful when mouse capture is the only feasible way to receive mouse input,
 // like on Android or iOS, and the OS cannot provide raw unaccelerated mouse motion when capturing.
 // Using this function avoids double-acceleration in cases when the client motion is also accelerated.
-int LiSendMouseMoveAsMousePositionEvent(short deltaX, short deltaY, short referenceWidth, short referenceHeight);
+int LiSendMouseMoveAsMousePositionEvent(short deltaX, short deltaY, short referenceWidth,
+                                        short referenceHeight);
 
 // Error return value to indicate that the requested functionality is not supported by the host
 #define LI_ERR_UNSUPPORTED (-5501)
@@ -664,8 +679,10 @@ int LiSendMouseMoveAsMousePositionEvent(short deltaX, short deltaY, short refere
 #define LI_TOUCH_EVENT_HOVER_LEAVE 0x06
 #define LI_TOUCH_EVENT_CANCEL_ALL  0x07
 #define LI_ROT_UNKNOWN 0xFFFF
-int LiSendTouchEvent(uint8_t eventType, uint32_t pointerId, float x, float y, float pressureOrDistance,
-                     float contactAreaMajor, float contactAreaMinor, uint16_t rotation);
+
+int
+LiSendTouchEvent(uint8_t eventType, uint32_t pointerId, float x, float y, float pressureOrDistance,
+                 float contactAreaMajor, float contactAreaMinor, uint16_t rotation);
 
 // This function is similar to LiSendTouchEvent() but allows additional parameters relevant for pen
 // input, including tilt and buttons. Tilt is in degrees from vertical in Z dimension (perpendicular
@@ -683,6 +700,7 @@ int LiSendTouchEvent(uint8_t eventType, uint32_t pointerId, float x, float y, fl
 #define LI_PEN_BUTTON_SECONDARY 0x02
 #define LI_PEN_BUTTON_TERTIARY  0x04
 #define LI_TILT_UNKNOWN 0xFF
+
 int LiSendPenEvent(uint8_t eventType, uint8_t toolType, uint8_t penButtons,
                    float x, float y, float pressureOrDistance,
                    float contactAreaMajor, float contactAreaMinor,
@@ -696,6 +714,7 @@ int LiSendPenEvent(uint8_t eventType, uint8_t toolType, uint8_t penButtons,
 #define BUTTON_RIGHT 0x03
 #define BUTTON_X1 0x04
 #define BUTTON_X2 0x05
+
 int LiSendMouseButtonEvent(char action, int button);
 
 // This function queues a keyboard event to be sent to the remote server.
@@ -707,12 +726,14 @@ int LiSendMouseButtonEvent(char action, int button);
 #define MODIFIER_CTRL 0x02
 #define MODIFIER_ALT 0x04
 #define MODIFIER_META 0x08
+
 int LiSendKeyboardEvent(short keyCode, char keyAction, char modifiers);
 
 // Similar to LiSendKeyboardEvent() but allows the client to inform the host that
 // the keycode was not mapped to a standard US English scancode and should be
 // interpreted as-is. This is a Sunshine protocol extension.
 #define SS_KBE_FLAG_NON_NORMALIZED 0x01
+
 int LiSendKeyboardEvent2(short keyCode, char keyAction, char modifiers, char flags);
 
 // This function queues an UTF-8 encoded text to be sent to the remote server.
@@ -765,8 +786,10 @@ int LiSendControllerEvent(int buttonFlags, unsigned char leftTrigger, unsigned c
 // To indicate removal of a gamepad, send an empty event with the controller number set to the
 // removed controller and the bit of the removed controller cleared in the active gamepad mask.
 int LiSendMultiControllerEvent(short controllerNumber, short activeGamepadMask,
-                               int buttonFlags, unsigned char leftTrigger, unsigned char rightTrigger,
-                               short leftStickX, short leftStickY, short rightStickX, short rightStickY);
+                               int buttonFlags, unsigned char leftTrigger,
+                               unsigned char rightTrigger,
+                               short leftStickX, short leftStickY, short rightStickX,
+                               short rightStickY);
 
 // This function provides a method of informing the host of the available buttons and capabilities
 // on a new controller. This is the recommended approach for indicating the arrival of a new controller.
@@ -790,6 +813,7 @@ int LiSendMultiControllerEvent(short controllerNumber, short activeGamepadMask,
 #define LI_CCAP_BATTERY_STATE   0x40 // Reports battery state via LiSendControllerBatteryEvent()
 #define LI_CCAP_RGB_LED         0x80 // Can set RGB LED state via ConnListenerSetControllerLED()
 #define LI_CCAP_DUAL_TOUCHPAD  0x100 // Reports touchpad events from 2 separate touchpads
+
 int LiSendControllerArrivalEvent(uint8_t controllerNumber, uint16_t activeGamepadMask, uint8_t type,
                                  uint32_t supportedButtonFlags, uint16_t capabilities);
 
@@ -801,14 +825,17 @@ int LiSendControllerArrivalEvent(uint8_t controllerNumber, uint16_t activeGamepa
 //
 // To determine if LiSendControllerTouchEvent() is supported without calling it, call LiGetHostFeatureFlags()
 // and check for the LI_FF_CONTROLLER_TOUCH_EVENTS flag.
-int LiSendControllerTouchEvent(uint8_t controllerNumber, uint8_t eventType, uint32_t pointerId, float x, float y, float pressure);
+int
+LiSendControllerTouchEvent(uint8_t controllerNumber, uint8_t eventType, uint32_t pointerId, float x,
+                           float y, float pressure);
 
 // This function is similar to LiSendControllerTouchEvent(), but it allows the touchpad index to be
 // provided for use with controllers that have multiple touchpads (like the Steam Controller).
 //
 // The only valid touchpad indices are currently 0 (support indicated by LI_CCAP_TOUCHPAD) and 1
 // (support indicated by LI_CCAP_DUAL_TOUCHPAD).
-int LiSendControllerTouchEvent2(uint8_t controllerNumber, uint8_t eventType, uint8_t touchpadIndex, uint32_t pointerId, float x, float y, float pressure);
+int LiSendControllerTouchEvent2(uint8_t controllerNumber, uint8_t eventType, uint8_t touchpadIndex,
+                                uint32_t pointerId, float x, float y, float pressure);
 
 // This function allows clients to send controller-associated motion events to a supported host.
 //
@@ -822,7 +849,9 @@ int LiSendControllerTouchEvent2(uint8_t controllerNumber, uint8_t eventType, uin
 // https://github.com/libsdl-org/SDL/blob/96720f335002bef62115e39327940df454d78f6c/include/SDL3/SDL_sensor.h#L80-L124
 #define LI_MOTION_TYPE_ACCEL 0x01
 #define LI_MOTION_TYPE_GYRO  0x02
-int LiSendControllerMotionEvent(uint8_t controllerNumber, uint8_t motionType, float x, float y, float z);
+
+int LiSendControllerMotionEvent(uint8_t controllerNumber, uint8_t motionType, float x, float y,
+                                float z);
 
 // This function allows clients to send controller battery state to a supported host. If the
 // host can adjust battery state on the emulated controller, it can use this information to
@@ -834,7 +863,9 @@ int LiSendControllerMotionEvent(uint8_t controllerNumber, uint8_t motionType, fl
 #define LI_BATTERY_STATE_NOT_CHARGING 0x04 // Connected to power but not charging
 #define LI_BATTERY_STATE_FULL         0x05
 #define LI_BATTERY_PERCENTAGE_UNKNOWN 0xFF
-int LiSendControllerBatteryEvent(uint8_t controllerNumber, uint8_t batteryState, uint8_t batteryPercentage);
+
+int LiSendControllerBatteryEvent(uint8_t controllerNumber, uint8_t batteryState,
+                                 uint8_t batteryPercentage);
 
 // This function queues a vertical scroll event to the remote server.
 // The number of "clicks" is multiplied by WHEEL_DELTA (120) before
@@ -851,6 +882,7 @@ int LiSendHighResScrollEvent(short scrollAmount);
 // analogous to LiSendScrollEvent() and LiSendHighResScrollEvent().
 // This is a Sunshine protocol extension.
 int LiSendHScrollEvent(signed char scrollClicks);
+
 int LiSendHighResHScrollEvent(short scrollAmount);
 
 // This function returns a time in microseconds with an implementation-defined epoch.
@@ -865,7 +897,8 @@ uint64_t LiGetMillis(void);
 // for machines they find using mDNS over IPv4. This can be used to pre-populate the external
 // address for streaming after GFE stopped sending it a while back. wanAddr is returned in
 // network byte order.
-int LiFindExternalAddressIP4(const char* stunServer, unsigned short stunPort, unsigned int* wanAddr);
+int
+LiFindExternalAddressIP4(const char *stunServer, unsigned short stunPort, unsigned int *wanAddr);
 
 // Returns the number of queued video frames ready for delivery. Only relevant
 // if CAPABILITY_DIRECT_SUBMIT is not set for the video renderer.
@@ -893,7 +926,7 @@ typedef struct RTP_AUDIO_STATS {
     uint32_t packetCountFecInvalid;    // invalid FEC packet
 } RTP_AUDIO_STATS, *PRTP_AUDIO_STATS;
 
-const RTP_AUDIO_STATS* LiGetRTPAudioStats(void);
+const RTP_AUDIO_STATS *LiGetRTPAudioStats(void);
 
 // Returns a pointer to a struct containing various statistics about the RTP video stream.
 // The data should be considered read-only and must not be modified.
@@ -909,7 +942,7 @@ typedef struct RTP_VIDEO_STATS {
     uint32_t packetCountFecInvalid;    // invalid FEC packet
 } RTP_VIDEO_STATS, *PRTP_VIDEO_STATS;
 
-const RTP_VIDEO_STATS* LiGetRTPVideoStats(void);
+const RTP_VIDEO_STATS *LiGetRTPVideoStats(void);
 
 // Port index flags for use with LiGetPortFromPortFlagIndex() and LiGetProtocolFromPortFlagIndex()
 #define ML_PORT_INDEX_TCP_47984 0
@@ -936,6 +969,7 @@ const RTP_VIDEO_STATS* LiGetRTPVideoStats(void);
 // These may be used to specifically test the ports that could have caused the connection failure.
 // If no ports are likely involved with a given failure, this function returns 0.
 unsigned int LiGetPortFlagsFromStage(int stage);
+
 unsigned int LiGetPortFlagsFromTerminationErrorCode(int errorCode);
 
 // Returns the IPPROTO_* value for the specified port index
@@ -947,7 +981,8 @@ unsigned short LiGetPortFromPortFlagIndex(int portFlagIndex);
 // Populates the output buffer with a stringified list of the port flags set in the input argument.
 // The second and subsequent entries will be prepended by 'separator' (if provided).
 // If the output buffer is too small, the output will be truncated to fit the provided buffer.
-void LiStringifyPortFlags(unsigned int portFlags, const char* separator, char* outputBuffer, int outputBufferLength);
+void LiStringifyPortFlags(unsigned int portFlags, const char *separator, char *outputBuffer,
+                          int outputBufferLength);
 
 // This function may be used to test if the local network is blocking Moonlight's ports. It requires
 // a test server running on an Internet-reachable host. To perform a test, pass in the DNS hostname
@@ -961,7 +996,9 @@ void LiStringifyPortFlags(unsigned int portFlags, const char* separator, char* o
 //
 // The test server is available at https://github.com/cgutman/gfe-loopback
 #define ML_TEST_RESULT_INCONCLUSIVE 0xFFFFFFFF
-unsigned int LiTestClientConnectivity(const char* testServer, unsigned short referencePort, unsigned int testPortFlags);
+
+unsigned int LiTestClientConnectivity(const char *testServer, unsigned short referencePort,
+                                      unsigned int testPortFlags);
 
 // This family of functions can be used for pull-based video renderers that opt to manage a decoding/rendering
 // thread themselves. After successfully calling the WaitFor/Poll variants that dequeue the video frame, you
@@ -969,11 +1006,16 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
 // from drSubmitDecodeUnit() must be passed to LiCompleteVideoFrame() as the drStatus argument.
 //
 // In order to safely use these functions, you must set CAPABILITY_PULL_RENDERER on the video decoder.
-typedef void* VIDEO_FRAME_HANDLE;
-bool LiWaitForNextVideoFrame(VIDEO_FRAME_HANDLE* frameHandle, PDECODE_UNIT* decodeUnit);
-bool LiPollNextVideoFrame(VIDEO_FRAME_HANDLE* frameHandle, PDECODE_UNIT* decodeUnit);
-bool LiPeekNextVideoFrame(PDECODE_UNIT* decodeUnit);
+typedef void *VIDEO_FRAME_HANDLE;
+
+bool LiWaitForNextVideoFrame(VIDEO_FRAME_HANDLE *frameHandle, PDECODE_UNIT *decodeUnit);
+
+bool LiPollNextVideoFrame(VIDEO_FRAME_HANDLE *frameHandle, PDECODE_UNIT *decodeUnit);
+
+bool LiPeekNextVideoFrame(PDECODE_UNIT *decodeUnit);
+
 void LiWakeWaitForVideoFrame(void);
+
 void LiCompleteVideoFrame(VIDEO_FRAME_HANDLE handle, int drStatus);
 
 // This function returns the last reported HDR mode from the host PC.
@@ -1018,6 +1060,7 @@ void LiRequestIdrFrame(void);
 // This function returns any extended feature flags supported by the host.
 #define LI_FF_PEN_TOUCH_EVENTS        0x01 // LiSendTouchEvent()/LiSendPenEvent() supported
 #define LI_FF_CONTROLLER_TOUCH_EVENTS 0x02 // LiSendControllerTouchEvent() supported
+
 uint32_t LiGetHostFeatureFlags(void);
 
 #ifdef __cplusplus
