@@ -21,6 +21,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_SSL_H
 #endif
@@ -30,11 +31,15 @@
 #include <openssl/opensslconf.h>
 #include <openssl/comp.h>
 #include <openssl/bio.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
+
 #include <openssl/x509.h>
 #include <openssl/crypto.h>
 #include <openssl/buffer.h>
+
 #endif
+
 #include <openssl/lhash.h>
 #include <openssl/pem.h>
 #include <openssl/hmac.h>
@@ -45,11 +50,16 @@
 #include <openssl/ct.h>
 #include <openssl/sslerr.h>
 #include <openssl/prov_ssl.h>
+
 #ifndef OPENSSL_NO_ECH
+
 #include <openssl/ech.h>
+
 #endif
 #ifndef OPENSSL_NO_STDIO
+
 #include <stdio.h>
+
 #endif
 
 #ifdef __cplusplus
@@ -247,7 +257,8 @@ typedef struct srtp_protection_profile_st {
     unsigned long id;
 } SRTP_PROTECTION_PROFILE;
 /* clang-format off */
-SKM_DEFINE_STACK_OF_INTERNAL(SRTP_PROTECTION_PROFILE, SRTP_PROTECTION_PROFILE, SRTP_PROTECTION_PROFILE)
+SKM_DEFINE_STACK_OF_INTERNAL(SRTP_PROTECTION_PROFILE, SRTP_PROTECTION_PROFILE,
+                             SRTP_PROTECTION_PROFILE)
 #define sk_SRTP_PROTECTION_PROFILE_num(sk) OPENSSL_sk_num(ossl_check_const_SRTP_PROTECTION_PROFILE_sk_type(sk))
 #define sk_SRTP_PROTECTION_PROFILE_value(sk, idx) ((SRTP_PROTECTION_PROFILE *)OPENSSL_sk_value(ossl_check_const_SRTP_PROTECTION_PROFILE_sk_type(sk), (idx)))
 #define sk_SRTP_PROTECTION_PROFILE_new(cmp) ((STACK_OF(SRTP_PROTECTION_PROFILE) *)OPENSSL_sk_set_cmp_thunks(OPENSSL_sk_new(ossl_check_SRTP_PROTECTION_PROFILE_compfunc_type(cmp)), sk_SRTP_PROTECTION_PROFILE_cmpfunc_thunk))
@@ -277,10 +288,10 @@ SKM_DEFINE_STACK_OF_INTERNAL(SRTP_PROTECTION_PROFILE, SRTP_PROTECTION_PROFILE, S
 /* clang-format on */
 
 typedef int (*tls_session_ticket_ext_cb_fn)(SSL *s, const unsigned char *data,
-    int len, void *arg);
+                                            int len, void *arg);
 typedef int (*tls_session_secret_cb_fn)(SSL *s, void *secret, int *secret_len,
-    STACK_OF(SSL_CIPHER) *peer_ciphers,
-    const SSL_CIPHER **cipher, void *arg);
+                                        STACK_OF(SSL_CIPHER) *peer_ciphers,
+                                        const SSL_CIPHER **cipher, void *arg);
 
 /* Extension context codes */
 /* This extension is only allowed in TLS */
@@ -313,34 +324,34 @@ typedef int (*tls_session_secret_cb_fn)(SSL *s, void *secret, int *secret_len,
 /* Typedefs for handling custom extensions */
 
 typedef int (*custom_ext_add_cb)(SSL *s, unsigned int ext_type,
-    const unsigned char **out, size_t *outlen,
-    int *al, void *add_arg);
+                                 const unsigned char **out, size_t *outlen,
+                                 int *al, void *add_arg);
 
 typedef void (*custom_ext_free_cb)(SSL *s, unsigned int ext_type,
-    const unsigned char *out, void *add_arg);
+                                   const unsigned char *out, void *add_arg);
 
 typedef int (*custom_ext_parse_cb)(SSL *s, unsigned int ext_type,
-    const unsigned char *in, size_t inlen,
-    int *al, void *parse_arg);
+                                   const unsigned char *in, size_t inlen,
+                                   int *al, void *parse_arg);
 
 typedef int (*SSL_custom_ext_add_cb_ex)(SSL *s, unsigned int ext_type,
-    unsigned int context,
-    const unsigned char **out,
-    size_t *outlen, X509 *x,
-    size_t chainidx,
-    int *al, void *add_arg);
+                                        unsigned int context,
+                                        const unsigned char **out,
+                                        size_t *outlen, X509 *x,
+                                        size_t chainidx,
+                                        int *al, void *add_arg);
 
 typedef void (*SSL_custom_ext_free_cb_ex)(SSL *s, unsigned int ext_type,
-    unsigned int context,
-    const unsigned char *out,
-    void *add_arg);
+                                          unsigned int context,
+                                          const unsigned char *out,
+                                          void *add_arg);
 
 typedef int (*SSL_custom_ext_parse_cb_ex)(SSL *s, unsigned int ext_type,
-    unsigned int context,
-    const unsigned char *in,
-    size_t inlen, X509 *x,
-    size_t chainidx,
-    int *al, void *parse_arg);
+                                          unsigned int context,
+                                          const unsigned char *in,
+                                          size_t inlen, X509 *x,
+                                          size_t chainidx,
+                                          int *al, void *parse_arg);
 
 /* Typedef for verification callback */
 typedef int (*SSL_verify_cb)(int preverify_ok, X509_STORE_CTX *x509_ctx);
@@ -684,13 +695,13 @@ uint64_t SSL_set_options(SSL *s, uint64_t op);
     SSL_ctrl((s), SSL_CTRL_CLEAR_CERT_FLAGS, (op), NULL)
 
 void SSL_CTX_set_msg_callback(SSL_CTX *ctx,
-    void (*cb)(int write_p, int version,
-        int content_type, const void *buf,
-        size_t len, SSL *ssl, void *arg));
+                              void (*cb)(int write_p, int version,
+                                         int content_type, const void *buf,
+                                         size_t len, SSL *ssl, void *arg));
 void SSL_set_msg_callback(SSL *ssl,
-    void (*cb)(int write_p, int version,
-        int content_type, const void *buf,
-        size_t len, SSL *ssl, void *arg));
+                          void (*cb)(int write_p, int version,
+                                     int content_type, const void *buf,
+                                     size_t len, SSL *ssl, void *arg));
 #define SSL_CTX_set_msg_callback_arg(ctx, arg) SSL_CTX_ctrl((ctx), SSL_CTRL_SET_MSG_CALLBACK_ARG, 0, (arg))
 #define SSL_set_msg_callback_arg(ssl, arg) SSL_ctrl((ssl), SSL_CTRL_SET_MSG_CALLBACK_ARG, 0, (arg))
 
@@ -705,7 +716,7 @@ OSSL_DEPRECATEDIN_3_0 __owur int SSL_CTX_SRP_CTX_init(SSL_CTX *ctx);
 OSSL_DEPRECATEDIN_3_0 int SSL_SRP_CTX_free(SSL *ctx);
 OSSL_DEPRECATEDIN_3_0 int SSL_CTX_SRP_CTX_free(SSL_CTX *ctx);
 OSSL_DEPRECATEDIN_3_0 __owur int SSL_srp_server_param_with_username(SSL *s,
-    int *ad);
+                                                                    int *ad);
 OSSL_DEPRECATEDIN_3_0 __owur int SRP_Calc_A_param(SSL *s);
 #endif
 #endif
@@ -728,7 +739,7 @@ OSSL_DEPRECATEDIN_3_0 __owur int SRP_Calc_A_param(SSL *s);
  * also an error for the callback to set the size to zero.
  */
 typedef int (*GEN_SESSION_CB)(SSL *ssl, unsigned char *id,
-    unsigned int *id_len);
+                              unsigned int *id_len);
 
 #define SSL_SESS_CACHE_OFF 0x0000
 #define SSL_SESS_CACHE_CLIENT 0x0001
@@ -769,112 +780,112 @@ LHASH_OF(SSL_SESSION) *SSL_CTX_sessions(SSL_CTX *ctx);
     SSL_CTX_ctrl(ctx, SSL_CTRL_SESS_CACHE_FULL, 0, NULL)
 
 void SSL_CTX_sess_set_new_cb(SSL_CTX *ctx,
-    int (*new_session_cb)(struct ssl_st *ssl,
-        SSL_SESSION *sess));
+                             int (*new_session_cb)(struct ssl_st *ssl,
+                                                   SSL_SESSION *sess));
 int (*SSL_CTX_sess_get_new_cb(SSL_CTX *ctx))(struct ssl_st *ssl,
-    SSL_SESSION *sess);
+                                             SSL_SESSION *sess);
 void SSL_CTX_sess_set_remove_cb(SSL_CTX *ctx,
-    void (*remove_session_cb)(struct ssl_ctx_st
-                                  *ctx,
-        SSL_SESSION *sess));
+                                void (*remove_session_cb)(struct ssl_ctx_st
+                                                          *ctx,
+                                                          SSL_SESSION *sess));
 void (*SSL_CTX_sess_get_remove_cb(SSL_CTX *ctx))(struct ssl_ctx_st *ctx,
-    SSL_SESSION *sess);
+                                                 SSL_SESSION *sess);
 void SSL_CTX_sess_set_get_cb(SSL_CTX *ctx,
-    SSL_SESSION *(*get_session_cb)(struct ssl_st
-                                       *ssl,
-        const unsigned char
-            *data,
-        int len,
-        int *copy));
+                             SSL_SESSION *(*get_session_cb)(struct ssl_st
+                                                            *ssl,
+                                                            const unsigned char
+                                                            *data,
+                                                            int len,
+                                                            int *copy));
 SSL_SESSION *(*SSL_CTX_sess_get_get_cb(SSL_CTX *ctx))(struct ssl_st *ssl,
-    const unsigned char *data,
-    int len, int *copy);
+                                                      const unsigned char *data,
+                                                      int len, int *copy);
 void SSL_CTX_set_info_callback(SSL_CTX *ctx,
-    void (*cb)(const SSL *ssl, int type, int val));
+                               void (*cb)(const SSL *ssl, int type, int val));
 void (*SSL_CTX_get_info_callback(SSL_CTX *ctx))(const SSL *ssl, int type,
-    int val);
+                                                int val);
 void SSL_CTX_set_client_cert_cb(SSL_CTX *ctx,
-    int (*client_cert_cb)(SSL *ssl, X509 **x509,
-        EVP_PKEY **pkey));
+                                int (*client_cert_cb)(SSL *ssl, X509 **x509,
+                                                      EVP_PKEY **pkey));
 int (*SSL_CTX_get_client_cert_cb(SSL_CTX *ctx))(SSL *ssl, X509 **x509,
-    EVP_PKEY **pkey);
+                                                EVP_PKEY **pkey);
 void SSL_CTX_set_cookie_generate_cb(SSL_CTX *ctx,
-    int (*app_gen_cookie_cb)(SSL *ssl,
-        unsigned char
-            *cookie,
-        unsigned int
-            *cookie_len));
+                                    int (*app_gen_cookie_cb)(SSL *ssl,
+                                                             unsigned char
+                                                             *cookie,
+                                                             unsigned int
+                                                             *cookie_len));
 void SSL_CTX_set_cookie_verify_cb(SSL_CTX *ctx,
-    int (*app_verify_cookie_cb)(SSL *ssl,
-        const unsigned char *cookie,
-        unsigned int
-            cookie_len));
+                                  int (*app_verify_cookie_cb)(SSL *ssl,
+                                                              const unsigned char *cookie,
+                                                              unsigned int
+                                                              cookie_len));
 
 void SSL_CTX_set_stateless_cookie_generate_cb(
-    SSL_CTX *ctx,
-    int (*gen_stateless_cookie_cb)(SSL *ssl,
-        unsigned char *cookie,
-        size_t *cookie_len));
+        SSL_CTX *ctx,
+        int (*gen_stateless_cookie_cb)(SSL *ssl,
+                                       unsigned char *cookie,
+                                       size_t *cookie_len));
 void SSL_CTX_set_stateless_cookie_verify_cb(
-    SSL_CTX *ctx,
-    int (*verify_stateless_cookie_cb)(SSL *ssl,
-        const unsigned char *cookie,
-        size_t cookie_len));
+        SSL_CTX *ctx,
+        int (*verify_stateless_cookie_cb)(SSL *ssl,
+                                          const unsigned char *cookie,
+                                          size_t cookie_len));
 #ifndef OPENSSL_NO_NEXTPROTONEG
 
 typedef int (*SSL_CTX_npn_advertised_cb_func)(SSL *ssl,
-    const unsigned char **out,
-    unsigned int *outlen,
-    void *arg);
+                                              const unsigned char **out,
+                                              unsigned int *outlen,
+                                              void *arg);
 void SSL_CTX_set_next_protos_advertised_cb(SSL_CTX *s,
-    SSL_CTX_npn_advertised_cb_func cb,
-    void *arg);
+                                           SSL_CTX_npn_advertised_cb_func cb,
+                                           void *arg);
 #define SSL_CTX_set_npn_advertised_cb SSL_CTX_set_next_protos_advertised_cb
 
 typedef int (*SSL_CTX_npn_select_cb_func)(SSL *s,
-    unsigned char **out,
-    unsigned char *outlen,
-    const unsigned char *in,
-    unsigned int inlen,
-    void *arg);
+                                          unsigned char **out,
+                                          unsigned char *outlen,
+                                          const unsigned char *in,
+                                          unsigned int inlen,
+                                          void *arg);
 void SSL_CTX_set_next_proto_select_cb(SSL_CTX *s,
-    SSL_CTX_npn_select_cb_func cb,
-    void *arg);
+                                      SSL_CTX_npn_select_cb_func cb,
+                                      void *arg);
 #define SSL_CTX_set_npn_select_cb SSL_CTX_set_next_proto_select_cb
 
 void SSL_get0_next_proto_negotiated(const SSL *s, const unsigned char **data,
-    unsigned *len);
+                                    unsigned *len);
 #define SSL_get0_npn_negotiated SSL_get0_next_proto_negotiated
 #endif
 
 __owur int SSL_select_next_proto(unsigned char **out, unsigned char *outlen,
-    const unsigned char *server, unsigned int server_len,
-    const unsigned char *client,
-    unsigned int client_len);
+                                 const unsigned char *server, unsigned int server_len,
+                                 const unsigned char *client,
+                                 unsigned int client_len);
 
 #define OPENSSL_NPN_UNSUPPORTED 0
 #define OPENSSL_NPN_NEGOTIATED 1
 #define OPENSSL_NPN_NO_OVERLAP 2
 
 __owur int SSL_CTX_set_alpn_protos(SSL_CTX *ctx, const unsigned char *protos,
-    unsigned int protos_len);
+                                   unsigned int protos_len);
 __owur int SSL_set_alpn_protos(SSL *ssl, const unsigned char *protos,
-    unsigned int protos_len);
+                               unsigned int protos_len);
 typedef int (*SSL_CTX_alpn_select_cb_func)(SSL *ssl,
-    const unsigned char **out,
-    unsigned char *outlen,
-    const unsigned char *in,
-    unsigned int inlen,
-    void *arg);
+                                           const unsigned char **out,
+                                           unsigned char *outlen,
+                                           const unsigned char *in,
+                                           unsigned int inlen,
+                                           void *arg);
 void SSL_CTX_set_alpn_select_cb(SSL_CTX *ctx,
-    SSL_CTX_alpn_select_cb_func cb,
-    void *arg);
+                                SSL_CTX_alpn_select_cb_func cb,
+                                void *arg);
 void SSL_get0_alpn_selected(const SSL *ssl, const unsigned char **data,
-    unsigned int *len);
+                            unsigned int *len);
 void SSL_CTX_get0_alpn_protos(SSL_CTX *ctx, const unsigned char **protos,
-    unsigned int *protos_len);
+                              unsigned int *protos_len);
 void SSL_get0_alpn_protos(SSL *ssl, const unsigned char **protos,
-    unsigned int *protos_len);
+                          unsigned int *protos_len);
 
 #ifndef OPENSSL_NO_PSK
 /*
@@ -884,18 +895,18 @@ void SSL_get0_alpn_protos(SSL *ssl, const unsigned char **protos,
 #define PSK_MAX_IDENTITY_LEN 256
 #define PSK_MAX_PSK_LEN 512
 typedef unsigned int (*SSL_psk_client_cb_func)(SSL *ssl,
-    const char *hint,
-    char *identity,
-    unsigned int max_identity_len,
-    unsigned char *psk,
-    unsigned int max_psk_len);
+                                               const char *hint,
+                                               char *identity,
+                                               unsigned int max_identity_len,
+                                               unsigned char *psk,
+                                               unsigned int max_psk_len);
 void SSL_CTX_set_psk_client_callback(SSL_CTX *ctx, SSL_psk_client_cb_func cb);
 void SSL_set_psk_client_callback(SSL *ssl, SSL_psk_client_cb_func cb);
 
 typedef unsigned int (*SSL_psk_server_cb_func)(SSL *ssl,
-    const char *identity,
-    unsigned char *psk,
-    unsigned int max_psk_len);
+                                               const char *identity,
+                                               unsigned char *psk,
+                                               unsigned int max_psk_len);
 void SSL_CTX_set_psk_server_callback(SSL_CTX *ctx, SSL_psk_server_cb_func cb);
 void SSL_set_psk_server_callback(SSL *ssl, SSL_psk_server_cb_func cb);
 
@@ -906,49 +917,49 @@ const char *SSL_get_psk_identity(const SSL *s);
 #endif
 
 typedef int (*SSL_psk_find_session_cb_func)(SSL *ssl,
-    const unsigned char *identity,
-    size_t identity_len,
-    SSL_SESSION **sess);
+                                            const unsigned char *identity,
+                                            size_t identity_len,
+                                            SSL_SESSION **sess);
 typedef int (*SSL_psk_use_session_cb_func)(SSL *ssl, const EVP_MD *md,
-    const unsigned char **id,
-    size_t *idlen,
-    SSL_SESSION **sess);
+                                           const unsigned char **id,
+                                           size_t *idlen,
+                                           SSL_SESSION **sess);
 
 void SSL_set_psk_find_session_callback(SSL *s, SSL_psk_find_session_cb_func cb);
 void SSL_CTX_set_psk_find_session_callback(SSL_CTX *ctx,
-    SSL_psk_find_session_cb_func cb);
+                                           SSL_psk_find_session_cb_func cb);
 void SSL_set_psk_use_session_callback(SSL *s, SSL_psk_use_session_cb_func cb);
 void SSL_CTX_set_psk_use_session_callback(SSL_CTX *ctx,
-    SSL_psk_use_session_cb_func cb);
+                                          SSL_psk_use_session_cb_func cb);
 
 /* Register callbacks to handle custom TLS Extensions for client or server. */
 
 __owur int SSL_CTX_has_client_custom_ext(const SSL_CTX *ctx,
-    unsigned int ext_type);
+                                         unsigned int ext_type);
 
 __owur int SSL_CTX_add_client_custom_ext(SSL_CTX *ctx,
-    unsigned int ext_type,
-    custom_ext_add_cb add_cb,
-    custom_ext_free_cb free_cb,
-    void *add_arg,
-    custom_ext_parse_cb parse_cb,
-    void *parse_arg);
+                                         unsigned int ext_type,
+                                         custom_ext_add_cb add_cb,
+                                         custom_ext_free_cb free_cb,
+                                         void *add_arg,
+                                         custom_ext_parse_cb parse_cb,
+                                         void *parse_arg);
 
 __owur int SSL_CTX_add_server_custom_ext(SSL_CTX *ctx,
-    unsigned int ext_type,
-    custom_ext_add_cb add_cb,
-    custom_ext_free_cb free_cb,
-    void *add_arg,
-    custom_ext_parse_cb parse_cb,
-    void *parse_arg);
+                                         unsigned int ext_type,
+                                         custom_ext_add_cb add_cb,
+                                         custom_ext_free_cb free_cb,
+                                         void *add_arg,
+                                         custom_ext_parse_cb parse_cb,
+                                         void *parse_arg);
 
 __owur int SSL_CTX_add_custom_ext(SSL_CTX *ctx, unsigned int ext_type,
-    unsigned int context,
-    SSL_custom_ext_add_cb_ex add_cb,
-    SSL_custom_ext_free_cb_ex free_cb,
-    void *add_arg,
-    SSL_custom_ext_parse_cb_ex parse_cb,
-    void *parse_arg);
+                                  unsigned int context,
+                                  SSL_custom_ext_add_cb_ex add_cb,
+                                  SSL_custom_ext_free_cb_ex free_cb,
+                                  void *add_arg,
+                                  SSL_custom_ext_parse_cb_ex parse_cb,
+                                  void *parse_arg);
 
 __owur int SSL_extension_supported(unsigned int ext_type);
 
@@ -1653,7 +1664,7 @@ void BIO_ssl_shutdown(BIO *ssl_bio);
 __owur int SSL_CTX_set_cipher_list(SSL_CTX *, const char *str);
 __owur SSL_CTX *SSL_CTX_new(const SSL_METHOD *meth);
 __owur SSL_CTX *SSL_CTX_new_ex(OSSL_LIB_CTX *libctx, const char *propq,
-    const SSL_METHOD *meth);
+                               const SSL_METHOD *meth);
 int SSL_CTX_up_ref(SSL_CTX *ctx);
 void SSL_CTX_free(SSL_CTX *);
 __owur long SSL_CTX_set_timeout(SSL_CTX *ctx, long t);
@@ -1716,15 +1727,15 @@ void SSL_set_cert_cb(SSL *s, int (*cb)(SSL *ssl, void *arg), void *arg);
 OSSL_DEPRECATEDIN_3_0 __owur int SSL_use_RSAPrivateKey(SSL *ssl, RSA *rsa);
 OSSL_DEPRECATEDIN_3_0
 __owur int SSL_use_RSAPrivateKey_ASN1(SSL *ssl,
-    const unsigned char *d, long len);
+                                      const unsigned char *d, long len);
 #endif
 __owur int SSL_use_PrivateKey(SSL *ssl, EVP_PKEY *pkey);
 __owur int SSL_use_PrivateKey_ASN1(int pk, SSL *ssl, const unsigned char *d,
-    long len);
+                                   long len);
 __owur int SSL_use_certificate(SSL *ssl, X509 *x);
 __owur int SSL_use_certificate_ASN1(SSL *ssl, const unsigned char *d, int len);
 __owur int SSL_use_cert_and_key(SSL *ssl, X509 *x509, EVP_PKEY *privatekey,
-    STACK_OF(X509) *chain, int override);
+                                STACK_OF(X509) *chain, int override);
 
 /* serverinfo file format versions */
 #define SSL_SERVERINFOV1 1
@@ -1732,10 +1743,10 @@ __owur int SSL_use_cert_and_key(SSL *ssl, X509 *x509, EVP_PKEY *privatekey,
 
 /* Set serverinfo data for the current active cert. */
 __owur int SSL_CTX_use_serverinfo(SSL_CTX *ctx, const unsigned char *serverinfo,
-    size_t serverinfo_length);
+                                  size_t serverinfo_length);
 __owur int SSL_CTX_use_serverinfo_ex(SSL_CTX *ctx, unsigned int version,
-    const unsigned char *serverinfo,
-    size_t serverinfo_length);
+                                     const unsigned char *serverinfo,
+                                     size_t serverinfo_length);
 __owur int SSL_CTX_use_serverinfo_file(SSL_CTX *ctx, const char *file);
 
 #ifndef OPENSSL_NO_DEPRECATED_3_0
@@ -1749,24 +1760,24 @@ __owur int SSL_use_certificate_file(SSL *ssl, const char *file, int type);
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0
 __owur int SSL_CTX_use_RSAPrivateKey_file(SSL_CTX *ctx, const char *file,
-    int type);
+                                          int type);
 #endif
 __owur int SSL_CTX_use_PrivateKey_file(SSL_CTX *ctx, const char *file,
-    int type);
+                                       int type);
 __owur int SSL_CTX_use_certificate_file(SSL_CTX *ctx, const char *file,
-    int type);
+                                        int type);
 /* PEM type */
 __owur int SSL_CTX_use_certificate_chain_file(SSL_CTX *ctx, const char *file);
 __owur int SSL_use_certificate_chain_file(SSL *ssl, const char *file);
 __owur STACK_OF(X509_NAME) *SSL_load_client_CA_file(const char *file);
 __owur STACK_OF(X509_NAME) *SSL_load_client_CA_file_ex(const char *file, OSSL_LIB_CTX *libctx,
-    const char *propq);
+                                                       const char *propq);
 __owur int SSL_add_file_cert_subjects_to_stack(STACK_OF(X509_NAME) *stackCAs,
-    const char *file);
+                                               const char *file);
 int SSL_add_dir_cert_subjects_to_stack(STACK_OF(X509_NAME) *stackCAs,
-    const char *dir);
+                                       const char *dir);
 int SSL_add_store_cert_subjects_to_stack(STACK_OF(X509_NAME) *stackCAs,
-    const char *uri);
+                                         const char *uri);
 
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
 #define SSL_load_error_strings()                   \
@@ -1797,35 +1808,35 @@ __owur time_t SSL_SESSION_set_time_ex(SSL_SESSION *s, time_t t);
 __owur const char *SSL_SESSION_get0_hostname(const SSL_SESSION *s);
 __owur int SSL_SESSION_set1_hostname(SSL_SESSION *s, const char *hostname);
 void SSL_SESSION_get0_alpn_selected(const SSL_SESSION *s,
-    const unsigned char **alpn,
-    size_t *len);
+                                    const unsigned char **alpn,
+                                    size_t *len);
 __owur int SSL_SESSION_set1_alpn_selected(SSL_SESSION *s,
-    const unsigned char *alpn,
-    size_t len);
+                                          const unsigned char *alpn,
+                                          size_t len);
 __owur const SSL_CIPHER *SSL_SESSION_get0_cipher(const SSL_SESSION *s);
 __owur int SSL_SESSION_set_cipher(SSL_SESSION *s, const SSL_CIPHER *cipher);
 __owur int SSL_SESSION_has_ticket(const SSL_SESSION *s);
 __owur unsigned long SSL_SESSION_get_ticket_lifetime_hint(const SSL_SESSION *s);
 void SSL_SESSION_get0_ticket(const SSL_SESSION *s, const unsigned char **tick,
-    size_t *len);
+                             size_t *len);
 __owur uint32_t SSL_SESSION_get_max_early_data(const SSL_SESSION *s);
 __owur int SSL_SESSION_set_max_early_data(SSL_SESSION *s,
-    uint32_t max_early_data);
+                                          uint32_t max_early_data);
 __owur int SSL_copy_session_id(SSL *to, const SSL *from);
 __owur X509 *SSL_SESSION_get0_peer(SSL_SESSION *s);
 __owur int SSL_SESSION_set1_id_context(SSL_SESSION *s,
-    const unsigned char *sid_ctx,
-    unsigned int sid_ctx_len);
+                                       const unsigned char *sid_ctx,
+                                       unsigned int sid_ctx_len);
 __owur int SSL_SESSION_set1_id(SSL_SESSION *s, const unsigned char *sid,
-    unsigned int sid_len);
+                               unsigned int sid_len);
 __owur int SSL_SESSION_is_resumable(const SSL_SESSION *s);
 
 __owur SSL_SESSION *SSL_SESSION_new(void);
 __owur SSL_SESSION *SSL_SESSION_dup(const SSL_SESSION *src);
 const unsigned char *SSL_SESSION_get_id(const SSL_SESSION *s,
-    unsigned int *len);
+                                        unsigned int *len);
 const unsigned char *SSL_SESSION_get0_id_context(const SSL_SESSION *s,
-    unsigned int *len);
+                                                 unsigned int *len);
 __owur unsigned int SSL_SESSION_get_compress_id(const SSL_SESSION *s);
 #ifndef OPENSSL_NO_STDIO
 int SSL_SESSION_print_fp(FILE *fp, const SSL_SESSION *ses);
@@ -1841,13 +1852,13 @@ int SSL_CTX_remove_session(SSL_CTX *ctx, SSL_SESSION *session);
 __owur int SSL_CTX_set_generate_session_id(SSL_CTX *ctx, GEN_SESSION_CB cb);
 __owur int SSL_set_generate_session_id(SSL *s, GEN_SESSION_CB cb);
 __owur int SSL_has_matching_session_id(const SSL *s,
-    const unsigned char *id,
-    unsigned int id_len);
+                                       const unsigned char *id,
+                                       unsigned int id_len);
 SSL_SESSION *d2i_SSL_SESSION(SSL_SESSION **a, const unsigned char **pp,
-    long length);
+                             long length);
 SSL_SESSION *d2i_SSL_SESSION_ex(SSL_SESSION **a, const unsigned char **pp,
-    long length, OSSL_LIB_CTX *libctx,
-    const char *propq);
+                                long length, OSSL_LIB_CTX *libctx,
+                                const char *propq);
 
 #ifdef OPENSSL_X509_H
 __owur X509 *SSL_get0_peer_certificate(const SSL *s);
@@ -1866,25 +1877,25 @@ __owur SSL_verify_cb SSL_CTX_get_verify_callback(const SSL_CTX *ctx);
 void SSL_CTX_set_verify(SSL_CTX *ctx, int mode, SSL_verify_cb callback);
 void SSL_CTX_set_verify_depth(SSL_CTX *ctx, int depth);
 void SSL_CTX_set_cert_verify_callback(SSL_CTX *ctx,
-    int (*cb)(X509_STORE_CTX *, void *),
-    void *arg);
+                                      int (*cb)(X509_STORE_CTX *, void *),
+                                      void *arg);
 void SSL_CTX_set_cert_cb(SSL_CTX *c, int (*cb)(SSL *ssl, void *arg),
-    void *arg);
+                         void *arg);
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0
 __owur int SSL_CTX_use_RSAPrivateKey(SSL_CTX *ctx, RSA *rsa);
 OSSL_DEPRECATEDIN_3_0
 __owur int SSL_CTX_use_RSAPrivateKey_ASN1(SSL_CTX *ctx, const unsigned char *d,
-    long len);
+                                          long len);
 #endif
 __owur int SSL_CTX_use_PrivateKey(SSL_CTX *ctx, EVP_PKEY *pkey);
 __owur int SSL_CTX_use_PrivateKey_ASN1(int pk, SSL_CTX *ctx,
-    const unsigned char *d, long len);
+                                       const unsigned char *d, long len);
 __owur int SSL_CTX_use_certificate(SSL_CTX *ctx, X509 *x);
 __owur int SSL_CTX_use_certificate_ASN1(SSL_CTX *ctx, int len,
-    const unsigned char *d);
+                                        const unsigned char *d);
 __owur int SSL_CTX_use_cert_and_key(SSL_CTX *ctx, X509 *x509, EVP_PKEY *privatekey,
-    STACK_OF(X509) *chain, int override);
+                                    STACK_OF(X509) *chain, int override);
 
 void SSL_CTX_set_default_passwd_cb(SSL_CTX *ctx, pem_password_cb *cb);
 void SSL_CTX_set_default_passwd_cb_userdata(SSL_CTX *ctx, void *u);
@@ -1899,8 +1910,8 @@ __owur int SSL_CTX_check_private_key(const SSL_CTX *ctx);
 __owur int SSL_check_private_key(const SSL *ctx);
 
 __owur int SSL_CTX_set_session_id_context(SSL_CTX *ctx,
-    const unsigned char *sid_ctx,
-    unsigned int sid_ctx_len);
+                                          const unsigned char *sid_ctx,
+                                          unsigned int sid_ctx_len);
 
 SSL *SSL_new(SSL_CTX *ctx);
 int SSL_up_ref(SSL *s);
@@ -1911,7 +1922,7 @@ int SSL_CTX_is_quic(const SSL_CTX *c);
 int SSL_CTX_is_server(const SSL_CTX *c);
 
 __owur int SSL_set_session_id_context(SSL *ssl, const unsigned char *sid_ctx,
-    unsigned int sid_ctx_len);
+                                      unsigned int sid_ctx_len);
 
 __owur int SSL_CTX_set_purpose(SSL_CTX *ctx, int purpose);
 __owur int SSL_set_purpose(SSL *ssl, int purpose);
@@ -1931,14 +1942,14 @@ void SSL_set_hostflags(SSL *s, unsigned int flags);
 
 __owur int SSL_CTX_dane_enable(SSL_CTX *ctx);
 __owur int SSL_CTX_dane_mtype_set(SSL_CTX *ctx, const EVP_MD *md,
-    uint8_t mtype, uint8_t ord);
+                                  uint8_t mtype, uint8_t ord);
 __owur int SSL_dane_enable(SSL *s, const char *basedomain);
 __owur int SSL_dane_tlsa_add(SSL *s, uint8_t usage, uint8_t selector,
-    uint8_t mtype, const unsigned char *data, size_t dlen);
+                             uint8_t mtype, const unsigned char *data, size_t dlen);
 __owur int SSL_get0_dane_authority(SSL *s, X509 **mcert, EVP_PKEY **mspki);
 __owur int SSL_get0_dane_tlsa(SSL *s, uint8_t *usage, uint8_t *selector,
-    uint8_t *mtype, const unsigned char **data,
-    size_t *dlen);
+                              uint8_t *mtype, const unsigned char **data,
+                              size_t *dlen);
 /*
  * Bridge opacity barrier between libcrypt and libssl, also needed to support
  * offline testing in test/danetest.c
@@ -1965,21 +1976,21 @@ OSSL_DEPRECATEDIN_3_0 int SSL_CTX_set_srp_password(SSL_CTX *ctx, char *password)
 OSSL_DEPRECATEDIN_3_0 int SSL_CTX_set_srp_strength(SSL_CTX *ctx, int strength);
 OSSL_DEPRECATEDIN_3_0
 int SSL_CTX_set_srp_client_pwd_callback(SSL_CTX *ctx,
-    char *(*cb)(SSL *, void *));
+                                        char *(*cb)(SSL *, void *));
 OSSL_DEPRECATEDIN_3_0
 int SSL_CTX_set_srp_verify_param_callback(SSL_CTX *ctx,
-    int (*cb)(SSL *, void *));
+                                          int (*cb)(SSL *, void *));
 OSSL_DEPRECATEDIN_3_0
 int SSL_CTX_set_srp_username_callback(SSL_CTX *ctx,
-    int (*cb)(SSL *, int *, void *));
+                                      int (*cb)(SSL *, int *, void *));
 OSSL_DEPRECATEDIN_3_0 int SSL_CTX_set_srp_cb_arg(SSL_CTX *ctx, void *arg);
 
 OSSL_DEPRECATEDIN_3_0
 int SSL_set_srp_server_param(SSL *s, const BIGNUM *N, const BIGNUM *g,
-    BIGNUM *sa, BIGNUM *v, char *info);
+                             BIGNUM *sa, BIGNUM *v, char *info);
 OSSL_DEPRECATEDIN_3_0
 int SSL_set_srp_server_param_pw(SSL *s, const char *user, const char *pass,
-    const char *grp);
+                                const char *grp);
 
 OSSL_DEPRECATEDIN_3_0 __owur BIGNUM *SSL_get_srp_g(SSL *s);
 OSSL_DEPRECATEDIN_3_0 __owur BIGNUM *SSL_get_srp_N(SSL *s);
@@ -1999,11 +2010,11 @@ OSSL_DEPRECATEDIN_3_0 __owur char *SSL_get_srp_userinfo(SSL *s);
 
 typedef int (*SSL_client_hello_cb_fn)(SSL *s, int *al, void *arg);
 void SSL_CTX_set_client_hello_cb(SSL_CTX *c, SSL_client_hello_cb_fn cb,
-    void *arg);
+                                 void *arg);
 typedef int (*SSL_new_pending_conn_cb_fn)(SSL_CTX *ctx, SSL *new_ssl,
-    void *arg);
+                                          void *arg);
 void SSL_CTX_set_new_pending_conn_cb(SSL_CTX *c, SSL_new_pending_conn_cb_fn cb,
-    void *arg);
+                                     void *arg);
 
 #ifndef OPENSSL_NO_DEPRECATED_4_0
 OSSL_DEPRECATEDIN_4_0 int SSL_client_hello_isv2(SSL *s);
@@ -2013,12 +2024,12 @@ size_t SSL_client_hello_get0_random(SSL *s, const unsigned char **out);
 size_t SSL_client_hello_get0_session_id(SSL *s, const unsigned char **out);
 size_t SSL_client_hello_get0_ciphers(SSL *s, const unsigned char **out);
 size_t SSL_client_hello_get0_compression_methods(SSL *s,
-    const unsigned char **out);
+                                                 const unsigned char **out);
 int SSL_client_hello_get1_extensions_present(SSL *s, int **out, size_t *outlen);
 int SSL_client_hello_get_extension_order(SSL *s, uint16_t *exts,
-    size_t *num_exts);
+                                         size_t *num_exts);
 int SSL_client_hello_get0_ext(SSL *s, unsigned int type,
-    const unsigned char **out, size_t *outlen);
+                              const unsigned char **out, size_t *outlen);
 
 void SSL_certs_clear(SSL *s);
 void SSL_free(SSL *ssl);
@@ -2029,8 +2040,8 @@ void SSL_free(SSL *ssl);
 __owur int SSL_waiting_for_async(SSL *s);
 __owur int SSL_get_all_async_fds(SSL *s, OSSL_ASYNC_FD *fds, size_t *numfds);
 __owur int SSL_get_changed_async_fds(SSL *s, OSSL_ASYNC_FD *addfd,
-    size_t *numaddfds, OSSL_ASYNC_FD *delfd,
-    size_t *numdelfds);
+                                     size_t *numaddfds, OSSL_ASYNC_FD *delfd,
+                                     size_t *numdelfds);
 __owur int SSL_CTX_set_async_callback(SSL_CTX *ctx, SSL_async_callback_fn callback);
 __owur int SSL_CTX_set_async_callback_arg(SSL_CTX *ctx, void *arg);
 __owur int SSL_set_async_callback(SSL *s, SSL_async_callback_fn callback);
@@ -2049,15 +2060,15 @@ __owur int SSL_read_ex(SSL *ssl, void *buf, size_t num, size_t *readbytes);
 #define SSL_READ_EARLY_DATA_FINISH 2
 
 __owur int SSL_read_early_data(SSL *s, void *buf, size_t num,
-    size_t *readbytes);
+                               size_t *readbytes);
 __owur int SSL_peek(SSL *ssl, void *buf, int num);
 __owur int SSL_peek_ex(SSL *ssl, void *buf, size_t num, size_t *readbytes);
 __owur ossl_ssize_t SSL_sendfile(SSL *s, int fd, off_t offset, size_t size,
-    int flags);
+                                 int flags);
 __owur int SSL_write(SSL *ssl, const void *buf, int num);
 __owur int SSL_write_ex(SSL *s, const void *buf, size_t num, size_t *written);
 __owur int SSL_write_early_data(SSL *s, const void *buf, size_t num,
-    size_t *written);
+                                size_t *written);
 long SSL_ctrl(SSL *ssl, int cmd, long larg, void *parg);
 long SSL_callback_ctrl(SSL *, int, void (*)(void));
 long SSL_CTX_ctrl(SSL_CTX *ctx, int cmd, long larg, void *parg);
@@ -2066,8 +2077,8 @@ long SSL_CTX_callback_ctrl(SSL_CTX *, int, void (*)(void));
 #define SSL_WRITE_FLAG_CONCLUDE (1U << 0)
 
 __owur int SSL_write_ex2(SSL *s, const void *buf, size_t num,
-    uint64_t flags,
-    size_t *written);
+                         uint64_t flags,
+                         size_t *written);
 
 #define SSL_EARLY_DATA_NOT_SENT 0
 #define SSL_EARLY_DATA_REJECTED 1
@@ -2179,17 +2190,17 @@ __owur int SSL_CTX_load_verify_file(SSL_CTX *ctx, const char *CAfile);
 __owur int SSL_CTX_load_verify_dir(SSL_CTX *ctx, const char *CApath);
 __owur int SSL_CTX_load_verify_store(SSL_CTX *ctx, const char *CAstore);
 __owur int SSL_CTX_load_verify_locations(SSL_CTX *ctx,
-    const char *CAfile,
-    const char *CApath);
+                                         const char *CAfile,
+                                         const char *CApath);
 #define SSL_get0_session SSL_get_session /* just peek at pointer */
 __owur SSL_SESSION *SSL_get_session(const SSL *ssl);
 __owur SSL_SESSION *SSL_get1_session(SSL *ssl); /* obtain a reference count */
 __owur SSL_CTX *SSL_get_SSL_CTX(const SSL *ssl);
 SSL_CTX *SSL_set_SSL_CTX(SSL *ssl, SSL_CTX *ctx);
 void SSL_set_info_callback(SSL *ssl,
-    void (*cb)(const SSL *ssl, int type, int val));
+                           void (*cb)(const SSL *ssl, int type, int val));
 void (*SSL_get_info_callback(const SSL *ssl))(const SSL *ssl, int type,
-    int val);
+                                              int val);
 __owur OSSL_HANDSHAKE_STATE SSL_get_state(const SSL *ssl);
 
 void SSL_set_verify_result(SSL *ssl, long v);
@@ -2197,13 +2208,13 @@ __owur long SSL_get_verify_result(const SSL *ssl);
 __owur STACK_OF(X509) *SSL_get0_verified_chain(const SSL *s);
 
 __owur size_t SSL_get_client_random(const SSL *ssl, unsigned char *out,
-    size_t outlen);
+                                    size_t outlen);
 __owur size_t SSL_get_server_random(const SSL *ssl, unsigned char *out,
-    size_t outlen);
+                                    size_t outlen);
 __owur size_t SSL_SESSION_get_master_key(const SSL_SESSION *sess,
-    unsigned char *out, size_t outlen);
+                                         unsigned char *out, size_t outlen);
 __owur int SSL_SESSION_set1_master_key(SSL_SESSION *sess,
-    const unsigned char *in, size_t len);
+                                       const unsigned char *in, size_t len);
 uint8_t SSL_SESSION_get_max_fragment_length(const SSL_SESSION *sess);
 
 #define SSL_get_ex_new_index(l, p, newf, dupf, freef) \
@@ -2268,12 +2279,12 @@ void SSL_set_default_read_buffer_len(SSL *s, size_t len);
 /* NB: the |keylength| is only applicable when is_export is true */
 OSSL_DEPRECATEDIN_3_0
 void SSL_CTX_set_tmp_dh_callback(SSL_CTX *ctx,
-    DH *(*dh)(SSL *ssl, int is_export,
-        int keylength));
+                                 DH *(*dh)(SSL *ssl, int is_export,
+                                           int keylength));
 OSSL_DEPRECATEDIN_3_0
 void SSL_set_tmp_dh_callback(SSL *ssl,
-    DH *(*dh)(SSL *ssl, int is_export,
-        int keylength));
+                             DH *(*dh)(SSL *ssl, int is_export,
+                                       int keylength));
 #endif
 #endif
 
@@ -2284,7 +2295,7 @@ __owur const char *SSL_COMP_get0_name(const SSL_COMP *comp);
 __owur int SSL_COMP_get_id(const SSL_COMP *comp);
 STACK_OF(SSL_COMP) *SSL_COMP_get_compression_methods(void);
 __owur STACK_OF(SSL_COMP) *SSL_COMP_set0_compression_methods(STACK_OF(SSL_COMP)
-        *meths);
+                                                             *meths);
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
 #define SSL_COMP_free_compression_methods() \
     while (0)                               \
@@ -2296,47 +2307,47 @@ const SSL_CIPHER *SSL_CIPHER_find(SSL *ssl, const unsigned char *ptr);
 int SSL_CIPHER_get_cipher_nid(const SSL_CIPHER *c);
 int SSL_CIPHER_get_digest_nid(const SSL_CIPHER *c);
 int SSL_bytes_to_cipher_list(SSL *s, const unsigned char *bytes, size_t len,
-    int isv2format, STACK_OF(SSL_CIPHER) **sk,
-    STACK_OF(SSL_CIPHER) **scsvs);
+                             int isv2format, STACK_OF(SSL_CIPHER) **sk,
+                             STACK_OF(SSL_CIPHER) **scsvs);
 
 /* TLS extensions functions */
 __owur int SSL_set_session_ticket_ext(SSL *s, void *ext_data, int ext_len);
 
 __owur int SSL_set_session_ticket_ext_cb(SSL *s,
-    tls_session_ticket_ext_cb_fn cb,
-    void *arg);
+                                         tls_session_ticket_ext_cb_fn cb,
+                                         void *arg);
 
 /* Pre-shared secret session resumption functions */
 __owur int SSL_set_session_secret_cb(SSL *s,
-    tls_session_secret_cb_fn session_secret_cb,
-    void *arg);
+                                     tls_session_secret_cb_fn session_secret_cb,
+                                     void *arg);
 
 void SSL_CTX_set_not_resumable_session_callback(SSL_CTX *ctx,
-    int (*cb)(SSL *ssl,
-        int
-            is_forward_secure));
+                                                int (*cb)(SSL *ssl,
+                                                          int
+                                                          is_forward_secure));
 
 void SSL_set_not_resumable_session_callback(SSL *ssl,
-    int (*cb)(SSL *ssl,
-        int is_forward_secure));
+                                            int (*cb)(SSL *ssl,
+                                                      int is_forward_secure));
 
 void SSL_CTX_set_record_padding_callback(SSL_CTX *ctx,
-    size_t (*cb)(SSL *ssl, int type,
-        size_t len, void *arg));
+                                         size_t (*cb)(SSL *ssl, int type,
+                                                      size_t len, void *arg));
 void SSL_CTX_set_record_padding_callback_arg(SSL_CTX *ctx, void *arg);
 void *SSL_CTX_get_record_padding_callback_arg(const SSL_CTX *ctx);
 int SSL_CTX_set_block_padding(SSL_CTX *ctx, size_t block_size);
 int SSL_CTX_set_block_padding_ex(SSL_CTX *ctx, size_t app_block_size,
-    size_t hs_block_size);
+                                 size_t hs_block_size);
 
 int SSL_set_record_padding_callback(SSL *ssl,
-    size_t (*cb)(SSL *ssl, int type,
-        size_t len, void *arg));
+                                    size_t (*cb)(SSL *ssl, int type,
+                                                 size_t len, void *arg));
 void SSL_set_record_padding_callback_arg(SSL *ssl, void *arg);
 void *SSL_get_record_padding_callback_arg(const SSL *ssl);
 int SSL_set_block_padding(SSL *ssl, size_t block_size);
 int SSL_set_block_padding_ex(SSL *ssl, size_t app_block_size,
-    size_t hs_block_size);
+                             size_t hs_block_size);
 int SSL_set_num_tickets(SSL *s, size_t num_tickets);
 size_t SSL_get_num_tickets(const SSL *s);
 int SSL_CTX_set_num_tickets(SSL_CTX *ctx, size_t num_tickets);
@@ -2413,9 +2424,9 @@ __owur size_t SSL_get_accept_stream_queue_len(SSL *s);
 
 #ifndef OPENSSL_NO_QUIC
 __owur int SSL_inject_net_dgram(SSL *s, const unsigned char *buf,
-    size_t buf_len,
-    const BIO_ADDR *peer,
-    const BIO_ADDR *local);
+                                size_t buf_len,
+                                const BIO_ADDR *peer,
+                                const BIO_ADDR *local);
 #endif
 
 typedef struct ssl_shutdown_ex_args_st {
@@ -2429,8 +2440,8 @@ typedef struct ssl_shutdown_ex_args_st {
 #define SSL_SHUTDOWN_FLAG_WAIT_PEER (1U << 3)
 
 __owur int SSL_shutdown_ex(SSL *ssl, uint64_t flags,
-    const SSL_SHUTDOWN_EX_ARGS *args,
-    size_t args_len);
+                           const SSL_SHUTDOWN_EX_ARGS *args,
+                           size_t args_len);
 
 __owur int SSL_stream_conclude(SSL *ssl, uint64_t flags);
 
@@ -2439,8 +2450,8 @@ typedef struct ssl_stream_reset_args_st {
 } SSL_STREAM_RESET_ARGS;
 
 __owur int SSL_stream_reset(SSL *ssl,
-    const SSL_STREAM_RESET_ARGS *args,
-    size_t args_len);
+                            const SSL_STREAM_RESET_ARGS *args,
+                            size_t args_len);
 
 #define SSL_STREAM_STATE_NONE 0
 #define SSL_STREAM_STATE_OK 1
@@ -2466,8 +2477,8 @@ typedef struct ssl_conn_close_info_st {
 } SSL_CONN_CLOSE_INFO;
 
 __owur int SSL_get_conn_close_info(SSL *ssl,
-    SSL_CONN_CLOSE_INFO *info,
-    size_t info_len);
+                                   SSL_CONN_CLOSE_INFO *info,
+                                   size_t info_len);
 
 #define SSL_VALUE_CLASS_GENERIC 0
 #define SSL_VALUE_CLASS_FEATURE_REQUEST 1
@@ -2572,15 +2583,14 @@ typedef struct ssl_poll_item_st {
 #define SSL_POLL_FLAG_NO_HANDLE_EVENTS (1U << 0)
 
 __owur int SSL_poll(SSL_POLL_ITEM *items,
-    size_t num_items,
-    size_t stride,
-    const struct timeval *timeout,
-    uint64_t flags,
-    size_t *result_count);
+                    size_t num_items,
+                    size_t stride,
+                    const struct timeval *timeout,
+                    uint64_t flags,
+                    size_t *result_count);
 
 static ossl_inline ossl_unused BIO_POLL_DESCRIPTOR
-SSL_as_poll_descriptor(SSL *s)
-{
+SSL_as_poll_descriptor(SSL *s) {
     BIO_POLL_DESCRIPTOR d;
 
     d.type = BIO_POLL_DESCRIPTOR_TYPE_SSL;
@@ -2600,7 +2610,7 @@ int SSL_CONF_CTX_finish(SSL_CONF_CTX *cctx);
 void SSL_CONF_CTX_free(SSL_CONF_CTX *cctx);
 unsigned int SSL_CONF_CTX_set_flags(SSL_CONF_CTX *cctx, unsigned int flags);
 __owur unsigned int SSL_CONF_CTX_clear_flags(SSL_CONF_CTX *cctx,
-    unsigned int flags);
+                                             unsigned int flags);
 __owur int SSL_CONF_CTX_set1_prefix(SSL_CONF_CTX *cctx, const char *pre);
 
 void SSL_CONF_CTX_set_ssl(SSL_CONF_CTX *cctx, SSL *ssl);
@@ -2616,7 +2626,7 @@ int SSL_CTX_config(SSL_CTX *ctx, const char *name);
 
 #ifndef OPENSSL_NO_SSL_TRACE
 void SSL_trace(int write_p, int version, int content_type,
-    const void *buf, size_t len, SSL *ssl, void *arg);
+               const void *buf, size_t len, SSL *ssl, void *arg);
 #endif
 
 #ifndef OPENSSL_NO_SOCK
@@ -2634,7 +2644,7 @@ int SSL_listen_ex(SSL *listener, SSL *new_conn);
  * A connection should be aborted if the SCTs are deemed insufficient.
  */
 typedef int (*ssl_ct_validation_cb)(const CT_POLICY_EVAL_CTX *ctx,
-    const STACK_OF(SCT) *scts, void *arg);
+                                    const STACK_OF(SCT) *scts, void *arg);
 
 /*
  * Sets a |callback| that is invoked upon receipt of ServerHelloDone to validate
@@ -2649,10 +2659,10 @@ typedef int (*ssl_ct_validation_cb)(const CT_POLICY_EVAL_CTX *ctx,
  *       will be requested.
  */
 int SSL_set_ct_validation_callback(SSL *s, ssl_ct_validation_cb callback,
-    void *arg);
+                                   void *arg);
 int SSL_CTX_set_ct_validation_callback(SSL_CTX *ctx,
-    ssl_ct_validation_cb callback,
-    void *arg);
+                                       ssl_ct_validation_cb callback,
+                                       void *arg);
 #define SSL_disable_ct(s) \
     ((void)SSL_set_validation_callback((s), NULL, NULL))
 #define SSL_CTX_disable_ct(ctx) \
@@ -2788,28 +2798,28 @@ const CTLOG_STORE *SSL_CTX_get0_ctlog_store(const SSL_CTX *ctx);
 void SSL_set_security_level(SSL *s, int level);
 __owur int SSL_get_security_level(const SSL *s);
 void SSL_set_security_callback(SSL *s,
-    int (*cb)(const SSL *s, const SSL_CTX *ctx,
-        int op, int bits, int nid,
-        void *other, void *ex));
+                               int (*cb)(const SSL *s, const SSL_CTX *ctx,
+                                         int op, int bits, int nid,
+                                         void *other, void *ex));
 int (*SSL_get_security_callback(const SSL *s))(const SSL *s,
-    const SSL_CTX *ctx, int op,
-    int bits, int nid, void *other,
-    void *ex);
+                                               const SSL_CTX *ctx, int op,
+                                               int bits, int nid, void *other,
+                                               void *ex);
 void SSL_set0_security_ex_data(SSL *s, void *ex);
 __owur void *SSL_get0_security_ex_data(const SSL *s);
 
 void SSL_CTX_set_security_level(SSL_CTX *ctx, int level);
 __owur int SSL_CTX_get_security_level(const SSL_CTX *ctx);
 void SSL_CTX_set_security_callback(SSL_CTX *ctx,
-    int (*cb)(const SSL *s, const SSL_CTX *ctx,
-        int op, int bits, int nid,
-        void *other, void *ex));
+                                   int (*cb)(const SSL *s, const SSL_CTX *ctx,
+                                             int op, int bits, int nid,
+                                             void *other, void *ex));
 int (*SSL_CTX_get_security_callback(const SSL_CTX *ctx))(const SSL *s,
-    const SSL_CTX *ctx,
-    int op, int bits,
-    int nid,
-    void *other,
-    void *ex);
+                                                         const SSL_CTX *ctx,
+                                                         int op, int bits,
+                                                         int nid,
+                                                         void *other,
+                                                         void *ex);
 void SSL_CTX_set0_security_ex_data(SSL_CTX *ctx, void *ex);
 __owur void *SSL_CTX_get0_security_ex_data(const SSL_CTX *ctx);
 
@@ -2865,14 +2875,14 @@ typedef int SSL_TICKET_RETURN;
 
 typedef int (*SSL_CTX_generate_session_ticket_fn)(SSL *s, void *arg);
 typedef SSL_TICKET_RETURN (*SSL_CTX_decrypt_session_ticket_fn)(SSL *s, SSL_SESSION *ss,
-    const unsigned char *keyname,
-    size_t keyname_length,
-    SSL_TICKET_STATUS status,
-    void *arg);
+                                                               const unsigned char *keyname,
+                                                               size_t keyname_length,
+                                                               SSL_TICKET_STATUS status,
+                                                               void *arg);
 int SSL_CTX_set_session_ticket_cb(SSL_CTX *ctx,
-    SSL_CTX_generate_session_ticket_fn gen_cb,
-    SSL_CTX_decrypt_session_ticket_fn dec_cb,
-    void *arg);
+                                  SSL_CTX_generate_session_ticket_fn gen_cb,
+                                  SSL_CTX_decrypt_session_ticket_fn dec_cb,
+                                  void *arg);
 int SSL_SESSION_set1_ticket_appdata(SSL_SESSION *ss, const void *data, size_t len);
 int SSL_SESSION_get0_ticket_appdata(SSL_SESSION *ss, void **data, size_t *len);
 
@@ -2882,11 +2892,11 @@ void DTLS_set_timer_cb(SSL *s, DTLS_timer_cb cb);
 
 typedef int (*SSL_allow_early_data_cb_fn)(SSL *s, void *arg);
 void SSL_CTX_set_allow_early_data_cb(SSL_CTX *ctx,
-    SSL_allow_early_data_cb_fn cb,
-    void *arg);
+                                     SSL_allow_early_data_cb_fn cb,
+                                     void *arg);
 void SSL_set_allow_early_data_cb(SSL *s,
-    SSL_allow_early_data_cb_fn cb,
-    void *arg);
+                                 SSL_allow_early_data_cb_fn cb,
+                                 void *arg);
 
 /* store the default cipher strings inside the library */
 const char *OSSL_default_cipher_list(void);
@@ -2901,9 +2911,9 @@ int SSL_CTX_set1_cert_comp_preference(SSL_CTX *ctx, int *algs, size_t len);
 int SSL_set1_cert_comp_preference(SSL *ssl, int *algs, size_t len);
 
 int SSL_CTX_set1_compressed_cert(SSL_CTX *ctx, int algorithm, unsigned char *comp_data,
-    size_t comp_length, size_t orig_length);
+                                 size_t comp_length, size_t orig_length);
 int SSL_set1_compressed_cert(SSL *ssl, int algorithm, unsigned char *comp_data,
-    size_t comp_length, size_t orig_length);
+                             size_t comp_length, size_t orig_length);
 size_t SSL_CTX_get1_compressed_cert(SSL_CTX *ctx, int alg, unsigned char **data, size_t *orig_len);
 size_t SSL_get1_compressed_cert(SSL *ssl, int alg, unsigned char **data, size_t *orig_len);
 
@@ -2932,8 +2942,8 @@ __owur int SSL_CTX_get0_server_cert_type(const SSL_CTX *s, unsigned char **t, si
 
 int SSL_set_quic_tls_cbs(SSL *s, const OSSL_DISPATCH *qtdis, void *arg);
 int SSL_set_quic_tls_transport_params(SSL *s,
-    const unsigned char *params,
-    size_t params_len);
+                                      const unsigned char *params,
+                                      size_t params_len);
 
 int SSL_set_quic_tls_early_data_enabled(SSL *s, int enabled);
 

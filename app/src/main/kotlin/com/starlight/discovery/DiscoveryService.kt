@@ -36,7 +36,9 @@ class DiscoveryService : Service() {
         }
 
         val discoveredComputers: Job
-            get() = applicationScope.launch { discoveryAgent?.getDiscoveredComputers() ?: emptyList() }
+            get() = applicationScope.launch {
+                discoveryAgent?.getDiscoveredComputers() ?: emptyList()
+            }
     }
 
     override fun onCreate() {

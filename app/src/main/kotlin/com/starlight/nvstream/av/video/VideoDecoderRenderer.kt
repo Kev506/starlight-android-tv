@@ -8,7 +8,7 @@ interface VideoDecoderRenderer {
 
     fun submitDecodeUnit(
         decodeUnitData: ByteArray,
-        decodeUnitLength: Int,decodeUnitType: Int,
+        decodeUnitLength: Int, decodeUnitType: Int,
         frameNumber: Int, frameType: Int, frameHostProcessingLatency: Char,
         receiveTimeUs: Long, enqueueTimeUs: Long
     ): Int

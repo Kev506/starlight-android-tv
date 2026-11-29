@@ -12,6 +12,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_WHRLPOOL_H
 #endif
@@ -19,8 +20,10 @@
 #include <openssl/opensslconf.h>
 
 #ifndef OPENSSL_NO_WHIRLPOOL
+
 #include <openssl/e_os2.h>
 #include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -46,12 +49,12 @@ typedef struct {
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0 int WHIRLPOOL_Init(WHIRLPOOL_CTX *c);
 OSSL_DEPRECATEDIN_3_0 int WHIRLPOOL_Update(WHIRLPOOL_CTX *c,
-    const void *inp, size_t bytes);
+                                           const void *inp, size_t bytes);
 OSSL_DEPRECATEDIN_3_0 void WHIRLPOOL_BitUpdate(WHIRLPOOL_CTX *c,
-    const void *inp, size_t bits);
+                                               const void *inp, size_t bits);
 OSSL_DEPRECATEDIN_3_0 int WHIRLPOOL_Final(unsigned char *md, WHIRLPOOL_CTX *c);
 OSSL_DEPRECATEDIN_3_0 unsigned char *WHIRLPOOL(const void *inp, size_t bytes,
-    unsigned char *md);
+                                               unsigned char *md);
 #endif
 
 #ifdef __cplusplus

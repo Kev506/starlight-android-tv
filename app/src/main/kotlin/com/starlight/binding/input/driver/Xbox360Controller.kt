@@ -20,7 +20,7 @@ class Xbox360Controller(
         return b.toInt() and 0xFF
     }
 
-    override fun handleRead(buffer: ByteBuffer?):Boolean {
+    override fun handleRead(buffer: ByteBuffer?): Boolean {
         if (buffer == null || buffer.remaining() < 14) {
             severe("Read too small: ${buffer?.remaining() ?: 0}")
             return false

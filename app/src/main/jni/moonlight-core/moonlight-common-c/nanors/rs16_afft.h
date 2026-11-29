@@ -19,7 +19,8 @@ reed_solomon16_afft *reed_solomon16_afft_new(int data_shards, int parity_shards)
 void reed_solomon16_afft_release(reed_solomon16_afft *rs);
 
 int reed_solomon16_afft_encode(reed_solomon16_afft *rs, uint16_t **shards, int nr_shards, int bs);
-int reed_solomon16_afft_decode(reed_solomon16_afft *rs, uint16_t **shards, uint8_t *marks, int nr_shards, int bs);
+int reed_solomon16_afft_decode(reed_solomon16_afft *rs, uint16_t **shards, uint8_t *marks,
+                               int nr_shards, int bs);
 
 #ifdef __cplusplus
 }

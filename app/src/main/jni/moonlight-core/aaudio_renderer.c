@@ -445,7 +445,8 @@ static aaudio_result_t rebuildStreamLocked() {
     ringWriteIndex = 0;
     ringUsedSamples = 0;
 
-    aaudio_result_t result = openAaudioStream(channelCount, g_sampleRate, AAUDIO_SHARING_MODE_EXCLUSIVE);
+    aaudio_result_t result = openAaudioStream(channelCount, g_sampleRate,
+                                              AAUDIO_SHARING_MODE_EXCLUSIVE);
     if (result != AAUDIO_OK) {
         result = openAaudioStream(channelCount, g_sampleRate, AAUDIO_SHARING_MODE_SHARED);
     }
@@ -460,8 +461,11 @@ static aaudio_result_t rebuildStreamLocked() {
         if (result != AAUDIO_OK) {
             LOGE("Failed to start rebuilt AAudio stream: %s", resultText(result));
         } else {
-            int actualRate = p_AAudioStream_getSampleRate != NULL ? p_AAudioStream_getSampleRate(stream) : 0;
-            int actualChannels = p_AAudioStream_getChannelCount != NULL ? p_AAudioStream_getChannelCount(stream) : 0;
+            int actualRate =
+                    p_AAudioStream_getSampleRate != NULL ? p_AAudioStream_getSampleRate(stream) : 0;
+            int actualChannels =
+                    p_AAudioStream_getChannelCount != NULL ? p_AAudioStream_getChannelCount(stream)
+                                                           : 0;
             LOGI("Stream rebuilt and started. channels=%d rate=%d (actual: %d ch, %d Hz)",
                  channelCount, g_sampleRate, actualChannels, actualRate);
         }

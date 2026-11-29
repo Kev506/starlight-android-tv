@@ -12,6 +12,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_MD5_H
 #endif
@@ -19,8 +20,10 @@
 #include <openssl/opensslconf.h>
 
 #ifndef OPENSSL_NO_MD5
+
 #include <openssl/e_os2.h>
 #include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -50,7 +53,7 @@ OSSL_DEPRECATEDIN_3_0 int MD5_Init(MD5_CTX *c);
 OSSL_DEPRECATEDIN_3_0 int MD5_Update(MD5_CTX *c, const void *data, size_t len);
 OSSL_DEPRECATEDIN_3_0 int MD5_Final(unsigned char *md, MD5_CTX *c);
 OSSL_DEPRECATEDIN_3_0 unsigned char *MD5(const unsigned char *d, size_t n,
-    unsigned char *md);
+                                         unsigned char *md);
 OSSL_DEPRECATEDIN_3_0 void MD5_Transform(MD5_CTX *c, const unsigned char *b);
 #endif
 

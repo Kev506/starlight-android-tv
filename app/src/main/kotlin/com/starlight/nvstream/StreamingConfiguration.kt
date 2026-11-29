@@ -9,6 +9,7 @@ class StreamingConfiguration private constructor() {
 
     companion object {
         const val INVALID_APP_ID = 0
+
         enum class StreamLocation { LOCAL, REMOTE, AUTO }
     }
 
@@ -50,29 +51,38 @@ class StreamingConfiguration private constructor() {
 
         fun bitrate(bitrate: Int) = apply { config.bitrate = bitrate }
 
-        fun enableAdaptiveResolution(enable: Boolean) = apply { config.enableAdaptiveResolution = enable }
+        fun enableAdaptiveResolution(enable: Boolean) =
+            apply { config.enableAdaptiveResolution = enable }
 
         fun enableLocalAudioPlayback(enable: Boolean) = apply { config.playLocalAudio = enable }
 
         fun maxPacketSize(maxPacketSize: Int) = apply { config.maxPacketSize = maxPacketSize }
 
-        fun attachedGamepadMask(attachedGamepadMask: Int) = apply { config.attachedGamepadMask = attachedGamepadMask }
+        fun attachedGamepadMask(attachedGamepadMask: Int) =
+            apply { config.attachedGamepadMask = attachedGamepadMask }
 
-        fun attachedGamepadCount(gamepadCount: Int) = apply { config.attachedGamepadMask = (1 shl gamepadCount) - 1 }
+        fun attachedGamepadCount(gamepadCount: Int) =
+            apply { config.attachedGamepadMask = (1 shl gamepadCount) - 1 }
 
-        fun persistGamepadsAfterDisconnect(value: Boolean) = apply { config.persistGamepadsAfterDisconnect = value }
+        fun persistGamepadsAfterDisconnect(value: Boolean) =
+            apply { config.persistGamepadsAfterDisconnect = value }
 
-        fun clientRefreshRateX100(refreshRateX100: Int) = apply { config.clientRefreshRateX100 = refreshRateX100 }
+        fun clientRefreshRateX100(refreshRateX100: Int) =
+            apply { config.clientRefreshRateX100 = refreshRateX100 }
 
-        fun audioConfiguration(audioConfig: StarBridge.AudioConfiguration) = apply { config.audioConfiguration = audioConfig }
+        fun audioConfiguration(audioConfig: StarBridge.AudioConfiguration) =
+            apply { config.audioConfiguration = audioConfig }
 
-        fun supportedVideoFormats(supportedVideoFormats: Int) = apply { config.supportedVideoFormats = supportedVideoFormats }
+        fun supportedVideoFormats(supportedVideoFormats: Int) =
+            apply { config.supportedVideoFormats = supportedVideoFormats }
 
         fun colorRange(colorRange: Int) = apply { config.colorRange = colorRange }
 
         fun colorSpace(colorSpace: Int) = apply { config.colorSpace = colorSpace }
 
-        fun build(): StreamingConfiguration { return config }
+        fun build(): StreamingConfiguration {
+            return config
+        }
     }
 
     init {

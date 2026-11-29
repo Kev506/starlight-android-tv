@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Giocare</string>
@@ -11,16 +10,10 @@
 Se hai aggiunto il gioco manualmente, controlla il titolo e aggiorna il database.
 
 Se l\'elemento selezionato è un\'applicazione desktop, non saranno disponibili dettagli.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Rimorchi</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC eliminato</string>
@@ -416,4 +409,5 @@ Anche l\'utilizzo del software desktop remoto può causare questo errore. Prova 
     <string name="clear_translations">Questa operazione cancellerà le traduzioni esistenti, scaricherà il nuovo modello e avvierà l\'aggiornamento del database. Sei sicuro di voler cancellare le traduzioni\?</string>
     <string name="clear_translations_title">Traduzioni chiare</string>
     <string name="old_translation">Vecchio modello di traduzione eliminato</string>
+    <string name="confirm">OK</string>
 </resources>

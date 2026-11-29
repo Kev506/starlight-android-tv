@@ -9,8 +9,8 @@ import com.starlight.nvstream.http.NvApp
 import com.starlight.preferences.PreferenceKeys
 import com.starlight.utils.Constants
 import com.starlight.utils.Starlight.Companion.applicationScope
-import com.starlight.utils.Starlight.Companion.isClassicAndroidTV
-import com.starlight.utils.Starlight.Companion.isTvDevice
+import com.starlight.utils.isClassicAndroidTV
+import com.starlight.utils.isTvDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

@@ -16,7 +16,7 @@ class MdnsComputer(
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other)return true
+        if (this === other) return true
         if (other !is MdnsComputer) return false
 
         if (name != other.name) return false

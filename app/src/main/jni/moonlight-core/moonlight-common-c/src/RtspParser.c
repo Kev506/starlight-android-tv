@@ -2,7 +2,7 @@
 #include "Rtsp.h"
 
 // Check if String s begins with the given prefix
-static bool startsWith(const char* s, const char* prefix) {
+static bool startsWith(const char *s, const char *prefix) {
     return strncmp(s, prefix, strlen(prefix)) == 0;
 }
 
@@ -24,7 +24,7 @@ static int getMessageLength(PRTSP_MESSAGE msg) {
         // two spaces and \r\n
         count += MESSAGE_END_LENGTH;
     }
-    // Add length of response-specific strings
+        // Add length of response-specific strings
     else {
         char statusCodeStr[16];
         snprintf(statusCodeStr, sizeof(statusCodeStr), "%d", msg->message.response.statusCode);
@@ -48,24 +48,24 @@ static int getMessageLength(PRTSP_MESSAGE msg) {
 
     count += msg->payloadLength;
 
-    return (int)count;
+    return (int) count;
 }
 
 // Given an RTSP message string rtspMessage, parse it into an RTSP_MESSAGE struct msg
-int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
-    char* token;
-    char* protocol;
-    char* endCheck;
-    char* target;
-    char* statusStr;
-    char* command;
-    char* sequence;
+int parseRtspMessage(PRTSP_MESSAGE msg, char *rtspMessage, int length) {
+    char *token;
+    char *protocol;
+    char *endCheck;
+    char *target;
+    char *statusStr;
+    char *command;
+    char *sequence;
     char flag;
     bool messageEnded = false;
 
-    char* strtokCtx = NULL;
-    char* payload = NULL;
-    char* opt = NULL;
+    char *strtokCtx = NULL;
+    char *payload = NULL;
+    char *opt = NULL;
     int statusCode = 0;
     int sequenceNum;
     int exitCode;
@@ -73,13 +73,13 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
     POPTION_ITEM newOpt;
 
     // Delimeter sets for strtok()
-    char* delim = " \r\n";
-    char* end = "\r\n";
-    char* optDelim = " :\r\n";
+    char *delim = " \r\n";
+    char *end = "\r\n";
+    char *optDelim = " :\r\n";
     char typeFlag = TOKEN_OPTION;
 
     // Put the raw message into a string we can use
-    char* messageBuffer = malloc(length + 1);
+    char *messageBuffer = malloc(length + 1);
     if (messageBuffer == NULL) {
         exitCode = RTSP_ERROR_NO_MEMORY;
         goto ExitFailure;
@@ -122,7 +122,7 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
         command = NULL;
     }
 
-    // The message is a request
+        // The message is a request
     else {
         flag = TYPE_REQUEST;
         command = token;
@@ -144,17 +144,16 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
         goto ExitFailure;
     }
     // Parse remaining options
-    while (token != NULL)
-    {
+    while (token != NULL) {
         token = strtok_r(NULL, typeFlag == TOKEN_OPTION ? optDelim : end, &strtokCtx);
         if (token != NULL) {
             if (typeFlag == TOKEN_OPTION) {
                 opt = token;
             }
-            // The token is content
+                // The token is content
             else {
                 // Create a new node containing the option and content
-                newOpt = (POPTION_ITEM)malloc(sizeof(OPTION_ITEM));
+                newOpt = (POPTION_ITEM) malloc(sizeof(OPTION_ITEM));
                 if (newOpt == NULL) {
                     exitCode = RTSP_ERROR_NO_MEMORY;
                     goto ExitFailure;
@@ -175,8 +174,7 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
                     messageEnded = true;
 
                     break;
-                }
-                else if (startsWith(endCheck, "\n\r") && endCheck[2] == '\0') {
+                } else if (startsWith(endCheck, "\n\r") && endCheck[2] == '\0') {
                     // Previous `if` statement already handle situation when two bytes are missing.
                     // This is the workaround for the same problem, but for only one byte missing.
                     // Sometimes on android emulators last byte or two bytes are missing.
@@ -185,8 +183,7 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
                     messageEnded = true;
 
                     break;
-                }
-                else if (startsWith(endCheck, "\n\r\n")) {
+                } else if (startsWith(endCheck, "\n\r\n")) {
                     // We've encountered the end of the message - mark it thus
                     messageEnded = true;
 
@@ -210,22 +207,26 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char* rtspMessage, int length) {
     sequence = getOptionContent(options, "CSeq");
     if (sequence != NULL) {
         sequenceNum = atoi(sequence);
-    }
-    else {
+    } else {
         sequenceNum = SEQ_INVALID;
     }
     // Package the new parsed message into the struct
     if (flag == TYPE_REQUEST) {
-        createRtspRequest(msg, messageBuffer, FLAG_ALLOCATED_MESSAGE_BUFFER | FLAG_ALLOCATED_OPTION_ITEMS, command, target,
-            protocol, sequenceNum, options, payload, payload ? length - (int)(payload - messageBuffer) : 0);
-    }
-    else {
-        createRtspResponse(msg, messageBuffer, FLAG_ALLOCATED_MESSAGE_BUFFER | FLAG_ALLOCATED_OPTION_ITEMS, protocol, statusCode,
-            statusStr, sequenceNum, options, payload, payload ? length - (int)(payload - messageBuffer) : 0);
+        createRtspRequest(msg, messageBuffer,
+                          FLAG_ALLOCATED_MESSAGE_BUFFER | FLAG_ALLOCATED_OPTION_ITEMS, command,
+                          target,
+                          protocol, sequenceNum, options, payload,
+                          payload ? length - (int) (payload - messageBuffer) : 0);
+    } else {
+        createRtspResponse(msg, messageBuffer,
+                           FLAG_ALLOCATED_MESSAGE_BUFFER | FLAG_ALLOCATED_OPTION_ITEMS, protocol,
+                           statusCode,
+                           statusStr, sequenceNum, options, payload,
+                           payload ? length - (int) (payload - messageBuffer) : 0);
     }
     return RTSP_ERROR_SUCCESS;
 
-ExitFailure:
+    ExitFailure:
     if (options) {
         freeOptionList(options);
     }
@@ -236,8 +237,9 @@ ExitFailure:
 }
 
 // Create new RTSP message struct with response data
-void createRtspResponse(PRTSP_MESSAGE msg, char* message, int flags, char* protocol,
-    int statusCode, char* statusString, int sequenceNumber, POPTION_ITEM optionsHead, char* payload, int payloadLength) {
+void createRtspResponse(PRTSP_MESSAGE msg, char *message, int flags, char *protocol,
+                        int statusCode, char *statusString, int sequenceNumber,
+                        POPTION_ITEM optionsHead, char *payload, int payloadLength) {
     msg->type = TYPE_RESPONSE;
     msg->flags = flags;
     msg->messageBuffer = message;
@@ -251,8 +253,9 @@ void createRtspResponse(PRTSP_MESSAGE msg, char* message, int flags, char* proto
 }
 
 // Create new RTSP message struct with request data
-void createRtspRequest(PRTSP_MESSAGE msg, char* message, int flags,
-    char* command, char* target, char* protocol, int sequenceNumber, POPTION_ITEM optionsHead, char* payload, int payloadLength) {
+void createRtspRequest(PRTSP_MESSAGE msg, char *message, int flags,
+                       char *command, char *target, char *protocol, int sequenceNumber,
+                       POPTION_ITEM optionsHead, char *payload, int payloadLength) {
     msg->type = TYPE_REQUEST;
     msg->flags = flags;
     msg->protocol = protocol;
@@ -266,7 +269,7 @@ void createRtspRequest(PRTSP_MESSAGE msg, char* message, int flags,
 }
 
 // Retrieves option content from the linked list given the option title
-char* getOptionContent(POPTION_ITEM optionsHead, char* option) {
+char *getOptionContent(POPTION_ITEM optionsHead, char *option) {
     POPTION_ITEM current = optionsHead;
     while (current != NULL) {
         // Check if current node is what we're looking for
@@ -280,7 +283,7 @@ char* getOptionContent(POPTION_ITEM optionsHead, char* option) {
 }
 
 // Adds new option opt to the struct's option list
-void insertOption(POPTION_ITEM* optionsHead, POPTION_ITEM opt) {
+void insertOption(POPTION_ITEM *optionsHead, POPTION_ITEM opt) {
     POPTION_ITEM current = *optionsHead;
     opt->next = NULL;
 
@@ -320,7 +323,7 @@ void freeOptionList(POPTION_ITEM optionsHead) {
     }
 }
 
-bool appendString(char* dest, int* destOffset, int* destRemainingLength, char* source) {
+bool appendString(char *dest, int *destOffset, int *destRemainingLength, char *source) {
     int ret = snprintf(&dest[*destOffset], *destRemainingLength, "%s", source);
     if (ret < 0 || ret >= *destRemainingLength) {
         LC_ASSERT(false);
@@ -333,10 +336,10 @@ bool appendString(char* dest, int* destOffset, int* destRemainingLength, char* s
 }
 
 // Serialize the message struct into a string containing the RTSP message
-char* serializeRtspMessage(PRTSP_MESSAGE msg, int* serializedLength) {
+char *serializeRtspMessage(PRTSP_MESSAGE msg, int *serializedLength) {
     int size = getMessageLength(msg);
     int offset = 0;
-    char* serializedMessage;
+    char *serializedMessage;
     POPTION_ITEM current = msg->options;
     char statusCodeStr[16];
 
@@ -347,39 +350,46 @@ char* serializeRtspMessage(PRTSP_MESSAGE msg, int* serializedLength) {
 
     if (msg->type == TYPE_REQUEST) {
         // command [space]
-        if (!appendString(serializedMessage, &offset, &size, msg->message.request.command) || !appendString(serializedMessage, &offset, &size, " ")) {
+        if (!appendString(serializedMessage, &offset, &size, msg->message.request.command) ||
+            !appendString(serializedMessage, &offset, &size, " ")) {
             goto fail;
         }
         // target [space]
-        if (!appendString(serializedMessage, &offset, &size, msg->message.request.target) || !appendString(serializedMessage, &offset, &size, " ")) {
+        if (!appendString(serializedMessage, &offset, &size, msg->message.request.target) ||
+            !appendString(serializedMessage, &offset, &size, " ")) {
             goto fail;
         }
         // protocol \r\n
-        if (!appendString(serializedMessage, &offset, &size, msg->protocol) || !appendString(serializedMessage, &offset, &size, "\r\n")) {
+        if (!appendString(serializedMessage, &offset, &size, msg->protocol) ||
+            !appendString(serializedMessage, &offset, &size, "\r\n")) {
             goto fail;
         }
-    }
-    else {
+    } else {
         // protocol [space]
-        if (!appendString(serializedMessage, &offset, &size, msg->protocol) || !appendString(serializedMessage, &offset, &size, " ")) {
+        if (!appendString(serializedMessage, &offset, &size, msg->protocol) ||
+            !appendString(serializedMessage, &offset, &size, " ")) {
             goto fail;
         }
         // status code [space]
         snprintf(statusCodeStr, sizeof(statusCodeStr), "%d", msg->message.response.statusCode);
-        if (!appendString(serializedMessage, &offset, &size, statusCodeStr) || !appendString(serializedMessage, &offset, &size, " ")) {
+        if (!appendString(serializedMessage, &offset, &size, statusCodeStr) ||
+            !appendString(serializedMessage, &offset, &size, " ")) {
             goto fail;
         }
         // status str\r\n
-        if (!appendString(serializedMessage, &offset, &size, msg->message.response.statusString) || !appendString(serializedMessage, &offset, &size, "\r\n")) {
+        if (!appendString(serializedMessage, &offset, &size, msg->message.response.statusString) ||
+            !appendString(serializedMessage, &offset, &size, "\r\n")) {
             goto fail;
         }
     }
     // option content\r\n
     while (current != NULL) {
-        if (!appendString(serializedMessage, &offset, &size, current->option) || !appendString(serializedMessage, &offset, &size, ": ")) {
+        if (!appendString(serializedMessage, &offset, &size, current->option) ||
+            !appendString(serializedMessage, &offset, &size, ": ")) {
             goto fail;
         }
-        if (!appendString(serializedMessage, &offset, &size, current->content) || !appendString(serializedMessage, &offset, &size, "\r\n")) {
+        if (!appendString(serializedMessage, &offset, &size, current->content) ||
+            !appendString(serializedMessage, &offset, &size, "\r\n")) {
             goto fail;
         }
         current = current->next;
@@ -399,14 +409,13 @@ char* serializeRtspMessage(PRTSP_MESSAGE msg, int* serializedLength) {
         memcpy(&serializedMessage[offset], msg->payload, msg->payloadLength);
 
         *serializedLength = offset + msg->payloadLength;
-    }
-    else {
+    } else {
         *serializedLength = offset;
     }
 
     return serializedMessage;
 
-fail:
+    fail:
     free(serializedMessage);
     return NULL;
 }

@@ -41,7 +41,7 @@ class KeyboardTranslator : InputDeviceListener {
             return device.getKeyCodeForKeyLocation(qwertyKeyCode)
         }
 
-        fun getQwertyKeyCodeForDeviceKeyCode(deviceKeyCode: Int):Int {
+        fun getQwertyKeyCodeForDeviceKeyCode(deviceKeyCode: Int): Int {
             return if (deviceKeyCode in 0..KeyEvent.getMaxKeyCode()) {
                 deviceKeyCodeToQwertyKeyCode[deviceKeyCode]
             } else {
@@ -116,6 +116,7 @@ class KeyboardTranslator : InputDeviceListener {
             KeyEvent.KEYCODE_ENTER -> 0x0d
             KeyEvent.KEYCODE_PLUS,
             KeyEvent.KEYCODE_EQUALS -> 0xbb
+
             KeyEvent.KEYCODE_ESCAPE -> VK_ESCAPE
             KeyEvent.KEYCODE_FORWARD_DEL -> 0x2e
             KeyEvent.KEYCODE_INSERT -> 0x2d
@@ -181,7 +182,7 @@ class KeyboardTranslator : InputDeviceListener {
 
     companion object {
 
-        private const val KEY_PREFIX =0x80.toShort()
+        private const val KEY_PREFIX = 0x80.toShort()
 
         // Constants for Windows VK codes.
         private const val VK_0 = 48

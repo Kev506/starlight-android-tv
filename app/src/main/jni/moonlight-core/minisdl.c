@@ -189,37 +189,31 @@ static Uint32 initial_old_xboxone_controllers[] = {
         MAKE_VIDPID(0xd2d2, 0xd2d2),
 };
 
-EControllerType GuessControllerType( int nVID, int nPID )
-{
-    unsigned int unDeviceID = MAKE_CONTROLLER_ID( nVID, nPID );
+EControllerType GuessControllerType(int nVID, int nPID) {
+    unsigned int unDeviceID = MAKE_CONTROLLER_ID(nVID, nPID);
     int iIndex;
 
-    for ( iIndex = 0; iIndex < sizeof( arrControllers ) / sizeof( arrControllers[0] ); ++iIndex )
-    {
-        if ( unDeviceID == arrControllers[ iIndex ].m_unDeviceID )
-        {
-            return arrControllers[ iIndex ].m_eControllerType;
+    for (iIndex = 0; iIndex < sizeof(arrControllers) / sizeof(arrControllers[0]); ++iIndex) {
+        if (unDeviceID == arrControllers[iIndex].m_unDeviceID) {
+            return arrControllers[iIndex].m_eControllerType;
         }
     }
 
     return k_eControllerType_UnknownNonSteamController;
 }
 
-bool SDL_IsJoystickXboxOne(Uint16 vendor_id, Uint16 product_id)
-{
+bool SDL_IsJoystickXboxOne(Uint16 vendor_id, Uint16 product_id) {
     EControllerType eType = GuessControllerType(vendor_id, product_id);
     return eType == k_eControllerType_XBoxOneController ||
            eType == k_eControllerType_XBoxEliteController;
 }
 
-bool SDL_IsJoystickXboxOneElite(Uint16 vendor_id, Uint16 product_id)
-{
+bool SDL_IsJoystickXboxOneElite(Uint16 vendor_id, Uint16 product_id) {
     EControllerType eType = GuessControllerType(vendor_id, product_id);
     return eType == k_eControllerType_XBoxEliteController;
 }
 
-bool SDL_IsJoystickXboxSeriesX(Uint16 vendor_id, Uint16 product_id)
-{
+bool SDL_IsJoystickXboxSeriesX(Uint16 vendor_id, Uint16 product_id) {
     if (!SDL_IsJoystickXboxOne(vendor_id, product_id)) {
         return false;
     }
@@ -227,7 +221,8 @@ bool SDL_IsJoystickXboxSeriesX(Uint16 vendor_id, Uint16 product_id)
     // Most new controllers have the share button, so we'll default to true and
     // have a list of older XBox One controllers that are known not to have it.
     Uint32 vidpid = MAKE_VIDPID(vendor_id, product_id);
-    for (int i = 0; i < (sizeof(initial_old_xboxone_controllers) / sizeof(*initial_old_xboxone_controllers)); i++) {
+    for (int i = 0; i < (sizeof(initial_old_xboxone_controllers) /
+                         sizeof(*initial_old_xboxone_controllers)); i++) {
         if (vidpid == initial_old_xboxone_controllers[i]) {
             return false;
         }
@@ -236,8 +231,7 @@ bool SDL_IsJoystickXboxSeriesX(Uint16 vendor_id, Uint16 product_id)
     return true;
 }
 
-bool SDL_IsJoystickDualSenseEdge(Uint16 vendor_id, Uint16 product_id)
-{
+bool SDL_IsJoystickDualSenseEdge(Uint16 vendor_id, Uint16 product_id) {
     EControllerType eType = GuessControllerType(vendor_id, product_id);
     return eType == k_eControllerType_PS5EdgeController;
 }

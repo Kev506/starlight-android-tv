@@ -30,7 +30,7 @@ class GameData(private val context: Context, activity: AppCompatActivity) {
         appCompatActivity = activity
 
         applicationScope.launch(Dispatchers.Main) {
-           setUpTranslator()
+            setUpTranslator()
         }
     }
 

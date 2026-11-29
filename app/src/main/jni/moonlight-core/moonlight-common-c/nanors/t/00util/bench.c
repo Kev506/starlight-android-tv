@@ -1,14 +1,18 @@
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE
 #endif
+
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
 #ifndef _MSC_VER
+
 #include <unistd.h>
+
 #endif
 
 #include "rs.h"
@@ -16,16 +20,15 @@
 
 #define MAP(x, max_x, m, n) (m + x / (max_x / (n - m) + 1))
 
-double now(time_t epoch)
-{
+double now(time_t epoch) {
     struct timespec now;
     clock_gettime(CLOCK_REALTIME, &now);
     return ((now.tv_sec - epoch) + now.tv_nsec / 1000000000.0);
 }
 
 typedef reed_solomon rs_t;
-void cleanup(uint8_t **buf, uint8_t **cmp, uint8_t *marks, int K, int N)
-{
+
+void cleanup(uint8_t **buf, uint8_t **cmp, uint8_t *marks, int K, int N) {
     for (int i = 0; i < K + N; i++) {
         reed_solomon_free(buf[i]);
         reed_solomon_free(cmp[i]);
@@ -35,8 +38,7 @@ void cleanup(uint8_t **buf, uint8_t **cmp, uint8_t *marks, int K, int N)
     free(marks);
 }
 
-int run(int seed, int K, int N, int T, double *et, double *dt)
-{
+int run(int seed, int K, int N, int T, double *et, double *dt) {
     if (K <= 0 || N <= 0 || T <= 0) {
         printf("invalid dimensions\n");
         return -1;
@@ -120,8 +122,7 @@ int run(int seed, int K, int N, int T, double *et, double *dt)
     return ret;
 }
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     double t0 = now(0);
     int seed = time(NULL), K, N, T;
     if (argc != 4)

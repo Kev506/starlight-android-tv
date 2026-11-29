@@ -24,8 +24,7 @@ PLINKED_BLOCKING_QUEUE_ENTRY LbqFlushQueueItems(PLINKED_BLOCKING_QUEUE queueHead
         queueHead->head = NULL;
         queueHead->tail = NULL;
         queueHead->currentSize = 0;
-    }
-    else {
+    } else {
         LC_ASSERT(queueHead->tail == NULL);
         LC_ASSERT(queueHead->currentSize == 0);
     }
@@ -82,7 +81,8 @@ int LbqGetItemCount(PLINKED_BLOCKING_QUEUE queueHead) {
     return queueHead->currentSize;
 }
 
-int LbqOfferQueueItem(PLINKED_BLOCKING_QUEUE queueHead, void* data, PLINKED_BLOCKING_QUEUE_ENTRY entry) {
+int LbqOfferQueueItem(PLINKED_BLOCKING_QUEUE queueHead, void *data,
+                      PLINKED_BLOCKING_QUEUE_ENTRY entry) {
     bool wasEmpty;
 
     entry->flink = NULL;
@@ -107,8 +107,7 @@ int LbqOfferQueueItem(PLINKED_BLOCKING_QUEUE queueHead, void* data, PLINKED_BLOC
         queueHead->head = entry;
         queueHead->tail = entry;
         entry->blink = NULL;
-    }
-    else {
+    } else {
         LC_ASSERT(queueHead->currentSize >= 1);
         LC_ASSERT(queueHead->head != NULL);
         queueHead->tail->flink = entry;
@@ -131,7 +130,7 @@ int LbqOfferQueueItem(PLINKED_BLOCKING_QUEUE queueHead, void* data, PLINKED_BLOC
 }
 
 // This must be synchronized with LbqFlushQueueItems by the caller
-int LbqPeekQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
+int LbqPeekQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void **data) {
     PltLockMutex(&queueHead->mutex);
 
     if (queueHead->shutdown) {
@@ -143,8 +142,7 @@ int LbqPeekQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
         if (queueHead->draining) {
             PltUnlockMutex(&queueHead->mutex);
             return LBQ_INTERRUPTED;
-        }
-        else {
+        } else {
             PltUnlockMutex(&queueHead->mutex);
             return LBQ_NO_ELEMENT;
         }
@@ -157,7 +155,7 @@ int LbqPeekQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
     return LBQ_SUCCESS;
 }
 
-int LbqPollQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
+int LbqPollQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void **data) {
     PLINKED_BLOCKING_QUEUE_ENTRY entry;
 
     PltLockMutex(&queueHead->mutex);
@@ -171,8 +169,7 @@ int LbqPollQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
         if (queueHead->draining) {
             PltUnlockMutex(&queueHead->mutex);
             return LBQ_INTERRUPTED;
-        }
-        else {
+        } else {
             PltUnlockMutex(&queueHead->mutex);
             return LBQ_NO_ELEMENT;
         }
@@ -184,8 +181,7 @@ int LbqPollQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
     if (queueHead->head == NULL) {
         LC_ASSERT(queueHead->currentSize == 0);
         queueHead->tail = NULL;
-    }
-    else {
+    } else {
         LC_ASSERT(queueHead->currentSize != 0);
         queueHead->head->blink = NULL;
     }
@@ -197,13 +193,14 @@ int LbqPollQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
     return LBQ_SUCCESS;
 }
 
-int LbqWaitForQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
+int LbqWaitForQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void **data) {
     PLINKED_BLOCKING_QUEUE_ENTRY entry;
 
     PltLockMutex(&queueHead->mutex);
 
     // Wait for a waking condition: either data available or rundown
-    while (queueHead->head == NULL && !queueHead->draining && !queueHead->shutdown && !queueHead->pendingUserWake) {
+    while (queueHead->head == NULL && !queueHead->draining && !queueHead->shutdown &&
+           !queueHead->pendingUserWake) {
         PltWaitForConditionVariable(&queueHead->cond, &queueHead->mutex);
     }
 
@@ -235,8 +232,7 @@ int LbqWaitForQueueElement(PLINKED_BLOCKING_QUEUE queueHead, void** data) {
     if (queueHead->head == NULL) {
         LC_ASSERT(queueHead->currentSize == 0);
         queueHead->tail = NULL;
-    }
-    else {
+    } else {
         LC_ASSERT(queueHead->currentSize != 0);
         queueHead->head->blink = NULL;
     }

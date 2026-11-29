@@ -65,7 +65,11 @@ object CacheHelper {
 
     // Helper function to write input stream to output stream
     @Throws(IOException::class)
-    fun writeInputStreamToOutputStream(inputStream: InputStream, outputStream: OutputStream, maxLength: Long) {
+    fun writeInputStreamToOutputStream(
+        inputStream: InputStream,
+        outputStream: OutputStream,
+        maxLength: Long
+    ) {
         var remainingLength = maxLength
         val buffer = ByteArray(4096)
         var bytesRead: Int

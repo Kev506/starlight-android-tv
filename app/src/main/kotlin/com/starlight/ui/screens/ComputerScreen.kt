@@ -496,7 +496,8 @@ fun ComputerScreenContent(
                 isNeutralRequired = false,
                 isCancelRequired = isCancelRequired,
                 onNeutralRequest = { /* Nothing to do here */ },
-                dismissOnBackPress = dismissOnBackPress
+                dismissOnBackPress = dismissOnBackPress,
+                viewModel = viewModel
             )
         }
     }
@@ -506,7 +507,8 @@ fun ComputerScreenContent(
                 title = stringResource(R.string.nettest_title_waiting),
                 message = stringResource(R.string.nettest_text_waiting),
                 icon = icon,
-                onDismissRequest = { showLoader = false }
+                onDismissRequest = { showLoader = false },
+                viewModel = viewModel
             )
         }
     }
@@ -554,7 +556,7 @@ fun ComputerScreenContent(
                 stringResource(R.string.nettest_title_done)
             )
             viewModel.setConfirmButtonLabel(
-                stringResource(android.R.string.ok)
+                stringResource(R.string.confirm)
             )
             viewModel.setCancelButtonLabel("")
             viewModel.setIsDelete(false)
@@ -578,7 +580,7 @@ fun ComputerScreenContent(
                 )
                 viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
                 viewModel.setConfirmButtonLabel(
-                    stringResource(android.R.string.ok)
+                    stringResource(R.string.confirm)
                 )
                 viewModel.setIsDelete(false)
                 viewModel.setIsPairing(false)
@@ -594,7 +596,7 @@ fun ComputerScreenContent(
                 )
                 viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
                 viewModel.setConfirmButtonLabel(
-                    stringResource(android.R.string.ok)
+                    stringResource(R.string.confirm)
                 )
                 viewModel.setIsDelete(false)
                 viewModel.setIsPairing(false)

@@ -34,7 +34,8 @@ class AppAdapter(
 
         if (hideImmediately) {
             // Use a more functional approach with filter
-            viewModel.appItems.filter { !hiddenAppIds.contains(it.app?.id) || showHiddenApps }.toMutableList()
+            viewModel.appItems.filter { !hiddenAppIds.contains(it.app?.id) || showHiddenApps }
+                .toMutableList()
         } else {
             // Update isHidden state directly
             viewModel.appItems.forEach { it.isHidden = hiddenAppIds.contains(it.app?.id) }

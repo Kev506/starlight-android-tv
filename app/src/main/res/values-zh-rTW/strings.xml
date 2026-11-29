@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">玩</string>
@@ -11,16 +10,10 @@
 如果您是手動新增的遊戲，請檢查遊戲標題並清除並更新資料庫。
 
 如果所選項目是桌面應用程序，則不會顯示任何詳細資訊。</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">預告片</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">電腦已刪除</string>
@@ -416,4 +409,5 @@
     <string name="clear_translations">這將清除現有翻譯，下載新模型並觸發資料庫更新。您確定要清除翻譯嗎？</string>
     <string name="clear_translations_title">清晰翻譯</string>
     <string name="old_translation">舊翻譯模型已刪除</string>
+    <string name="confirm">好的</string>
 </resources>

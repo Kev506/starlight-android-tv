@@ -37,6 +37,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_SEED_H
 #endif
@@ -44,6 +45,7 @@
 #include <openssl/opensslconf.h>
 
 #ifndef OPENSSL_NO_SEED
+
 #include <openssl/e_os2.h>
 #include <openssl/crypto.h>
 #include <sys/types.h>
@@ -74,34 +76,34 @@ typedef struct seed_key_st {
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0
 void SEED_set_key(const unsigned char rawkey[SEED_KEY_LENGTH],
-    SEED_KEY_SCHEDULE *ks);
+                  SEED_KEY_SCHEDULE *ks);
 OSSL_DEPRECATEDIN_3_0
 void SEED_encrypt(const unsigned char s[SEED_BLOCK_SIZE],
-    unsigned char d[SEED_BLOCK_SIZE],
-    const SEED_KEY_SCHEDULE *ks);
+                  unsigned char d[SEED_BLOCK_SIZE],
+                  const SEED_KEY_SCHEDULE *ks);
 OSSL_DEPRECATEDIN_3_0
 void SEED_decrypt(const unsigned char s[SEED_BLOCK_SIZE],
-    unsigned char d[SEED_BLOCK_SIZE],
-    const SEED_KEY_SCHEDULE *ks);
+                  unsigned char d[SEED_BLOCK_SIZE],
+                  const SEED_KEY_SCHEDULE *ks);
 OSSL_DEPRECATEDIN_3_0
 void SEED_ecb_encrypt(const unsigned char *in,
-    unsigned char *out,
-    const SEED_KEY_SCHEDULE *ks, int enc);
+                      unsigned char *out,
+                      const SEED_KEY_SCHEDULE *ks, int enc);
 OSSL_DEPRECATEDIN_3_0
 void SEED_cbc_encrypt(const unsigned char *in, unsigned char *out, size_t len,
-    const SEED_KEY_SCHEDULE *ks,
-    unsigned char ivec[SEED_BLOCK_SIZE],
-    int enc);
+                      const SEED_KEY_SCHEDULE *ks,
+                      unsigned char ivec[SEED_BLOCK_SIZE],
+                      int enc);
 OSSL_DEPRECATEDIN_3_0
 void SEED_cfb128_encrypt(const unsigned char *in, unsigned char *out,
-    size_t len, const SEED_KEY_SCHEDULE *ks,
-    unsigned char ivec[SEED_BLOCK_SIZE],
-    int *num, int enc);
+                         size_t len, const SEED_KEY_SCHEDULE *ks,
+                         unsigned char ivec[SEED_BLOCK_SIZE],
+                         int *num, int enc);
 OSSL_DEPRECATEDIN_3_0
 void SEED_ofb128_encrypt(const unsigned char *in, unsigned char *out,
-    size_t len, const SEED_KEY_SCHEDULE *ks,
-    unsigned char ivec[SEED_BLOCK_SIZE],
-    int *num);
+                         size_t len, const SEED_KEY_SCHEDULE *ks,
+                         unsigned char ivec[SEED_BLOCK_SIZE],
+                         int *num);
 #endif
 
 #ifdef __cplusplus

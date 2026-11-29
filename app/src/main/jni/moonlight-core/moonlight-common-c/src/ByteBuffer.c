@@ -2,7 +2,9 @@
 
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "OCUnusedGlobalDeclarationInspection"
-void BbInitializeWrappedBuffer(PBYTE_BUFFER buff, char* data, int offset, int length, int byteOrder) {
+
+void
+BbInitializeWrappedBuffer(PBYTE_BUFFER buff, char *data, int offset, int length, int byteOrder) {
     buff->buffer = data + offset;
     buff->length = length;
     buff->position = 0;
@@ -13,8 +15,7 @@ void BbInitializeWrappedBuffer(PBYTE_BUFFER buff, char* data, int offset, int le
 static uint64_t byteSwap64(PBYTE_BUFFER buff, uint64_t l) {
     if (buff->byteOrder == BYTE_ORDER_BIG) {
         return BE64(l);
-    }
-    else {
+    } else {
         return LE64(l);
     }
 }
@@ -23,8 +24,7 @@ static uint64_t byteSwap64(PBYTE_BUFFER buff, uint64_t l) {
 static uint32_t byteSwap32(PBYTE_BUFFER buff, uint32_t i) {
     if (buff->byteOrder == BYTE_ORDER_BIG) {
         return BE32(i);
-    }
-    else {
+    } else {
         return LE32(i);
     }
 }
@@ -33,8 +33,7 @@ static uint32_t byteSwap32(PBYTE_BUFFER buff, uint32_t i) {
 static uint16_t byteSwap16(PBYTE_BUFFER buff, uint16_t s) {
     if (buff->byteOrder == BYTE_ORDER_BIG) {
         return BE16(s);
-    }
-    else {
+    } else {
         return LE16(s);
     }
 }
@@ -55,7 +54,7 @@ void BbRewindBuffer(PBYTE_BUFFER buff) {
 }
 
 // Get a variable number of bytes from the byte buffer (all or nothing though)
-bool BbGetBytes(PBYTE_BUFFER buff, uint8_t* data, int length) {
+bool BbGetBytes(PBYTE_BUFFER buff, uint8_t *data, int length) {
     if (buff->position + length > buff->length) {
         memset(data, 0, length);
         return false;
@@ -68,12 +67,12 @@ bool BbGetBytes(PBYTE_BUFFER buff, uint8_t* data, int length) {
 }
 
 // Get a byte from the byte buffer
-bool BbGet8(PBYTE_BUFFER buff, uint8_t* c) {
+bool BbGet8(PBYTE_BUFFER buff, uint8_t *c) {
     return BbGetBytes(buff, c, sizeof(*c));
 }
 
 // Get a short from the byte buffer
-bool BbGet16(PBYTE_BUFFER buff, uint16_t* s) {
+bool BbGet16(PBYTE_BUFFER buff, uint16_t *s) {
     if (buff->position + sizeof(*s) > buff->length) {
         *s = 0;
         return false;
@@ -88,7 +87,7 @@ bool BbGet16(PBYTE_BUFFER buff, uint16_t* s) {
 }
 
 // Get an int from the byte buffer
-bool BbGet32(PBYTE_BUFFER buff, uint32_t* i) {
+bool BbGet32(PBYTE_BUFFER buff, uint32_t *i) {
     if (buff->position + sizeof(*i) > buff->length) {
         *i = 0;
         return false;
@@ -103,7 +102,7 @@ bool BbGet32(PBYTE_BUFFER buff, uint32_t* i) {
 }
 
 // Get a long from the byte buffer
-bool BbGet64(PBYTE_BUFFER buff, uint64_t* l) {
+bool BbGet64(PBYTE_BUFFER buff, uint64_t *l) {
     if (buff->position + sizeof(*l) > buff->length) {
         *l = 0;
         return false;
@@ -160,7 +159,7 @@ bool BbPut16(PBYTE_BUFFER buff, uint16_t s) {
 }
 
 // Put a variable number of bytes into the byte buffer (all or nothing though)
-bool BbPutBytes(PBYTE_BUFFER buff, const uint8_t* data, int length) {
+bool BbPutBytes(PBYTE_BUFFER buff, const uint8_t *data, int length) {
     if (buff->position + length > buff->length) {
         return false;
     }
@@ -175,4 +174,5 @@ bool BbPutBytes(PBYTE_BUFFER buff, const uint8_t* data, int length) {
 bool BbPut8(PBYTE_BUFFER buff, uint8_t c) {
     return BbPutBytes(buff, &c, sizeof(c));
 }
+
 #pragma clang diagnostic pop

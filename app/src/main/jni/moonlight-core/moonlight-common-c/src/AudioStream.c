@@ -477,7 +477,7 @@ int LiGetPendingAudioDuration(void) {
     return LiGetPendingAudioFrames() * AudioPacketDuration;
 }
 
-const RTP_AUDIO_STATS* LiGetRTPAudioStats(void) {
+const RTP_AUDIO_STATS *LiGetRTPAudioStats(void) {
     return &rtpAudioQueue.stats;
 }
 

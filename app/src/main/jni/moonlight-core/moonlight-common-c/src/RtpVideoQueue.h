@@ -5,8 +5,8 @@
 #include "Video.h"
 
 typedef struct RTPV_QUEUE_ENTRY {
-    struct RTPV_QUEUE_ENTRY* next;
-    struct RTPV_QUEUE_ENTRY* prev;
+    struct RTPV_QUEUE_ENTRY *next;
+    struct RTPV_QUEUE_ENTRY *prev;
     PRTP_PACKET packet;
     uint64_t receiveTimeUs;
     uint64_t presentationTimeUs;
@@ -56,8 +56,14 @@ typedef struct RTP_VIDEO_QUEUE {
 #define RTPF_RET_REJECTED  1
 
 void RtpvInitializeQueue(PRTP_VIDEO_QUEUE queue);
+
 void RtpvCleanupQueue(PRTP_VIDEO_QUEUE queue);
-int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_QUEUE_ENTRY packetEntry);
+
+int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length,
+                  PRTPV_QUEUE_ENTRY packetEntry);
+
 uint32_t RtpvGetCurrentFrameNumber(PRTP_VIDEO_QUEUE queue);
+
 void RtpvSubmitQueuedPackets(PRTP_VIDEO_QUEUE queue);
+
 #pragma clang diagnostic pop

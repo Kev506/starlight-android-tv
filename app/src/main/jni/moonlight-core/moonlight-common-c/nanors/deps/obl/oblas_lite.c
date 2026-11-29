@@ -11,8 +11,7 @@
 static uint8_t GF2_8_MUL[65536];
 static int gf2_8_mul_initialized = 0;
 
-static void oblas_lite_init(void)
-{
+static void oblas_lite_init(void) {
     if (gf2_8_mul_initialized)
         return;
     for (int i = 0; i < 256; i++) {
@@ -53,8 +52,8 @@ static void obl_axiy_ref(u8 *a, u8 *b, u8 u, unsigned k)
 }
 
 #else
-static void obl_axpy_ref(u8 *restrict a, u8 *restrict b, u8 u, unsigned k)
-{
+
+static void obl_axpy_ref(u8 *restrict a, u8 *restrict b, u8 u, unsigned k) {
     register const u8 *u_row = &GF2_8_MUL[u << 8];
     register u8 *restrict ap = a;
     register u8 *ae = &a[k];
@@ -63,17 +62,16 @@ static void obl_axpy_ref(u8 *restrict a, u8 *restrict b, u8 u, unsigned k)
         *ap ^= u_row[*bp];
 }
 
-static void obl_axiy_ref(u8 *a, u8 *b, u8 u, unsigned k)
-{
+static void obl_axiy_ref(u8 *a, u8 *b, u8 u, unsigned k) {
     register const u8 *u_row = &GF2_8_MUL[u << 8];
     register u8 *ap = a, *ae = &a[k], *bp = b;
     for (; ap != ae; ap++, bp++)
         *ap = u_row[*bp];
 }
+
 #endif
 
-static void obl_axpyb32_ref(u8 *a, u32 *b, u8 u, unsigned k)
-{
+static void obl_axpyb32_ref(u8 *a, u32 *b, u8 u, unsigned k) {
     unsigned idx = 0, p = 0;
     unsigned k_fast = k & ~31;
     for (; idx < k_fast; idx += 32, p++) {
@@ -287,6 +285,7 @@ __attribute__((target("ssse3"))) static void obl_axpyb32_ssse3(u8 *a, u32 *b, u8
 #endif
 
 #if defined(OBLAS_ARCH_ARM) && (defined(__ARM_NEON) || defined(_MSC_VER))
+
 #include <arm_neon.h>
 
 #if !defined(__aarch64__) && !defined(_M_ARM64)
@@ -313,12 +312,13 @@ static inline uint8x16_t vqtbl1q_u8(uint8x16_t tbl, uint8x16_t idx)
     uint8x16_t res = veorq_u8(lo_##res, hi_##res)
 #define VEC_LOAD_neon(ptr) vld1q_u8((const uint8_t *)(ptr))
 #define VEC_STORE_neon(ptr, val) vst1q_u8((uint8_t *)(ptr), val)
-GENERATE_IMPL(neon, , uint8x16_t, VEC_LOAD_neon, VEC_STORE_neon, VEC_INIT_neon, VEC_CORE_neon, veorq_u8)
 
-static void obl_axpyb32_neon(u8 *a, u32 *b, u8 u, unsigned k)
-{
-    uint8_t *ap = (uint8_t *)a;
-    uint8_t *ae = (uint8_t *)(a + (k & ~31));
+GENERATE_IMPL(neon, , uint8x16_t, VEC_LOAD_neon, VEC_STORE_neon, VEC_INIT_neon, VEC_CORE_neon,
+              veorq_u8)
+
+static void obl_axpyb32_neon(u8 *a, u32 *b, u8 u, unsigned k) {
+    uint8_t *ap = (uint8_t *) a;
+    uint8_t *ae = (uint8_t *) (a + (k & ~31));
 #ifdef _MSC_VER
     const uint8x16_t scatter_hi = {.n128_u8 ={ 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3}};
     const uint8x16_t scatter_lo = {.n128_u8 ={0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1}};
@@ -326,22 +326,26 @@ static void obl_axpyb32_neon(u8 *a, u32 *b, u8 u, unsigned k)
 #else
     const uint8x16_t scatter_hi = {2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3};
     const uint8x16_t scatter_lo = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1};
-    const uint8x16_t cmpmask = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80};
+    const uint8x16_t cmpmask = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x01, 0x02, 0x04,
+                                0x08, 0x10, 0x20, 0x40, 0x80};
 #endif
     const uint8x16_t up = vdupq_n_u8(u);
     unsigned p = 0;
     for (; ap < ae; p++) {
         uint8x16_t bcast = vreinterpretq_u8_u32(vdupq_n_u32(b[p]));
-        uint8x16_t ret_lo = vceqq_u8(vbicq_u8(cmpmask, vqtbl1q_u8(bcast, scatter_lo)), vdupq_n_u8(0));
-        uint8x16_t ret_hi = vceqq_u8(vbicq_u8(cmpmask, vqtbl1q_u8(bcast, scatter_hi)), vdupq_n_u8(0));
+        uint8x16_t ret_lo = vceqq_u8(vbicq_u8(cmpmask, vqtbl1q_u8(bcast, scatter_lo)),
+                                     vdupq_n_u8(0));
+        uint8x16_t ret_hi = vceqq_u8(vbicq_u8(cmpmask, vqtbl1q_u8(bcast, scatter_hi)),
+                                     vdupq_n_u8(0));
         ret_lo = vandq_u8(ret_lo, up);
         ret_hi = vandq_u8(ret_hi, up);
         vst1q_u8(ap, veorq_u8(vld1q_u8(ap), ret_lo));
         vst1q_u8(ap + 16, veorq_u8(vld1q_u8(ap + 16), ret_hi));
         ap += 32;
     }
-    obl_axpyb32_ref((u8 *)ap, b + p, u, k & 31);
+    obl_axpyb32_ref((u8 *) ap, b + p, u, k & 31);
 }
+
 #endif
 
 #if defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector)
@@ -427,8 +431,7 @@ static void obl_scal_rvv(u8 *a, u8 u, unsigned k)
 }
 #endif
 
-static void obl_scal_ref_wrapper(u8 *a, u8 u, unsigned k)
-{
+static void obl_scal_ref_wrapper(u8 *a, u8 u, unsigned k) {
     obl_axiy_ref(a, a, u, k);
 }
 
@@ -436,8 +439,8 @@ static void obl_scal_ref_wrapper(u8 *a, u8 u, unsigned k)
 #pragma warning(push)
 #pragma warning(disable: 4113)
 #endif
-void oblas_get_impl(struct oblas_impl *impl)
-{
+
+void oblas_get_impl(struct oblas_impl *impl) {
     oblas_lite_init();
 #if defined(OBLAS_ARCH_X86) && !defined(_MSC_VER)
     __builtin_cpu_init();

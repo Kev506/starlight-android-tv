@@ -16,6 +16,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_ERR_H
 #endif
@@ -23,8 +24,10 @@
 #include <openssl/e_os2.h>
 
 #ifndef OPENSSL_NO_STDIO
+
 #include <stdio.h>
 #include <stdlib.h>
+
 #endif
 
 #include <openssl/types.h>
@@ -221,34 +224,29 @@ extern "C" {
 
 #define ERR_SYSTEM_ERROR(errcode) (((errcode) & ERR_SYSTEM_FLAG) != 0)
 
-static ossl_unused ossl_inline int ERR_GET_LIB(unsigned long errcode)
-{
+static ossl_unused ossl_inline int ERR_GET_LIB(unsigned long errcode) {
     if (ERR_SYSTEM_ERROR(errcode))
         return ERR_LIB_SYS;
     return (errcode >> ERR_LIB_OFFSET) & ERR_LIB_MASK;
 }
 
-static ossl_unused ossl_inline int ERR_GET_RFLAGS(unsigned long errcode)
-{
+static ossl_unused ossl_inline int ERR_GET_RFLAGS(unsigned long errcode) {
     if (ERR_SYSTEM_ERROR(errcode))
         return 0;
     return errcode & (ERR_RFLAGS_MASK << ERR_RFLAGS_OFFSET);
 }
 
-static ossl_unused ossl_inline int ERR_GET_REASON(unsigned long errcode)
-{
+static ossl_unused ossl_inline int ERR_GET_REASON(unsigned long errcode) {
     if (ERR_SYSTEM_ERROR(errcode))
         return errcode & ERR_SYSTEM_MASK;
     return errcode & ERR_REASON_MASK;
 }
 
-static ossl_unused ossl_inline int ERR_FATAL_ERROR(unsigned long errcode)
-{
+static ossl_unused ossl_inline int ERR_FATAL_ERROR(unsigned long errcode) {
     return (ERR_GET_RFLAGS(errcode) & ERR_RFLAG_FATAL) != 0;
 }
 
-static ossl_unused ossl_inline int ERR_COMMON_ERROR(unsigned long errcode)
-{
+static ossl_unused ossl_inline int ERR_COMMON_ERROR(unsigned long errcode) {
     return (ERR_GET_RFLAGS(errcode) & ERR_RFLAG_COMMON) != 0;
 }
 
@@ -372,38 +370,38 @@ void ERR_set_error_data(char *data, int flags);
 
 unsigned long ERR_get_error(void);
 unsigned long ERR_get_error_all(const char **file, int *line,
-    const char **func,
-    const char **data, int *flags);
+                                const char **func,
+                                const char **data, int *flags);
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0
 unsigned long ERR_get_error_line(const char **file, int *line);
 OSSL_DEPRECATEDIN_3_0
 unsigned long ERR_get_error_line_data(const char **file, int *line,
-    const char **data, int *flags);
+                                      const char **data, int *flags);
 #endif
 unsigned long ERR_peek_error(void);
 unsigned long ERR_peek_error_line(const char **file, int *line);
 unsigned long ERR_peek_error_func(const char **func);
 unsigned long ERR_peek_error_data(const char **data, int *flags);
 unsigned long ERR_peek_error_all(const char **file, int *line,
-    const char **func,
-    const char **data, int *flags);
+                                 const char **func,
+                                 const char **data, int *flags);
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0
 unsigned long ERR_peek_error_line_data(const char **file, int *line,
-    const char **data, int *flags);
+                                       const char **data, int *flags);
 #endif
 unsigned long ERR_peek_last_error(void);
 unsigned long ERR_peek_last_error_line(const char **file, int *line);
 unsigned long ERR_peek_last_error_func(const char **func);
 unsigned long ERR_peek_last_error_data(const char **data, int *flags);
 unsigned long ERR_peek_last_error_all(const char **file, int *line,
-    const char **func,
-    const char **data, int *flags);
+                                      const char **func,
+                                      const char **data, int *flags);
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0
 unsigned long ERR_peek_last_error_line_data(const char **file, int *line,
-    const char **data, int *flags);
+                                            const char **data, int *flags);
 #endif
 
 void ERR_clear_error(void);
@@ -417,7 +415,7 @@ OSSL_DEPRECATEDIN_3_0 const char *ERR_func_error_string(unsigned long e);
 const char *ERR_reason_error_string(unsigned long e);
 
 void ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
-    void *u);
+                         void *u);
 #ifndef OPENSSL_NO_STDIO
 void ERR_print_errors_fp(FILE *fp);
 #endif

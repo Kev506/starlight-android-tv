@@ -18,6 +18,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_BIO_H
 #endif
@@ -25,8 +26,11 @@
 #include <openssl/e_os2.h>
 
 #ifndef OPENSSL_NO_STDIO
+
 #include <stdio.h>
+
 #endif
+
 #include <stdarg.h>
 
 #include <openssl/crypto.h>
@@ -255,8 +259,11 @@ typedef union bio_addr_st BIO_ADDR;
 typedef struct bio_addrinfo_st BIO_ADDRINFO;
 
 int BIO_get_new_index(void);
+
 void BIO_set_flags(BIO *b, int flags);
+
 int BIO_test_flags(const BIO *b, int flags);
+
 void BIO_clear_flags(BIO *b, int flags);
 
 #define BIO_get_flags(b) BIO_test_flags(b, ~(0x0))
@@ -316,36 +323,48 @@ void BIO_clear_flags(BIO *b, int flags);
 #define BIO_cb_post(a) ((a) & BIO_CB_RETURN)
 
 #ifndef OPENSSL_NO_DEPRECATED_3_0
+
 typedef long (*BIO_callback_fn)(BIO *b, int oper, const char *argp, int argi,
-    long argl, long ret);
+                                long argl, long ret);
+
 OSSL_DEPRECATEDIN_3_0 BIO_callback_fn BIO_get_callback(const BIO *b);
+
 OSSL_DEPRECATEDIN_3_0 void BIO_set_callback(BIO *b, BIO_callback_fn callback);
+
 OSSL_DEPRECATEDIN_3_0 long BIO_debug_callback(BIO *bio, int cmd,
-    const char *argp, int argi,
-    long argl, long ret);
+                                              const char *argp, int argi,
+                                              long argl, long ret);
+
 #endif
 
 typedef long (*BIO_callback_fn_ex)(BIO *b, int oper, const char *argp,
-    size_t len, int argi,
-    long argl, int ret, size_t *processed);
+                                   size_t len, int argi,
+                                   long argl, int ret, size_t *processed);
+
 BIO_callback_fn_ex BIO_get_callback_ex(const BIO *b);
+
 void BIO_set_callback_ex(BIO *b, BIO_callback_fn_ex callback);
+
 long BIO_debug_callback_ex(BIO *bio, int oper, const char *argp, size_t len,
-    int argi, long argl, int ret, size_t *processed);
+                           int argi, long argl, int ret, size_t *processed);
 
 char *BIO_get_callback_arg(const BIO *b);
+
 void BIO_set_callback_arg(BIO *b, char *arg);
 
 typedef struct bio_method_st BIO_METHOD;
 
 const char *BIO_method_name(const BIO *b);
+
 int BIO_method_type(const BIO *b);
 
 typedef int BIO_info_cb(BIO *, int, int);
+
 typedef BIO_info_cb bio_info_cb; /* backward compatibility */
 
 /* clang-format off */
 SKM_DEFINE_STACK_OF_INTERNAL(BIO, BIO, BIO)
+
 #define sk_BIO_num(sk) OPENSSL_sk_num(ossl_check_const_BIO_sk_type(sk))
 #define sk_BIO_value(sk, idx) ((BIO *)OPENSSL_sk_value(ossl_check_const_BIO_sk_type(sk), (idx)))
 #define sk_BIO_new(cmp) ((STACK_OF(BIO) *)OPENSSL_sk_set_cmp_thunks(OPENSSL_sk_new(ossl_check_BIO_compfunc_type(cmp)), sk_BIO_cmpfunc_thunk))
@@ -376,11 +395,12 @@ SKM_DEFINE_STACK_OF_INTERNAL(BIO, BIO, BIO)
 
 /* Prefix and suffix callback in ASN1 BIO */
 typedef int asn1_ps_func(BIO *b, unsigned char **pbuf, int *plen,
-    void *parg);
+                         void *parg);
 
 typedef void (*BIO_dgram_sctp_notification_handler_fn)(BIO *b,
-    void *context,
-    void *buf);
+                                                       void *context,
+                                                       void *buf);
+
 #ifndef OPENSSL_NO_SCTP
 /* SCTP parameter structs */
 struct bio_dgram_sctp_sndinfo {
@@ -644,9 +664,12 @@ int BIO_read_filename(BIO *b, const char *name);
 #define BIO_get_close(b) (int)BIO_ctrl(b, BIO_CTRL_GET_CLOSE, 0, NULL)
 #define BIO_pending(b) (int)BIO_ctrl(b, BIO_CTRL_PENDING, 0, NULL)
 #define BIO_wpending(b) (int)BIO_ctrl(b, BIO_CTRL_WPENDING, 0, NULL)
+
 /* ...pending macros have inappropriate return type */
 size_t BIO_ctrl_pending(BIO *b);
+
 size_t BIO_ctrl_wpending(BIO *b);
+
 #define BIO_flush(b) (int)BIO_ctrl(b, BIO_CTRL_FLUSH, 0, NULL)
 #define BIO_get_info_callback(b, cbp) (int)BIO_ctrl(b, BIO_CTRL_GET_CALLBACK, 0, \
     cbp)
@@ -665,8 +688,11 @@ size_t BIO_ctrl_wpending(BIO *b);
 /* macros with inappropriate type -- but ...pending macros use int too: */
 #define BIO_get_write_guarantee(b) (int)BIO_ctrl(b, BIO_C_GET_WRITE_GUARANTEE, 0, NULL)
 #define BIO_get_read_request(b) (int)BIO_ctrl(b, BIO_C_GET_READ_REQUEST, 0, NULL)
+
 size_t BIO_ctrl_get_write_guarantee(BIO *b);
+
 size_t BIO_ctrl_get_read_request(BIO *b);
+
 int BIO_ctrl_reset_read_request(BIO *b);
 
 /* ctrl macros for dgram */
@@ -716,102 +742,182 @@ int BIO_ctrl_reset_read_request(BIO *b);
 
 #define BIO_get_ex_new_index(l, p, newf, dupf, freef) \
     CRYPTO_get_ex_new_index(CRYPTO_EX_INDEX_BIO, l, p, newf, dupf, freef)
+
 int BIO_set_ex_data(BIO *bio, int idx, void *data);
+
 void *BIO_get_ex_data(const BIO *bio, int idx);
+
 uint64_t BIO_number_read(BIO *bio);
+
 uint64_t BIO_number_written(BIO *bio);
 
 /* For BIO_f_asn1() */
 int BIO_asn1_set_prefix(BIO *b, asn1_ps_func *prefix,
-    asn1_ps_func *prefix_free);
+                        asn1_ps_func *prefix_free);
+
 int BIO_asn1_get_prefix(BIO *b, asn1_ps_func **pprefix,
-    asn1_ps_func **pprefix_free);
+                        asn1_ps_func **pprefix_free);
+
 int BIO_asn1_set_suffix(BIO *b, asn1_ps_func *suffix,
-    asn1_ps_func *suffix_free);
+                        asn1_ps_func *suffix_free);
+
 int BIO_asn1_get_suffix(BIO *b, asn1_ps_func **psuffix,
-    asn1_ps_func **psuffix_free);
+                        asn1_ps_func **psuffix_free);
 
 const BIO_METHOD *BIO_s_file(void);
+
 BIO *BIO_new_file(const char *filename, const char *mode);
+
 BIO *BIO_new_from_core_bio(OSSL_LIB_CTX *libctx, OSSL_CORE_BIO *corebio);
+
 #ifndef OPENSSL_NO_STDIO
+
 BIO *BIO_new_fp(FILE *stream, int close_flag);
+
 #endif
+
 BIO *BIO_new_ex(OSSL_LIB_CTX *libctx, const BIO_METHOD *method);
+
 BIO *BIO_new(const BIO_METHOD *type);
+
 int BIO_free(BIO *a);
+
 void BIO_set_data(BIO *a, void *ptr);
+
 void *BIO_get_data(BIO *a);
+
 void BIO_set_init(BIO *a, int init);
+
 int BIO_get_init(BIO *a);
+
 void BIO_set_shutdown(BIO *a, int shut);
+
 int BIO_get_shutdown(BIO *a);
+
 void BIO_vfree(BIO *a);
+
 int BIO_up_ref(BIO *a);
+
 int BIO_read(BIO *b, void *data, int dlen);
+
 int BIO_read_ex(BIO *b, void *data, size_t dlen, size_t *readbytes);
+
 __owur int BIO_recvmmsg(BIO *b, BIO_MSG *msg,
-    size_t stride, size_t num_msg, uint64_t flags,
-    size_t *msgs_processed);
+                        size_t stride, size_t num_msg, uint64_t flags,
+                        size_t *msgs_processed);
+
 int BIO_gets(BIO *bp, char *buf, int size);
+
 int BIO_get_line(BIO *bio, char *buf, int size);
+
 int BIO_write(BIO *b, const void *data, int dlen);
+
 int BIO_write_ex(BIO *b, const void *data, size_t dlen, size_t *written);
+
 __owur int BIO_sendmmsg(BIO *b, BIO_MSG *msg,
-    size_t stride, size_t num_msg, uint64_t flags,
-    size_t *msgs_processed);
+                        size_t stride, size_t num_msg, uint64_t flags,
+                        size_t *msgs_processed);
+
 __owur int BIO_get_rpoll_descriptor(BIO *b, BIO_POLL_DESCRIPTOR *desc);
+
 __owur int BIO_get_wpoll_descriptor(BIO *b, BIO_POLL_DESCRIPTOR *desc);
+
 int BIO_puts(BIO *bp, const char *buf);
+
 int BIO_indent(BIO *b, int indent, int max);
+
 long BIO_ctrl(BIO *bp, int cmd, long larg, void *parg);
+
 int BIO_eof(BIO *b);
+
 long BIO_callback_ctrl(BIO *b, int cmd, BIO_info_cb *fp);
+
 void *BIO_ptr_ctrl(BIO *bp, int cmd, long larg);
+
 long BIO_int_ctrl(BIO *bp, int cmd, long larg, int iarg);
+
 BIO *BIO_push(BIO *b, BIO *append);
+
 BIO *BIO_pop(BIO *b);
+
 void BIO_free_all(BIO *a);
+
 BIO *BIO_find_type(BIO *b, int bio_type);
+
 BIO *BIO_next(BIO *b);
+
 void BIO_set_next(BIO *b, BIO *next);
+
 BIO *BIO_get_retry_BIO(BIO *bio, int *reason);
+
 int BIO_get_retry_reason(BIO *bio);
+
 void BIO_set_retry_reason(BIO *bio, int reason);
+
 BIO *BIO_dup_chain(BIO *in);
 
 int BIO_nread0(BIO *bio, char **buf);
+
 int BIO_nread(BIO *bio, char **buf, int num);
+
 int BIO_nwrite0(BIO *bio, char **buf);
+
 int BIO_nwrite(BIO *bio, char **buf, int num);
 
 const BIO_METHOD *BIO_s_mem(void);
+
 #ifndef OPENSSL_NO_DGRAM
+
 const BIO_METHOD *BIO_s_dgram_mem(void);
+
 #endif
+
 const BIO_METHOD *BIO_s_secmem(void);
+
 BIO *BIO_new_mem_buf(const void *buf, int len);
+
 #ifndef OPENSSL_NO_SOCK
+
 const BIO_METHOD *BIO_s_socket(void);
+
 const BIO_METHOD *BIO_s_connect(void);
+
 const BIO_METHOD *BIO_s_accept(void);
+
 #endif
+
 const BIO_METHOD *BIO_s_fd(void);
+
 const BIO_METHOD *BIO_s_log(void);
+
 const BIO_METHOD *BIO_s_bio(void);
+
 const BIO_METHOD *BIO_s_null(void);
+
 const BIO_METHOD *BIO_f_null(void);
+
 const BIO_METHOD *BIO_f_buffer(void);
+
 const BIO_METHOD *BIO_f_readbuffer(void);
+
 const BIO_METHOD *BIO_f_linebuffer(void);
+
 const BIO_METHOD *BIO_f_nbio_test(void);
+
 const BIO_METHOD *BIO_f_prefix(void);
+
 const BIO_METHOD *BIO_s_core(void);
+
 #ifndef OPENSSL_NO_DGRAM
+
 const BIO_METHOD *BIO_s_dgram_pair(void);
+
 const BIO_METHOD *BIO_s_datagram(void);
+
 int BIO_dgram_non_fatal_error(int error);
+
 BIO *BIO_new_dgram(int fd, int close_flag);
+
 #ifndef OPENSSL_NO_SCTP
 const BIO_METHOD *BIO_s_datagram_sctp(void);
 BIO *BIO_new_dgram_sctp(int fd, int close_flag);
@@ -825,84 +931,136 @@ int BIO_dgram_sctp_msg_waiting(BIO *b);
 #endif
 
 #ifndef OPENSSL_NO_SOCK
+
 int BIO_sock_should_retry(int i);
+
 int BIO_sock_non_fatal_error(int error);
+
 int BIO_err_is_non_fatal(unsigned int errcode);
+
 int BIO_socket_wait(int fd, int for_read, time_t max_time);
+
 #endif
+
 long BIO_set_send_flags(BIO *b, int flags);
+
 int BIO_wait(BIO *bio, time_t max_time, unsigned int nap_milliseconds);
+
 int BIO_do_connect_retry(BIO *bio, int timeout, int nap_milliseconds);
 
 int BIO_fd_should_retry(int i);
+
 int BIO_fd_non_fatal_error(int error);
+
 int BIO_dump_cb(int (*cb)(const void *data, size_t len, void *u),
-    void *u, const void *s, int len);
+                void *u, const void *s, int len);
+
 int BIO_dump_indent_cb(int (*cb)(const void *data, size_t len, void *u),
-    void *u, const void *s, int len, int indent);
+                       void *u, const void *s, int len, int indent);
+
 int BIO_dump(BIO *b, const void *bytes, int len);
+
 int BIO_dump_indent(BIO *b, const void *bytes, int len, int indent);
+
 #ifndef OPENSSL_NO_STDIO
+
 int BIO_dump_fp(FILE *fp, const void *s, int len);
+
 int BIO_dump_indent_fp(FILE *fp, const void *s, int len, int indent);
+
 #endif
+
 int BIO_hex_string(BIO *out, int indent, int width, const void *data,
-    int datalen);
+                   int datalen);
 
 #ifndef OPENSSL_NO_SOCK
+
 BIO_ADDR *BIO_ADDR_new(void);
+
 int BIO_ADDR_copy(BIO_ADDR *dst, const BIO_ADDR *src);
+
 BIO_ADDR *BIO_ADDR_dup(const BIO_ADDR *ap);
+
 int BIO_ADDR_rawmake(BIO_ADDR *ap, int family,
-    const void *where, size_t wherelen, unsigned short port);
+                     const void *where, size_t wherelen, unsigned short port);
+
 void BIO_ADDR_free(BIO_ADDR *);
+
 void BIO_ADDR_clear(BIO_ADDR *ap);
+
 int BIO_ADDR_family(const BIO_ADDR *ap);
+
 int BIO_ADDR_rawaddress(const BIO_ADDR *ap, void *p, size_t *l);
+
 unsigned short BIO_ADDR_rawport(const BIO_ADDR *ap);
+
 char *BIO_ADDR_hostname_string(const BIO_ADDR *ap, int numeric);
+
 char *BIO_ADDR_service_string(const BIO_ADDR *ap, int numeric);
+
 char *BIO_ADDR_path_string(const BIO_ADDR *ap);
 
 const BIO_ADDRINFO *BIO_ADDRINFO_next(const BIO_ADDRINFO *bai);
+
 int BIO_ADDRINFO_family(const BIO_ADDRINFO *bai);
+
 int BIO_ADDRINFO_socktype(const BIO_ADDRINFO *bai);
+
 int BIO_ADDRINFO_protocol(const BIO_ADDRINFO *bai);
+
 const BIO_ADDR *BIO_ADDRINFO_address(const BIO_ADDRINFO *bai);
+
 void BIO_ADDRINFO_free(BIO_ADDRINFO *bai);
 
 enum BIO_hostserv_priorities {
     BIO_PARSE_PRIO_HOST,
     BIO_PARSE_PRIO_SERV
 };
+
 int BIO_parse_hostserv(const char *hostserv, char **host, char **service,
-    enum BIO_hostserv_priorities hostserv_prio);
+                       enum BIO_hostserv_priorities hostserv_prio);
+
 enum BIO_lookup_type {
     BIO_LOOKUP_CLIENT,
     BIO_LOOKUP_SERVER
 };
+
 int BIO_lookup(const char *host, const char *service,
-    enum BIO_lookup_type lookup_type,
-    int family, int socktype, BIO_ADDRINFO **res);
+               enum BIO_lookup_type lookup_type,
+               int family, int socktype, BIO_ADDRINFO **res);
+
 int BIO_lookup_ex(const char *host, const char *service,
-    int lookup_type, int family, int socktype, int protocol,
-    BIO_ADDRINFO **res);
+                  int lookup_type, int family, int socktype, int protocol,
+                  BIO_ADDRINFO **res);
+
 int BIO_sock_error(int sock);
+
 int BIO_socket_ioctl(int fd, long type, void *arg);
+
 int BIO_socket_nbio(int fd, int mode);
+
 int BIO_sock_init(void);
+
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
 #define BIO_sock_cleanup() \
     while (0)              \
     continue
 #endif
+
 int BIO_set_tcp_ndelay(int sock, int turn_on);
+
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
+
 OSSL_DEPRECATEDIN_1_1_0 struct hostent *BIO_gethostbyname(const char *name);
+
 OSSL_DEPRECATEDIN_1_1_0 int BIO_get_port(const char *str, unsigned short *port_ptr);
+
 OSSL_DEPRECATEDIN_1_1_0 int BIO_get_host_ip(const char *str, unsigned char *ip);
+
 OSSL_DEPRECATEDIN_1_1_0 int BIO_get_accept_socket(char *host_port, int mode);
+
 OSSL_DEPRECATEDIN_1_1_0 int BIO_accept(int sock, char **ip_port);
+
 #endif
 
 union BIO_sock_info_u {
@@ -911,8 +1069,9 @@ union BIO_sock_info_u {
 enum BIO_sock_info_type {
     BIO_SOCK_INFO_ADDRESS
 };
+
 int BIO_sock_info(int sock,
-    enum BIO_sock_info_type type, union BIO_sock_info_u *info);
+                  enum BIO_sock_info_type type, union BIO_sock_info_u *info);
 
 #define BIO_SOCK_REUSEADDR 0x01
 #define BIO_SOCK_V6_ONLY 0x02
@@ -922,24 +1081,35 @@ int BIO_sock_info(int sock,
 #define BIO_SOCK_TFO 0x20
 
 int BIO_socket(int domain, int socktype, int protocol, int options);
+
 int BIO_connect(int sock, const BIO_ADDR *addr, int options);
+
 int BIO_bind(int sock, const BIO_ADDR *addr, int options);
+
 int BIO_listen(int sock, const BIO_ADDR *addr, int options);
+
 int BIO_accept_ex(int accept_sock, BIO_ADDR *addr, int options);
+
 int BIO_closesocket(int sock);
 
 BIO *BIO_new_socket(int sock, int close_flag);
+
 BIO *BIO_new_connect(const char *host_port);
+
 BIO *BIO_new_accept(const char *host_port);
+
 #endif /* OPENSSL_NO_SOCK*/
 
 BIO *BIO_new_fd(int fd, int close_flag);
 
 int BIO_new_bio_pair(BIO **bio1, size_t writebuf1,
-    BIO **bio2, size_t writebuf2);
+                     BIO **bio2, size_t writebuf2);
+
 #ifndef OPENSSL_NO_DGRAM
+
 int BIO_new_bio_dgram_pair(BIO **bio1, size_t writebuf1,
-    BIO **bio2, size_t writebuf2);
+                           BIO **bio2, size_t writebuf2);
+
 #endif
 
 /*
@@ -956,8 +1126,8 @@ void BIO_copy_next_retry(BIO *b);
 
 #define ossl_bio__attr__(x)
 #if defined(__GNUC__) && defined(__STDC_VERSION__)    \
-    && !defined(__MINGW32__) && !defined(__MINGW64__) \
-    && !defined(__APPLE__)
+ && !defined(__MINGW32__) && !defined(__MINGW64__) \
+ && !defined(__APPLE__)
 /*
  * Because we support the 'z' modifier, which made its appearance in C99,
  * we can't use __attribute__ with pre C99 dialects.
@@ -972,66 +1142,98 @@ void BIO_copy_next_retry(BIO *b);
 #endif
 #endif
 #endif
+
 int BIO_printf(BIO *bio, const char *format, ...)
-    ossl_bio__attr__((__format__(ossl_bio__printf__, 2, 3)));
+ossl_bio__attr__((__format__(ossl_bio__printf__, 2, 3)));
+
 int BIO_vprintf(BIO *bio, const char *format, va_list args)
-    ossl_bio__attr__((__format__(ossl_bio__printf__, 2, 0)));
+ossl_bio__attr__((__format__(ossl_bio__printf__, 2, 0)));
+
 int BIO_snprintf(char *buf, size_t n, const char *format, ...)
-    ossl_bio__attr__((__format__(ossl_bio__printf__, 3, 4)));
+ossl_bio__attr__((__format__(ossl_bio__printf__, 3, 4)));
+
 int BIO_vsnprintf(char *buf, size_t n, const char *format, va_list args)
-    ossl_bio__attr__((__format__(ossl_bio__printf__, 3, 0)));
+ossl_bio__attr__((__format__(ossl_bio__printf__, 3, 0)));
+
 #undef ossl_bio__attr__
 #undef ossl_bio__printf__
 
 BIO_METHOD *BIO_meth_new(int type, const char *name);
+
 void BIO_meth_free(BIO_METHOD *biom);
+
 int BIO_meth_set_write(BIO_METHOD *biom,
-    int (*write)(BIO *, const char *, int));
+                       int (*write)(BIO *, const char *, int));
+
 int BIO_meth_set_write_ex(BIO_METHOD *biom,
-    int (*bwrite)(BIO *, const char *, size_t, size_t *));
+                          int (*bwrite)(BIO *, const char *, size_t, size_t *));
+
 int BIO_meth_set_sendmmsg(BIO_METHOD *biom,
-    int (*f)(BIO *, BIO_MSG *, size_t, size_t,
-        uint64_t, size_t *));
+                          int (*f)(BIO *, BIO_MSG *, size_t, size_t,
+                                   uint64_t, size_t *));
+
 int BIO_meth_set_read(BIO_METHOD *biom,
-    int (*read)(BIO *, char *, int));
+                      int (*read)(BIO *, char *, int));
+
 int BIO_meth_set_read_ex(BIO_METHOD *biom,
-    int (*bread)(BIO *, char *, size_t, size_t *));
+                         int (*bread)(BIO *, char *, size_t, size_t *));
+
 int BIO_meth_set_recvmmsg(BIO_METHOD *biom,
-    int (*f)(BIO *, BIO_MSG *, size_t, size_t,
-        uint64_t, size_t *));
+                          int (*f)(BIO *, BIO_MSG *, size_t, size_t,
+                                   uint64_t, size_t *));
+
 int BIO_meth_set_puts(BIO_METHOD *biom,
-    int (*puts)(BIO *, const char *));
+                      int (*puts)(BIO *, const char *));
+
 int BIO_meth_set_gets(BIO_METHOD *biom,
-    int (*ossl_gets)(BIO *, char *, int));
+                      int (*ossl_gets)(BIO *, char *, int));
+
 int BIO_meth_set_ctrl(BIO_METHOD *biom,
-    long (*ctrl)(BIO *, int, long, void *));
+                      long (*ctrl)(BIO *, int, long, void *));
+
 int BIO_meth_set_create(BIO_METHOD *biom, int (*create)(BIO *));
+
 int BIO_meth_set_destroy(BIO_METHOD *biom, int (*destroy)(BIO *));
+
 int BIO_meth_set_callback_ctrl(BIO_METHOD *biom,
-    long (*callback_ctrl)(BIO *, int,
-        BIO_info_cb *));
+                               long (*callback_ctrl)(BIO *, int,
+                                                     BIO_info_cb *));
+
 #ifndef OPENSSL_NO_DEPRECATED_3_5
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_write(const BIO_METHOD *biom))(BIO *, const char *,
-    int);
+                                                                        int);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_write_ex(const BIO_METHOD *biom))(BIO *, const char *,
-    size_t, size_t *);
+                                                                           size_t, size_t *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_sendmmsg(const BIO_METHOD *biom))(BIO *, BIO_MSG *,
-    size_t, size_t,
-    uint64_t, size_t *);
+                                                                           size_t, size_t,
+                                                                           uint64_t, size_t *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_read(const BIO_METHOD *biom))(BIO *, char *, int);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_read_ex(const BIO_METHOD *biom))(BIO *, char *,
-    size_t, size_t *);
+                                                                          size_t, size_t *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_recvmmsg(const BIO_METHOD *biom))(BIO *, BIO_MSG *,
-    size_t, size_t,
-    uint64_t, size_t *);
+                                                                           size_t, size_t,
+                                                                           uint64_t, size_t *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_puts(const BIO_METHOD *biom))(BIO *, const char *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_gets(const BIO_METHOD *biom))(BIO *, char *, int);
+
 OSSL_DEPRECATEDIN_3_5 long (*BIO_meth_get_ctrl(const BIO_METHOD *biom))(BIO *, int,
-    long, void *);
+                                                                        long, void *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_create(const BIO_METHOD *bion))(BIO *);
+
 OSSL_DEPRECATEDIN_3_5 int (*BIO_meth_get_destroy(const BIO_METHOD *biom))(BIO *);
+
 OSSL_DEPRECATEDIN_3_5 long (*BIO_meth_get_callback_ctrl(const BIO_METHOD *biom))(BIO *, int,
-    BIO_info_cb *);
+                                                                                 BIO_info_cb *);
+
 #endif
 #ifdef __cplusplus
 }

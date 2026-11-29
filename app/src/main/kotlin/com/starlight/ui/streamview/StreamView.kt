@@ -6,7 +6,7 @@ import android.view.KeyEvent
 import android.view.SurfaceView
 
 class StreamView @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,defStyleRes: Int = 0
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0, defStyleRes: Int = 0
 ) : SurfaceView(context, attrs, defStyleAttr, defStyleRes) {
 
     private var desiredAspectRatio = 0.0
@@ -30,7 +30,8 @@ class StreamView @JvmOverloads constructor(
         val widthSize = MeasureSpec.getSize(widthMeasureSpec)
         val heightSize = MeasureSpec.getSize(heightMeasureSpec)
 
-        val (measuredWidth, measuredHeight) = if (widthSize > heightSize * desiredAspectRatio) {heightSize to (heightSize * desiredAspectRatio).toInt()
+        val (measuredWidth, measuredHeight) = if (widthSize > heightSize * desiredAspectRatio) {
+            heightSize to (heightSize * desiredAspectRatio).toInt()
         } else {
             widthSize to (widthSize / desiredAspectRatio).toInt()
         }

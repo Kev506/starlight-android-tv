@@ -46,7 +46,8 @@ class AdaptiveAudioRenderer(
                     device.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
                     device.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
                     device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-                    device.type == AudioDeviceInfo.TYPE_USB_HEADSET) {
+                    device.type == AudioDeviceInfo.TYPE_USB_HEADSET
+                ) {
 
                     switchToAudioTrack()
 
@@ -62,7 +63,8 @@ class AdaptiveAudioRenderer(
                     device.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
                     device.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
                     device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-                    device.type == AudioDeviceInfo.TYPE_USB_HEADSET) {
+                    device.type == AudioDeviceInfo.TYPE_USB_HEADSET
+                ) {
 
                     switchToAAudio()
 
@@ -92,7 +94,7 @@ class AdaptiveAudioRenderer(
         audioTrackRenderer.setup(cachedSampleRate, cachedChannels, cachedSamplesPerFrame)
 
         audioTrackRenderer.start()
-        
+
         info("Hot-swapped audio pipeline: AAudio -> AudioTrack (Bluetooth)")
     }
 
@@ -135,7 +137,7 @@ class AdaptiveAudioRenderer(
             }
             info("AAudio renderer setup failed; falling back to AudioTrack: $result")
             AAudioRenderer.cleanup()
-        }  else if (enableAudioFx) {
+        } else if (enableAudioFx) {
             activeMode = AudioMode.TRACK
             info("Audio effects enabled; using AudioTrackRenderer")
         } else if (!enableAAudio) {
@@ -174,7 +176,7 @@ class AdaptiveAudioRenderer(
             info("Too much pending audio data: " + StarBridge.getPendingAudioDuration() + " ms")
             return
         }
-        
+
         if (activeMode == AudioMode.AAUDIO) {
             AAudioRenderer.playDecodedAudio(data)
         } else {

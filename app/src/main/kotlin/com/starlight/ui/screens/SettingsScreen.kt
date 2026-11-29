@@ -597,7 +597,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
                                 resources.getString(R.string.title_seekbar_bitrate)
                             dialogText.value = resources.getString(R.string.summary_seekbar_bitrate)
                             dismissButtonText.value = resources.getString(R.string.cancel)
-                            confirmButtonText.value = resources.getString(android.R.string.ok)
+                            confirmButtonText.value = resources.getString(R.string.confirm)
                             seekBarAlertDialog.value = true
                         },
                         selected = false,
@@ -1097,7 +1097,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
                             dialogText.value =
                                 resources.getString(R.string.summary_seekbar_deadzone)
                             dismissButtonText.value = resources.getString(R.string.cancel)
-                            confirmButtonText.value = resources.getString(android.R.string.ok)
+                            confirmButtonText.value = resources.getString(R.string.confirm)
                             deadZoneDialog.value = true
                         },
                         selected = false,
@@ -2332,7 +2332,9 @@ fun SettingsScreen(viewModel: MainViewModel) {
                                                     TranslateRemoteModel.Builder(oldLanguageTarget)
                                                         .build()
                                                 try {
-                                                    modelManager.deleteDownloadedModel(oldRemoteModel)
+                                                    modelManager.deleteDownloadedModel(
+                                                        oldRemoteModel
+                                                    )
                                                         .await()
 
                                                     withContext(Dispatchers.Main) {
@@ -2393,7 +2395,8 @@ fun SettingsScreen(viewModel: MainViewModel) {
                                 isNeutralRequired = false,
                                 isCancelRequired = isCancelRequired.value,
                                 onNeutralRequest = { /* Nothing to do here */ },
-                                dismissOnBackPress = true
+                                dismissOnBackPress = true,
+                                viewModel = viewModel
                             )
                         }
                     }
@@ -2437,7 +2440,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
                                                 dismissButtonText.value =
                                                     resources.getString(R.string.help)
                                                 confirmButtonText.value =
-                                                    resources.getString(android.R.string.ok)
+                                                    resources.getString(R.string.confirm)
                                                 isCancelRequired.value = true
                                                 unsupportedFps.value = it
                                                 isHelp.value = true
@@ -2504,7 +2507,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
                                             dismissButtonText.value =
                                                 resources.getString(R.string.cancel)
                                             confirmButtonText.value =
-                                                resources.getString(android.R.string.ok)
+                                                resources.getString(R.string.confirm)
                                             isCancelRequired.value = true
                                             selectedLanguage.value = it
                                             buttonListAlertDialog.value = false

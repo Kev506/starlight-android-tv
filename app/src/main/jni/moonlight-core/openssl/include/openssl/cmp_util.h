@@ -14,6 +14,7 @@
 #pragma once
 
 #include <openssl/opensslconf.h>
+
 #ifndef OPENSSL_NO_CMP
 
 #include <openssl/macros.h>
@@ -42,10 +43,10 @@ typedef int OSSL_CMP_severity;
 #define OSSL_CMP_LOG_TRACE 8
 #define OSSL_CMP_LOG_MAX OSSL_CMP_LOG_TRACE
 typedef int (*OSSL_CMP_log_cb_t)(const char *func, const char *file, int line,
-    OSSL_CMP_severity level, const char *msg);
+                                 OSSL_CMP_severity level, const char *msg);
 
 int OSSL_CMP_print_to_bio(BIO *bio, const char *component, const char *file,
-    int line, OSSL_CMP_severity level, const char *msg);
+                          int line, OSSL_CMP_severity level, const char *msg);
 /* use of the logging callback for outputting error queue */
 void OSSL_CMP_print_errors_cb(OSSL_CMP_log_cb_t log_fn);
 

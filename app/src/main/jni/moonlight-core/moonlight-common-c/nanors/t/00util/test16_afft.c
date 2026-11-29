@@ -1,14 +1,18 @@
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE
 #endif
+
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
 #ifndef _MSC_VER
+
 #include <unistd.h>
+
 #endif
 
 #include "rs16.h"
@@ -18,14 +22,14 @@
 
 typedef reed_solomon16_afft rs_t;
 
-static int verify_buffers(uint16_t **orig, uint16_t **reconstructed, int K, int T)
-{
+static int verify_buffers(uint16_t **orig, uint16_t **reconstructed, int K, int T) {
     for (int i = 0; i < K; i++) {
         assert(orig[i] != NULL);
         assert(reconstructed[i] != NULL);
         for (int j = 0; j < T; j++) {
             if (orig[i][j] != reconstructed[i][j]) {
-                printf("Mismatch at shard %d, byte %d: expected %04x, got %04x\n", i, j, orig[i][j], reconstructed[i][j]);
+                printf("Mismatch at shard %d, byte %d: expected %04x, got %04x\n", i, j, orig[i][j],
+                       reconstructed[i][j]);
                 return 0;
             }
         }
@@ -33,8 +37,7 @@ static int verify_buffers(uint16_t **orig, uint16_t **reconstructed, int K, int 
     return 1;
 }
 
-int test_codec_run(int K, int N, int T, int erasures_count, int seed)
-{
+int test_codec_run(int K, int N, int T, int erasures_count, int seed) {
     if (K <= 0 || N <= 0 || T <= 0 || erasures_count < 0) {
         printf("invalid dimensions\n");
         return -1;
@@ -97,7 +100,7 @@ int test_codec_run(int K, int N, int T, int erasures_count, int seed)
         status = verify_buffers(cmp, buf, K, T) ? 0 : 1;
     }
 
-cleanup:
+    cleanup:
     for (int i = 0; i < K + N; i++) {
         free(buf[i]);
         free(cmp[i]);
@@ -108,8 +111,7 @@ cleanup:
     return status;
 }
 
-int test_codec_explicit_erasures(int K, int N, int T, uint32_t erasure_mask)
-{
+int test_codec_explicit_erasures(int K, int N, int T, uint32_t erasure_mask) {
     if (K <= 0 || N <= 0 || T <= 0)
         return -1;
 
@@ -155,7 +157,7 @@ int test_codec_explicit_erasures(int K, int N, int T, uint32_t erasure_mask)
     else
         status = verify_buffers(cmp, buf, K, T) ? 0 : 1;
 
-cleanup:
+    cleanup:
     for (int i = 0; i < K + N; i++) {
         free(buf[i]);
         free(cmp[i]);
@@ -166,8 +168,7 @@ cleanup:
     return status;
 }
 
-static void run_api_safety_tests(void)
-{
+static void run_api_safety_tests(void) {
     printf("[API SAFETY] Running parameter checks...\n");
     rs_t *rs4 = reed_solomon16_afft_new(5, 3);
     assert(rs4 != NULL);
@@ -178,22 +179,21 @@ static void run_api_safety_tests(void)
     printf("[API SAFETY] OK\n");
 }
 
-static void run_decoder_failure_tests(void)
-{
+static void run_decoder_failure_tests(void) {
     printf("[DECODER FAILURE] Testing too many erasures...\n");
     int res = test_codec_run(5, 3, 1280, 4, 12345);
     assert(res == -1);
     printf("[DECODER FAILURE] OK\n");
 }
 
-static void run_bounds_and_alignment_tests(void)
-{
+static void run_bounds_and_alignment_tests(void) {
     printf("[ALIGNMENT & TAILS] Testing non-aligned buffer sizes...\n");
     for (int T = 1; T <= 130; T++) {
         for (int e = 0; e <= 2; e++) {
             int res = test_codec_run(6, 2, T, e, T * 7 + e);
             if (res != 0) {
-                printf("[ALIGNMENT & TAILS] FAILED at T = %d, erasures = %d, res = %d\n", T, e, res);
+                printf("[ALIGNMENT & TAILS] FAILED at T = %d, erasures = %d, res = %d\n", T, e,
+                       res);
                 exit(1);
             }
         }
@@ -205,10 +205,14 @@ static void run_bounds_and_alignment_tests(void)
     printf("[ALIGNMENT & TAILS] OK\n");
 }
 
-static void run_mds_property_tests(void)
-{
+static void run_mds_property_tests(void) {
     printf("[MDS PROPERTY] Verifying MDS property (any K shards can decode) for small K, N...\n");
-    int test_pairs[][2] = {{3, 2}, {4, 3}, {5, 4}, {6, 2}, {2, 6}, {4, 4}};
+    int test_pairs[][2] = {{3, 2},
+                           {4, 3},
+                           {5, 4},
+                           {6, 2},
+                           {2, 6},
+                           {4, 4}};
     int num_pairs = sizeof(test_pairs) / sizeof(test_pairs[0]);
     int T = 1280;
 
@@ -231,8 +235,7 @@ static void run_mds_property_tests(void)
     printf("[MDS PROPERTY] OK\n");
 }
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     int seed = time(NULL);
     if (argc == 2)
         seed = strtol(argv[1], NULL, 10);
@@ -261,7 +264,8 @@ int main(int argc, char *argv[])
 
         int res = test_codec_run(K, N, T, e, seed + i);
         if (res != 0) {
-            printf("[RANDOM SEARCH] Mismatch or failure at K = %d, N = %d, T = %d, e = %d\n", K, N, T, e);
+            printf("[RANDOM SEARCH] Mismatch or failure at K = %d, N = %d, T = %d, e = %d\n", K, N,
+                   T, e);
             exit(1);
         }
     }

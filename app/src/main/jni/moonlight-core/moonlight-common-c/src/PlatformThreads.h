@@ -3,7 +3,7 @@
 #include "Limelight.h"
 #include "Platform.h"
 
-typedef void(*ThreadEntry)(void* context);
+typedef void(*ThreadEntry)(void *context);
 
 #if defined(LC_WINDOWS)
 typedef SRWLOCK PLT_MUTEX;
@@ -47,27 +47,42 @@ typedef struct PLT_EVENT {
 } PLT_EVENT;
 #endif
 
-int PltCreateMutex(PLT_MUTEX* mutex);
-void PltDeleteMutex(PLT_MUTEX* mutex);
-void PltLockMutex(PLT_MUTEX* mutex);
-void PltUnlockMutex(PLT_MUTEX* mutex);
+int PltCreateMutex(PLT_MUTEX *mutex);
 
-int PltCreateThread(const char* name, ThreadEntry entry, void* context, PLT_THREAD* thread);
-void PltInterruptThread(PLT_THREAD* thread);
-bool PltIsThreadInterrupted(PLT_THREAD* thread);
-void PltJoinThread(PLT_THREAD* thread);
-void PltDetachThread(PLT_THREAD* thread);
+void PltDeleteMutex(PLT_MUTEX *mutex);
 
-int PltCreateEvent(PLT_EVENT* event);
-void PltCloseEvent(PLT_EVENT* event);
-void PltSetEvent(PLT_EVENT* event);
-void PltClearEvent(PLT_EVENT* event);
-void PltWaitForEvent(PLT_EVENT* event);
+void PltLockMutex(PLT_MUTEX *mutex);
 
-int PltCreateConditionVariable(PLT_COND* cond, PLT_MUTEX* mutex);
-void PltDeleteConditionVariable(PLT_COND* cond);
-void PltSignalConditionVariable(PLT_COND* cond);
-void PltWaitForConditionVariable(PLT_COND* cond, PLT_MUTEX* mutex);
+void PltUnlockMutex(PLT_MUTEX *mutex);
+
+int PltCreateThread(const char *name, ThreadEntry entry, void *context, PLT_THREAD *thread);
+
+void PltInterruptThread(PLT_THREAD *thread);
+
+bool PltIsThreadInterrupted(PLT_THREAD *thread);
+
+void PltJoinThread(PLT_THREAD *thread);
+
+void PltDetachThread(PLT_THREAD *thread);
+
+int PltCreateEvent(PLT_EVENT *event);
+
+void PltCloseEvent(PLT_EVENT *event);
+
+void PltSetEvent(PLT_EVENT *event);
+
+void PltClearEvent(PLT_EVENT *event);
+
+void PltWaitForEvent(PLT_EVENT *event);
+
+int PltCreateConditionVariable(PLT_COND *cond, PLT_MUTEX *mutex);
+
+void PltDeleteConditionVariable(PLT_COND *cond);
+
+void PltSignalConditionVariable(PLT_COND *cond);
+
+void PltWaitForConditionVariable(PLT_COND *cond, PLT_MUTEX *mutex);
 
 void PltSleepMs(int ms);
-void PltSleepMsInterruptible(PLT_THREAD* thread, int ms);
+
+void PltSleepMsInterruptible(PLT_THREAD *thread, int ms);

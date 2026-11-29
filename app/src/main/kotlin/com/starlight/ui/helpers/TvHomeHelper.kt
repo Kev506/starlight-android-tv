@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.tvprovider.media.tv.WatchNextProgram
 import com.starlight.R
 import com.starlight.activities.MainView
 import com.starlight.computers.ComputerManagerService
@@ -140,7 +141,7 @@ class TvHomeHelper(
             viewModel.setDialogMessage(activity.getString(R.string.scut_not_paired))
             viewModel.setDialogTitle(activity.getString(R.string.conn_error_title))
             viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-            viewModel.setCancelButtonLabel(activity.getString(android.R.string.ok))
+            viewModel.setCancelButtonLabel(activity.getString(R.string.confirm))
             viewModel.setIsCancelRequired(false)
         }
     }
@@ -153,7 +154,7 @@ class TvHomeHelper(
             viewModel.setDialogMessage(activity.getString(R.string.error_pc_offline))
             viewModel.setDialogTitle(activity.getString(R.string.conn_error_title))
             viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-            viewModel.setCancelButtonLabel(activity.getString(android.R.string.ok))
+            viewModel.setCancelButtonLabel(activity.getString(R.string.confirm))
             viewModel.setIsCancelRequired(false)
         }
     }
@@ -224,7 +225,9 @@ class TvHomeHelper(
     ) {
         if (details.pairState == PairingManager.PairState.PAIRED) {
             if (viewModel.app != null) {
-                handleAppLaunch(details, managerBinder)
+                applicationScope.launch(Dispatchers.Main) {
+                    handleAppLaunch(details, managerBinder)
+                }
             } else {
                 handlePcViewLaunch()
             }
@@ -235,61 +238,63 @@ class TvHomeHelper(
 
     // Helper function to handle app launch
     @SuppressLint("RestrictedApi")
-    private fun handleAppLaunch(
+    private suspend fun handleAppLaunch(
         details: ComputerDetails,
         managerBinder: ComputerManagerService.ComputerManagerBinder?
-    ) {
+    ) = withContext(Dispatchers.Main) {
 
-        applicationScope.launch(Dispatchers.Main) {
-            if (details.runningGameId == 0 || details.runningGameId == (viewModel.app
-                    ?: return@launch).id
-            ) {
-                val programId = tvChannelHelper?.getWatchNextPrograms(
+        var programId: WatchNextProgram? = null
+
+        if (details.runningGameId == 0 || details.runningGameId == (viewModel.app
+                ?: return@withContext).id
+        ) {
+            withContext(Dispatchers.IO) {
+                programId = tvChannelHelper?.getWatchNextPrograms(
                     activity,
                     "" + viewModel.app!!.id
                 )
-                if (programId?.id != null) {
-                    viewModel.setResumeSession(true)
-                    viewModel.setProgressDialog(false)
-                } else {
-                    viewModel.setTVScreenState(true)
-                    managerBinder?.stopPolling()
-                    viewModel.setResumeSession(false)
-                }
-
-                if (viewModel.getResumedSession()) {
-                    Toast.makeText(
-                        activity,
-                        activity.getString(R.string.resuming_session),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-
-                ServerHelper.createGameData(
-                    viewModel.app ?: return@launch,
-                    details,
-                    managerBinder!!,
-                    viewModel
-                )
-
-                // Stop polling we don't need the UI updating after app launch
-                managerBinder.stopPolling()
-
-            } else {
-
-                viewModel.setAppRunning(true)
-
-                // Stop polling we don't need the UI updating when showing the dialog.
-                managerBinder?.stopPolling()
-
-                viewModel.setTvAlertDialog(true)
-                viewModel.setDialogMessage(activity.getString(R.string.applist_quit_confirmation))
-                viewModel.setDialogTitle(activity.getString(R.string.confirm_quit))
-                viewModel.setDialogImage(R.drawable.baseline_stop_circle_24)
-                viewModel.setCancelButtonLabel(activity.getString(R.string.quit))
-                viewModel.setIsCancelRequired(true)
-                viewModel.setIsQuitting(true)
             }
+            if (programId?.id != null) {
+                viewModel.setResumeSession(true)
+                viewModel.setProgressDialog(false)
+            } else {
+                viewModel.setTVScreenState(true)
+                managerBinder?.stopPolling()
+                viewModel.setResumeSession(false)
+            }
+
+            if (viewModel.getResumedSession()) {
+                Toast.makeText(
+                    activity,
+                    activity.getString(R.string.resuming_session),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
+            ServerHelper.createGameData(
+                viewModel.app ?: return@withContext,
+                details,
+                managerBinder!!,
+                viewModel
+            )
+
+            // Stop polling we don't need the UI updating after app launch
+            managerBinder.stopPolling()
+
+        } else {
+
+            viewModel.setAppRunning(true)
+
+            // Stop polling we don't need the UI updating when showing the dialog.
+            managerBinder?.stopPolling()
+
+            viewModel.setTvAlertDialog(true)
+            viewModel.setDialogMessage(activity.getString(R.string.applist_quit_confirmation))
+            viewModel.setDialogTitle(activity.getString(R.string.confirm_quit))
+            viewModel.setDialogImage(R.drawable.baseline_stop_circle_24)
+            viewModel.setCancelButtonLabel(activity.getString(R.string.quit))
+            viewModel.setIsCancelRequired(true)
+            viewModel.setIsQuitting(true)
         }
     }
 
@@ -302,7 +307,7 @@ class TvHomeHelper(
                 viewModel.setDialogMessage(activity.getString(R.string.scut_pc_not_found))
                 viewModel.setDialogTitle(activity.getString(R.string.conn_error_title))
                 viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-                viewModel.setCancelButtonLabel(activity.getString(android.R.string.ok))
+                viewModel.setCancelButtonLabel(activity.getString(R.string.confirm))
                 viewModel.setIsCancelRequired(false)
 
                 viewModel.setProgressDialog(false)
@@ -352,7 +357,7 @@ class TvHomeHelper(
         viewModel.setDialogMessage(message)
         viewModel.setDialogTitle(activity.getString(R.string.conn_error_title))
         viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-        viewModel.setCancelButtonLabel(activity.getString(android.R.string.ok))
+        viewModel.setCancelButtonLabel(activity.getString(R.string.confirm))
         viewModel.setIsCancelRequired(false)
     }
 }

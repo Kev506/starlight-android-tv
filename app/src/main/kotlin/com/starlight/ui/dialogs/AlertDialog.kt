@@ -13,6 +13,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Text
+import com.starlight.models.MainViewModel
 
 @Composable
 fun AlertDialog(
@@ -29,7 +30,10 @@ fun AlertDialog(
     isPositiveRequired: Boolean = true,
     icon: Int,
     dismissOnBackPress: Boolean,
+    viewModel: MainViewModel
 ) {
+    viewModel.setShowDialog(true)
+
     ClassicAlertDialog(
         containerColor = Color(0xFF026D91),
         tonalElevation = 8.dp,
@@ -55,6 +59,7 @@ fun AlertDialog(
         },
         onDismissRequest = {
             onDismissRequest()
+            viewModel.setShowDialog(false)
         },
         isNeutralRequired = isNeutralRequired,
         positiveButton = {
@@ -70,6 +75,7 @@ fun AlertDialog(
                     ),
                     onClick = {
                         onConfirmation()
+                        viewModel.setShowDialog(false)
                     }
                 ) {
                     Text(confirm, color = Color.White)
@@ -89,6 +95,7 @@ fun AlertDialog(
                     ),
                     onClick = {
                         onDismissRequest()
+                        viewModel.setShowDialog(false)
                     }
                 ) {
                     Text(dismiss, color = Color.White)
@@ -107,6 +114,7 @@ fun AlertDialog(
                     ),
                     onClick = {
                         onNeutralRequest()
+                        viewModel.setShowDialog(false)
                     }
                 ) {
                     Text(neutral, color = Color.White)

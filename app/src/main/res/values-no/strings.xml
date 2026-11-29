@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Spille</string>
@@ -9,16 +8,10 @@
     <string name="No_Details">Beklager, ingen detaljer å vise.
 Hvis du la til spillet manuelt, må du sjekke tittelen og oppdatere databasen.
 Hvis det valgte elementet er et skrivebordsprogram, vil det ikke være noen detaljer å vise.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Tilhengere</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC slettet</string>
@@ -414,4 +407,5 @@ Bruk av eksternt skrivebordsprogramvare kan også forårsake denne feilen. Prøv
     <string name="clear_translations">Dette vil fjerne eksisterende oversettelser, laste ned den nye modellen og utløse databaseoppdateringen. Er du sikker på at du vil fjerne oversettelsene\?</string>
     <string name="clear_translations_title">Tydelige oversettelser</string>
     <string name="old_translation">Gammel oversettelsesmodell slettet</string>
+    <string name="confirm">OK</string>
 </resources>

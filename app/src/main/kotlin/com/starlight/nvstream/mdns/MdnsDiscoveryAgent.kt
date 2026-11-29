@@ -30,7 +30,7 @@ abstract class MdnsDiscoveryAgent(protected var listener: MdnsDiscoveryListener?
 
         // Add a computer object for each IPv4 address reported by the PC
         for (v4Address in v4Addresses) {
-            val computer= MdnsComputer(name, v4Address, bestV6Address, port)
+            val computer = MdnsComputer(name, v4Address, bestV6Address, port)
             // Use scope withLock only when modifying the set
             applicationScope.launch {
                 mutex.withLock {
@@ -104,7 +104,8 @@ abstract class MdnsDiscoveryAgent(protected var listener: MdnsDiscoveryListener?
                 }
                 // 2001:0000::/32 (Teredo)
                 else if (addrBytes[0].toInt() == 0x20 && addrBytes[1].toInt() == 0x01 &&
-                    addrBytes[2].toInt() == 0x00 && addrBytes[3].toInt() == 0x00) {
+                    addrBytes[2].toInt() == 0x00 && addrBytes[3].toInt() == 0x00
+                ) {
                     info("Ignoring Teredo address: ${addr.hostAddress}")
                     continue
                 }

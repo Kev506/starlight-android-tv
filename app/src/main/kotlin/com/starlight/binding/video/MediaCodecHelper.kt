@@ -468,7 +468,8 @@ enum class MediaCodecHelper {
         // decoder name.
         private fun isAmlogicS905X5ClassSoc(glRenderer: String?): Boolean {
             return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    Build.SOC_MODEL.uppercase().contains("S905X5") || glRenderer != null && glRenderer.contains("Mali-G310")
+                    Build.SOC_MODEL.uppercase()
+                        .contains("S905X5") || glRenderer != null && glRenderer.contains("Mali-G310")
         }
 
         private fun mustAvoidAndroidRLowLatency(

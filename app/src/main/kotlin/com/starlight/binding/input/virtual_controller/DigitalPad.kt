@@ -143,11 +143,13 @@ class DigitalPad(controller: VirtualController?, context: Context?) :
                 notifyDirectionChange(direction)
                 invalidate()
             }
+
             MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP -> {
                 direction = DIGITAL_PAD_DIRECTION_NO_DIRECTION
                 notifyDirectionChange(direction)
                 invalidate()
-            }}
+            }
+        }
         return true
     }
 

@@ -4,8 +4,7 @@
 #include <string.h>
 #include "deps/obl/oblas16.h"
 
-static int invert_mat_gf16(uint16_t *src, uint16_t *dst, int ds)
-{
+static int invert_mat_gf16(uint16_t *src, uint16_t *dst, int ds) {
     for (int i = 0; i < ds; i++) {
         for (int j = 0; j < ds; j++) {
             dst[i * ds + j] = (i == j) ? 1 : 0;
@@ -56,14 +55,13 @@ static int invert_mat_gf16(uint16_t *src, uint16_t *dst, int ds)
     return 0;
 }
 
-void reed_solomon16_init(void)
-{
+void reed_solomon16_init(void) {
     oblas16_init();
 }
 
-reed_solomon16 *reed_solomon16_new(int data_shards, int parity_shards)
-{
-    if (data_shards <= 0 || data_shards > DATA_SHARDS_MAX || parity_shards <= 0 || parity_shards > DATA_SHARDS_MAX)
+reed_solomon16 *reed_solomon16_new(int data_shards, int parity_shards) {
+    if (data_shards <= 0 || data_shards > DATA_SHARDS_MAX || parity_shards <= 0 ||
+        parity_shards > DATA_SHARDS_MAX)
         return NULL;
 
     reed_solomon16_init();
@@ -71,7 +69,7 @@ reed_solomon16 *reed_solomon16_new(int data_shards, int parity_shards)
     struct oblas16_impl impl;
     oblas16_get_impl(&impl);
 
-    reed_solomon16 *rs = (reed_solomon16 *)calloc(1, sizeof(reed_solomon16));
+    reed_solomon16 *rs = (reed_solomon16 *) calloc(1, sizeof(reed_solomon16));
     rs->ds = data_shards;
     rs->ps = parity_shards;
     rs->ts = data_shards + parity_shards;
@@ -80,7 +78,7 @@ reed_solomon16 *reed_solomon16_new(int data_shards, int parity_shards)
     rs->axiy = impl.axiy;
     rs->align_size = impl.align_size;
 
-    rs->p = (uint16_t *)calloc(rs->ps * rs->ds, sizeof(uint16_t));
+    rs->p = (uint16_t *) calloc(rs->ps * rs->ds, sizeof(uint16_t));
     for (int j = 0; j < rs->ps; j++) {
         for (int i = 0; i < rs->ds; i++) {
             rs->p[j * rs->ds + i] = gf16_inv((rs->ps + i) ^ j);
@@ -90,8 +88,7 @@ reed_solomon16 *reed_solomon16_new(int data_shards, int parity_shards)
     return rs;
 }
 
-void reed_solomon16_release(reed_solomon16 *rs)
-{
+void reed_solomon16_release(reed_solomon16 *rs) {
     if (rs) {
         if (rs->p)
             free(rs->p);
@@ -99,8 +96,7 @@ void reed_solomon16_release(reed_solomon16 *rs)
     }
 }
 
-int reed_solomon16_encode(reed_solomon16 *rs, uint16_t **shards, int nr_shards, int bs)
-{
+int reed_solomon16_encode(reed_solomon16 *rs, uint16_t **shards, int nr_shards, int bs) {
     if (!rs || !shards || nr_shards < rs->ts || bs <= 0)
         return -1;
 
@@ -118,8 +114,8 @@ int reed_solomon16_encode(reed_solomon16 *rs, uint16_t **shards, int nr_shards, 
     return 0;
 }
 
-int reed_solomon16_decode(reed_solomon16 *rs, uint16_t **shards, uint8_t *marks, int nr_shards, int bs)
-{
+int reed_solomon16_decode(reed_solomon16 *rs, uint16_t **shards, uint8_t *marks, int nr_shards,
+                          int bs) {
     if (!rs || !shards || !marks || nr_shards < rs->ts || bs <= 0) {
         return -1;
     }
@@ -148,7 +144,7 @@ int reed_solomon16_decode(reed_solomon16 *rs, uint16_t **shards, uint8_t *marks,
         return -1;
     }
 
-    uint16_t *decode_mat = (uint16_t *)calloc(rs->ds * rs->ds, sizeof(uint16_t));
+    uint16_t *decode_mat = (uint16_t *) calloc(rs->ds * rs->ds, sizeof(uint16_t));
     for (int i = 0; i < rs->ds; i++) {
         int r = surviving[i];
         if (r < rs->ds) {
@@ -161,7 +157,7 @@ int reed_solomon16_decode(reed_solomon16 *rs, uint16_t **shards, uint8_t *marks,
         }
     }
 
-    uint16_t *decode_mat_inv = (uint16_t *)calloc(rs->ds * rs->ds, sizeof(uint16_t));
+    uint16_t *decode_mat_inv = (uint16_t *) calloc(rs->ds * rs->ds, sizeof(uint16_t));
     if (invert_mat_gf16(decode_mat, decode_mat_inv, rs->ds) != 0) {
         free(decode_mat);
         free(decode_mat_inv);

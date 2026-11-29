@@ -269,10 +269,11 @@ fun FavoritesScreenContent(
 
 
             Column(
-                modifier = Modifier.constrainAs(title) {
-                    start.linkTo(guidelineStart, margin = 25.dp)
-                    top.linkTo(parent.top, 30.dp)
-                }
+                modifier = Modifier
+                    .constrainAs(title) {
+                        start.linkTo(guidelineStart, margin = 25.dp)
+                        top.linkTo(parent.top, 30.dp)
+                    }
                     .graphicsLayer(alpha = detailAlpha),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.Start,

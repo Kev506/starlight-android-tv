@@ -90,8 +90,8 @@ typedef struct QUEUED_ASYNC_CALLBACK {
 } QUEUED_ASYNC_CALLBACK, *PQUEUED_ASYNC_CALLBACK;
 
 static SOCKET ctlSock = INVALID_SOCKET;
-static ENetHost* client;
-static ENetPeer* peer;
+static ENetHost *client;
+static ENetPeer *peer;
 static PLT_MUTEX enetMutex;
 static bool usePeriodicPing;
 
@@ -218,16 +218,16 @@ static const short packetTypesGen7Enc[] = {
         0x5503, // Set Adaptive Triggers (Sunshine protocol extension)
 };
 
-static const char requestIdrFrameGen3[] = { 0, 0 };
-static const int startBGen3[] = { 0, 0, 0, 0xa };
+static const char requestIdrFrameGen3[] = {0, 0};
+static const int startBGen3[] = {0, 0, 0, 0xa};
 
-static const char requestIdrFrameGen4[] = { 0, 0 };
-static const char startBGen4[] = { 0 };
+static const char requestIdrFrameGen4[] = {0, 0};
+static const char startBGen4[] = {0};
 
-static const char startAGen5[] = { 0, 0 };
-static const char startBGen5[] = { 0 };
+static const char startAGen5[] = {0, 0};
+static const char startBGen5[] = {0};
 
-static const char requestIdrFrameGen7Enc[] = { 0, 0 };
+static const char requestIdrFrameGen7Enc[] = {0, 0};
 
 static const short payloadLengthsGen3[] = {
         sizeof(requestIdrFrameGen3), // Request IDR frame
@@ -270,30 +270,30 @@ static const short payloadLengthsGen7Enc[] = {
         -1, // Input data
 };
 
-static const char* preconstructedPayloadsGen3[] = {
+static const char *preconstructedPayloadsGen3[] = {
         requestIdrFrameGen3,
-        (char*)startBGen3
+        (char *) startBGen3
 };
-static const char* preconstructedPayloadsGen4[] = {
+static const char *preconstructedPayloadsGen4[] = {
         requestIdrFrameGen4,
         startBGen4
 };
-static const char* preconstructedPayloadsGen5[] = {
+static const char *preconstructedPayloadsGen5[] = {
         startAGen5,
         startBGen5
 };
-static const char* preconstructedPayloadsGen7[] = {
+static const char *preconstructedPayloadsGen7[] = {
         startAGen5,
         startBGen5
 };
-static const char* preconstructedPayloadsGen7Enc[] = {
+static const char *preconstructedPayloadsGen7Enc[] = {
         requestIdrFrameGen7Enc,
         startBGen5
 };
 
-static short* packetTypes;
-static short* payloadLengths;
-static char**preconstructedPayloads;
+static short *packetTypes;
+static short *payloadLengths;
+static char **preconstructedPayloads;
 static bool supportsIdrFrameRequest;
 
 #define LOSS_REPORT_INTERVAL_MS 50
@@ -304,41 +304,38 @@ int initializeControlStream(void) {
     stopping = false;
     PltCreateEvent(&idrFrameRequiredEvent);
     LbqInitializeLinkedBlockingQueue(&referenceFrameControlQueue, 20);
-    LbqInitializeLinkedBlockingQueue(&frameFecStatusQueue, 8); // Limits number of frame status reports per periodic ping interval
+    LbqInitializeLinkedBlockingQueue(&frameFecStatusQueue,
+                                     8); // Limits number of frame status reports per periodic ping interval
     LbqInitializeLinkedBlockingQueue(&asyncCallbackQueue, 30);
     PltCreateMutex(&enetMutex);
 
     encryptedControlStream = APP_VERSION_AT_LEAST(7, 1, 431);
 
     if (AppVersionQuad[0] == 3) {
-        packetTypes = (short*)packetTypesGen3;
-        payloadLengths = (short*)payloadLengthsGen3;
-        preconstructedPayloads = (char**)preconstructedPayloadsGen3;
+        packetTypes = (short *) packetTypesGen3;
+        payloadLengths = (short *) payloadLengthsGen3;
+        preconstructedPayloads = (char **) preconstructedPayloadsGen3;
         supportsIdrFrameRequest = true;
-    }
-    else if (AppVersionQuad[0] == 4) {
-        packetTypes = (short*)packetTypesGen4;
-        payloadLengths = (short*)payloadLengthsGen4;
-        preconstructedPayloads = (char**)preconstructedPayloadsGen4;
+    } else if (AppVersionQuad[0] == 4) {
+        packetTypes = (short *) packetTypesGen4;
+        payloadLengths = (short *) payloadLengthsGen4;
+        preconstructedPayloads = (char **) preconstructedPayloadsGen4;
         supportsIdrFrameRequest = true;
-    }
-    else if (AppVersionQuad[0] == 5) {
-        packetTypes = (short*)packetTypesGen5;
-        payloadLengths = (short*)payloadLengthsGen5;
-        preconstructedPayloads = (char**)preconstructedPayloadsGen5;
+    } else if (AppVersionQuad[0] == 5) {
+        packetTypes = (short *) packetTypesGen5;
+        payloadLengths = (short *) payloadLengthsGen5;
+        preconstructedPayloads = (char **) preconstructedPayloadsGen5;
         supportsIdrFrameRequest = false;
-    }
-    else {
+    } else {
         if (encryptedControlStream) {
-            packetTypes = (short*)packetTypesGen7Enc;
-            payloadLengths = (short*)payloadLengthsGen7Enc;
-            preconstructedPayloads = (char**)preconstructedPayloadsGen7Enc;
+            packetTypes = (short *) packetTypesGen7Enc;
+            payloadLengths = (short *) payloadLengthsGen7Enc;
+            preconstructedPayloads = (char **) preconstructedPayloadsGen7Enc;
             supportsIdrFrameRequest = true;
-        }
-        else {
-            packetTypes = (short*)packetTypesGen7;
-            payloadLengths = (short*)payloadLengthsGen7;
-            preconstructedPayloads = (char**)preconstructedPayloadsGen7;
+        } else {
+            packetTypes = (short *) packetTypesGen7;
+            payloadLengths = (short *) payloadLengthsGen7;
+            preconstructedPayloads = (char **) preconstructedPayloadsGen7;
             supportsIdrFrameRequest = false;
         }
     }
@@ -392,23 +389,22 @@ static void queueFrameInvalidationTuple(uint32_t startFrame, uint32_t endFrame) 
         PQUEUED_REFERENCE_FRAME_CONTROL qfit;
         qfit = malloc(sizeof(*qfit));
         if (qfit != NULL) {
-            *qfit = (QUEUED_REFERENCE_FRAME_CONTROL){
+            *qfit = (QUEUED_REFERENCE_FRAME_CONTROL) {
                     .startFrame = startFrame,
                     .endFrame = endFrame,
                     .invalidate = true,
             };
-            if (LbqOfferQueueItem(&referenceFrameControlQueue, qfit, &qfit->entry) == LBQ_BOUND_EXCEEDED) {
+            if (LbqOfferQueueItem(&referenceFrameControlQueue, qfit, &qfit->entry) ==
+                LBQ_BOUND_EXCEEDED) {
                 // Too many invalidation tuples, so we need an IDR frame now
                 Limelog("RFI range list reached maximum size limit\n");
                 free(qfit);
                 LiRequestIdrFrame();
             }
-        }
-        else {
+        } else {
             LiRequestIdrFrame();
         }
-    }
-    else {
+    } else {
         LiRequestIdrFrame();
     }
 }
@@ -439,11 +435,12 @@ void connectionReceivedCompleteFrame(uint32_t frameIndex, bool frameIsLTR) {
         PQUEUED_REFERENCE_FRAME_CONTROL qfit;
         qfit = malloc(sizeof(*qfit));
         if (qfit != NULL) {
-            *qfit = (QUEUED_REFERENCE_FRAME_CONTROL){
+            *qfit = (QUEUED_REFERENCE_FRAME_CONTROL) {
                     .startFrame = frameIndex,
                     .invalidate = false,
             };
-            if (LbqOfferQueueItem(&referenceFrameControlQueue, qfit, &qfit->entry) == LBQ_BOUND_EXCEEDED) {
+            if (LbqOfferQueueItem(&referenceFrameControlQueue, qfit, &qfit->entry) ==
+                LBQ_BOUND_EXCEEDED) {
                 // This shouldn't happen and indicates that something has gone wrong with the queue
                 LC_ASSERT(false);
                 Limelog("Couldn't queue LTR ACK because the list has reached maximum size limit\n");
@@ -464,7 +461,8 @@ void connectionSendFrameFecStatus(PSS_FRAME_FEC_STATUS fecStatus) {
     PQUEUED_FRAME_FEC_STATUS queuedFecStatus = malloc(sizeof(*queuedFecStatus));
     if (queuedFecStatus != NULL) {
         queuedFecStatus->fecStatus = *fecStatus;
-        if (LbqOfferQueueItem(&frameFecStatusQueue, queuedFecStatus, &queuedFecStatus->entry) == LBQ_BOUND_EXCEEDED) {
+        if (LbqOfferQueueItem(&frameFecStatusQueue, queuedFecStatus, &queuedFecStatus->entry) ==
+            LBQ_BOUND_EXCEEDED) {
             free(queuedFecStatus);
         }
     }
@@ -481,8 +479,7 @@ void connectionSawFrame(uint32_t frameIndex) {
         lastSeenFrame = frameIndex;
         firstFrameTimeMs = now;
         return;
-    }
-    else if (now - firstFrameTimeMs < CONN_STATUS_SAMPLE_PERIOD) {
+    } else if (now - firstFrameTimeMs < CONN_STATUS_SAMPLE_PERIOD) {
         lastSeenFrame = frameIndex;
         return;
     }
@@ -493,13 +490,14 @@ void connectionSawFrame(uint32_t frameIndex) {
             int frameLossPercent = 100 - (intervalGoodFrameCount * 100) / intervalTotalFrameCount;
             if (lastConnectionStatusUpdate != CONN_STATUS_POOR &&
                 (frameLossPercent >= CONN_IMMEDIATE_POOR_LOSS_RATE ||
-                 (frameLossPercent >= CONN_CONSECUTIVE_POOR_LOSS_RATE && lastIntervalLossPercentage >= CONN_CONSECUTIVE_POOR_LOSS_RATE))) {
+                 (frameLossPercent >= CONN_CONSECUTIVE_POOR_LOSS_RATE &&
+                  lastIntervalLossPercentage >= CONN_CONSECUTIVE_POOR_LOSS_RATE))) {
                 // We require 2 consecutive intervals above CONN_CONSECUTIVE_POOR_LOSS_RATE or a single
                 // interval above CONN_IMMEDIATE_POOR_LOSS_RATE to notify of a poor connection.
                 ListenerCallbacks.connectionStatusUpdate(CONN_STATUS_POOR);
                 lastConnectionStatusUpdate = CONN_STATUS_POOR;
-            }
-            else if (frameLossPercent <= CONN_OKAY_LOSS_RATE && lastConnectionStatusUpdate != CONN_STATUS_OKAY) {
+            } else if (frameLossPercent <= CONN_OKAY_LOSS_RATE &&
+                       lastConnectionStatusUpdate != CONN_STATUS_OKAY) {
                 ListenerCallbacks.connectionStatusUpdate(CONN_STATUS_OKAY);
                 lastConnectionStatusUpdate = CONN_STATUS_OKAY;
             }
@@ -522,7 +520,7 @@ static PNVCTL_TCP_PACKET_HEADER readNvctlPacketTcp(void) {
     PNVCTL_TCP_PACKET_HEADER fullPacket;
     SOCK_RET err;
 
-    err = recv(ctlSock, (char*)&staticHeader, sizeof(staticHeader), 0);
+    err = recv(ctlSock, (char *) &staticHeader, sizeof(staticHeader), 0);
     if (err != sizeof(staticHeader)) {
         return NULL;
     }
@@ -530,14 +528,15 @@ static PNVCTL_TCP_PACKET_HEADER readNvctlPacketTcp(void) {
     staticHeader.type = LE16(staticHeader.type);
     staticHeader.payloadLength = LE16(staticHeader.payloadLength);
 
-    fullPacket = (PNVCTL_TCP_PACKET_HEADER)malloc(staticHeader.payloadLength + sizeof(staticHeader));
+    fullPacket = (PNVCTL_TCP_PACKET_HEADER) malloc(
+            staticHeader.payloadLength + sizeof(staticHeader));
     if (fullPacket == NULL) {
         return NULL;
     }
 
     memcpy(fullPacket, &staticHeader, sizeof(staticHeader));
     if (staticHeader.payloadLength != 0) {
-        err = recv(ctlSock, (char*)(fullPacket + 1), staticHeader.payloadLength, 0);
+        err = recv(ctlSock, (char *) (fullPacket + 1), staticHeader.payloadLength, 0);
         if (err != staticHeader.payloadLength) {
             free(fullPacket);
             return NULL;
@@ -547,29 +546,29 @@ static PNVCTL_TCP_PACKET_HEADER readNvctlPacketTcp(void) {
     return fullPacket;
 }
 
-static bool encryptControlMessage(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket, PNVCTL_ENET_PACKET_HEADER_V2 packet) {
-    unsigned char iv[16] = { 0 };
+static bool encryptControlMessage(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket,
+                                  PNVCTL_ENET_PACKET_HEADER_V2 packet) {
+    unsigned char iv[16] = {0};
     int ivSize;
     int encryptedSize = sizeof(*packet) + packet->payloadLength;
 
     // NB: Setting the IV must happen while encPacket->seq is still in native byte-order!
     if (EncryptionFeaturesEnabled & SS_ENC_CONTROL_V2) {
         // Populate the IV in little endian byte order
-        iv[3] = (unsigned char)(encPacket->seq >> 24);
-        iv[2] = (unsigned char)(encPacket->seq >> 16);
-        iv[1] = (unsigned char)(encPacket->seq >> 8);
-        iv[0] = (unsigned char)(encPacket->seq >> 0);
+        iv[3] = (unsigned char) (encPacket->seq >> 24);
+        iv[2] = (unsigned char) (encPacket->seq >> 16);
+        iv[1] = (unsigned char) (encPacket->seq >> 8);
+        iv[0] = (unsigned char) (encPacket->seq >> 0);
 
         // Set high bytes to something unique to ensure no IV collisions
-        iv[10] = (unsigned char)'C'; // Client originated
-        iv[11] = (unsigned char)'C'; // Control stream
+        iv[10] = (unsigned char) 'C'; // Client originated
+        iv[11] = (unsigned char) 'C'; // Control stream
 
         // Use 12-byte IV which is ideal for AES-GCM
         ivSize = 12;
-    }
-    else {
+    } else {
         // This is a truncating cast, but it's what Nvidia does, so we have to mimic it.
-        iv[0] = (unsigned char)encPacket->seq;
+        iv[0] = (unsigned char) encPacket->seq;
 
         // Nvidia's old style encryption uses a 16-byte IV
         ivSize = 16;
@@ -582,19 +581,23 @@ static bool encryptControlMessage(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket, PNVC
     packet->type = LE16(packet->type);
     packet->payloadLength = LE16(packet->payloadLength);
 
-    LC_ASSERT(ivSize <= (int)sizeof(iv));
+    LC_ASSERT(ivSize <= (int) sizeof(iv));
     LC_ASSERT(ivSize == 12 || ivSize == 16);
     return PltEncryptMessage(encryptionCtx, ALGORITHM_AES_GCM, 0,
-                             (unsigned char*)StreamConfig.remoteInputAesKey, sizeof(StreamConfig.remoteInputAesKey),
+                             (unsigned char *) StreamConfig.remoteInputAesKey,
+                             sizeof(StreamConfig.remoteInputAesKey),
                              iv, ivSize,
-                             (unsigned char*)(encPacket + 1), AES_GCM_TAG_LENGTH, // Write tag into the space after the encrypted header
-                             (unsigned char*)packet, encryptedSize,
-                             ((unsigned char*)(encPacket + 1)) + AES_GCM_TAG_LENGTH, &encryptedSize); // Write ciphertext after the GCM tag
+                             (unsigned char *) (encPacket + 1),
+                             AES_GCM_TAG_LENGTH, // Write tag into the space after the encrypted header
+                             (unsigned char *) packet, encryptedSize,
+                             ((unsigned char *) (encPacket + 1)) + AES_GCM_TAG_LENGTH,
+                             &encryptedSize); // Write ciphertext after the GCM tag
 }
 
 // Caller must free() *packet on success!!!
-static bool decryptControlMessageToV1(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket, int encPacketLength, PNVCTL_ENET_PACKET_HEADER_V1* packet, int* packetLength) {
-    unsigned char iv[16] = { 0 };
+static bool decryptControlMessageToV1(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket, int encPacketLength,
+                                      PNVCTL_ENET_PACKET_HEADER_V1 *packet, int *packetLength) {
+    unsigned char iv[16] = {0};
     int ivSize;
 
     *packet = NULL;
@@ -603,36 +606,38 @@ static bool decryptControlMessageToV1(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket, 
     LC_ASSERT(encPacket->encryptedHeaderType == 0x0001);
 
     // Make sure the host isn't lying to us about the packet length
-    int expectedEncLength = encPacket->length + sizeof(encPacket->encryptedHeaderType) + sizeof(encPacket->length);
+    int expectedEncLength =
+            encPacket->length + sizeof(encPacket->encryptedHeaderType) + sizeof(encPacket->length);
     LC_ASSERT(encPacketLength == expectedEncLength);
     if (encPacketLength < expectedEncLength) {
-        Limelog("Length exceeds packet boundary (needed %d, got %d)\n", expectedEncLength, encPacketLength);
+        Limelog("Length exceeds packet boundary (needed %d, got %d)\n", expectedEncLength,
+                encPacketLength);
         return false;
     }
 
     // Check length first so we don't underflow
-    if (encPacket->length < sizeof(encPacket->seq) + AES_GCM_TAG_LENGTH + sizeof(NVCTL_ENET_PACKET_HEADER_V2)) {
+    if (encPacket->length <
+        sizeof(encPacket->seq) + AES_GCM_TAG_LENGTH + sizeof(NVCTL_ENET_PACKET_HEADER_V2)) {
         Limelog("Received runt packet (%d). Unable to decrypt.\n", encPacket->length);
         return false;
     }
 
     if (EncryptionFeaturesEnabled & SS_ENC_CONTROL_V2) {
         // Populate the IV in little endian byte order
-        iv[3] = (unsigned char)(encPacket->seq >> 24);
-        iv[2] = (unsigned char)(encPacket->seq >> 16);
-        iv[1] = (unsigned char)(encPacket->seq >> 8);
-        iv[0] = (unsigned char)(encPacket->seq >> 0);
+        iv[3] = (unsigned char) (encPacket->seq >> 24);
+        iv[2] = (unsigned char) (encPacket->seq >> 16);
+        iv[1] = (unsigned char) (encPacket->seq >> 8);
+        iv[0] = (unsigned char) (encPacket->seq >> 0);
 
         // Set high bytes to something unique to ensure no IV collisions
-        iv[10] = (unsigned char)'H'; // Host originated
-        iv[11] = (unsigned char)'C'; // Control stream
+        iv[10] = (unsigned char) 'H'; // Host originated
+        iv[11] = (unsigned char) 'C'; // Control stream
 
         // Use 12-byte IV which is ideal for AES-GCM
         ivSize = 12;
-    }
-    else {
+    } else {
         // This is a truncating cast, but it's what Nvidia does, so we have to mimic it.
-        iv[0] = (unsigned char)encPacket->seq;
+        iv[0] = (unsigned char) encPacket->seq;
 
         // Nvidia's old style encryption uses a 16-byte IV
         ivSize = 16;
@@ -644,45 +649,47 @@ static bool decryptControlMessageToV1(PNVCTL_ENCRYPTED_PACKET_HEADER encPacket, 
         return false;
     }
 
-    LC_ASSERT(ivSize <= (int)sizeof(iv));
+    LC_ASSERT(ivSize <= (int) sizeof(iv));
     LC_ASSERT(ivSize == 12 || ivSize == 16);
     if (!PltDecryptMessage(decryptionCtx, ALGORITHM_AES_GCM, 0,
-                           (unsigned char*)StreamConfig.remoteInputAesKey, sizeof(StreamConfig.remoteInputAesKey),
+                           (unsigned char *) StreamConfig.remoteInputAesKey,
+                           sizeof(StreamConfig.remoteInputAesKey),
                            iv, ivSize,
-                           (unsigned char*)(encPacket + 1), AES_GCM_TAG_LENGTH, // The tag is located right after the header
-                           ((unsigned char*)(encPacket + 1)) + AES_GCM_TAG_LENGTH, plaintextLength, // The ciphertext is after the tag
-                           (unsigned char*)*packet, &plaintextLength)) {
+                           (unsigned char *) (encPacket + 1),
+                           AES_GCM_TAG_LENGTH, // The tag is located right after the header
+                           ((unsigned char *) (encPacket + 1)) + AES_GCM_TAG_LENGTH,
+                           plaintextLength, // The ciphertext is after the tag
+                           (unsigned char *) *packet, &plaintextLength)) {
         free(*packet);
         return false;
     }
 
     // Now we do an in-place V2 to V1 header conversion, so our existing parsing code doesn't have to change.
     // All we need to do is eliminate the new length field in V2 by shifting everything by 2 bytes.
-    memmove(((unsigned char*)*packet) + 2, ((unsigned char*)*packet) + 4, plaintextLength - 4);
+    memmove(((unsigned char *) *packet) + 2, ((unsigned char *) *packet) + 4, plaintextLength - 4);
     *packetLength = plaintextLength - 2;
 
     return true;
 }
 
-static void enetPacketFreeCb(ENetPacket* packet) {
+static void enetPacketFreeCb(ENetPacket *packet) {
     if (packet->userData) {
         // userData contains a bool that we will set when freed
-        *(volatile bool*)packet->userData = true;
+        *(volatile bool *) packet->userData = true;
     }
 }
 
 
 // Must be called with enetMutex held
-static bool isPacketSentWaitingForAck(ENetPacket* packet) {
-    ENetOutgoingCommand* outgoingCommand = NULL;
+static bool isPacketSentWaitingForAck(ENetPacket *packet) {
+    ENetOutgoingCommand *outgoingCommand = NULL;
     ENetListIterator currentCommand;
 
     // Look for our packet on the sent commands list
     for (currentCommand = enet_list_begin(&peer->sentReliableCommands);
          currentCommand != enet_list_end(&peer->sentReliableCommands);
-         currentCommand = enet_list_next(currentCommand))
-    {
-        outgoingCommand = (ENetOutgoingCommand*)currentCommand;
+         currentCommand = enet_list_next(currentCommand)) {
+        outgoingCommand = (ENetOutgoingCommand *) currentCommand;
         if (outgoingCommand->packet == packet) {
             return true;
         }
@@ -691,8 +698,10 @@ static bool isPacketSentWaitingForAck(ENetPacket* packet) {
     return false;
 }
 
-static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint8_t channelId, uint32_t flags, bool moreData) {
-    ENetPacket* enetPacket;
+static bool
+sendMessageEnet(short ptype, short paylen, const void *payload, uint8_t channelId, uint32_t flags,
+                bool moreData) {
+    ENetPacket *enetPacket;
     int err;
 
     LC_ASSERT(AppVersionQuad[0] >= 5);
@@ -708,7 +717,8 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
         char tempBuffer[256];
 
         enetPacket = enet_packet_create(NULL,
-                                        sizeof(*encPacket) + AES_GCM_TAG_LENGTH + sizeof(*packet) + paylen,
+                                        sizeof(*encPacket) + AES_GCM_TAG_LENGTH + sizeof(*packet) +
+                                        paylen,
                                         flags);
         if (enetPacket == NULL) {
             return false;
@@ -718,14 +728,14 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
         // used inside encryptControlMessage().
         PltLockMutex(&enetMutex);
 
-        encPacket = (PNVCTL_ENCRYPTED_PACKET_HEADER)enetPacket->data;
+        encPacket = (PNVCTL_ENCRYPTED_PACKET_HEADER) enetPacket->data;
         encPacket->encryptedHeaderType = 0x0001;
         encPacket->length = sizeof(encPacket->seq) + AES_GCM_TAG_LENGTH + sizeof(*packet) + paylen;
         encPacket->seq = currentEnetSequenceNumber++;
 
         // Construct the plaintext data for encryption
         LC_ASSERT(sizeof(*packet) + paylen < sizeof(tempBuffer));
-        packet = (PNVCTL_ENET_PACKET_HEADER_V2)tempBuffer;
+        packet = (PNVCTL_ENET_PACKET_HEADER_V2) tempBuffer;
         packet->type = ptype;
         packet->payloadLength = paylen;
         memcpy(&packet[1], payload, paylen);
@@ -739,8 +749,7 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
         }
 
         // enetMutex still locked here
-    }
-    else {
+    } else {
         PNVCTL_ENET_PACKET_HEADER_V1 packet;
         enetPacket = enet_packet_create(NULL, sizeof(*packet) + paylen,
                                         flags);
@@ -748,7 +757,7 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
             return false;
         }
 
-        packet = (PNVCTL_ENET_PACKET_HEADER_V1)enetPacket->data;
+        packet = (PNVCTL_ENET_PACKET_HEADER_V1) enetPacket->data;
         packet->type = LE16(ptype);
         memcpy(&packet[1], payload, paylen);
 
@@ -759,7 +768,7 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
 
     // Set a callback to use to let us know if the packet has been freed.
     // Freeing can only happen when the packet is acked or send fails.
-    enetPacket->userData = (void*)&packetFreed;
+    enetPacket->userData = (void *) &packetFreed;
     enetPacket->freeCallback = enetPacketFreeCb;
 
     // Always use channel 0 for GFE and if the requested channel exceeds
@@ -781,7 +790,8 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
             // Don't wait longer than 10 milliseconds to avoid blocking callers for too long
             for (int i = 0; err >= 0 && i < 10; i++) {
                 // Break on disconnected, acked/freed, or sent (pending ack).
-                if (peer->state != ENET_PEER_STATE_CONNECTED || packetFreed || isPacketSentWaitingForAck(enetPacket)) {
+                if (peer->state != ENET_PEER_STATE_CONNECTED || packetFreed ||
+                    isPacketSentWaitingForAck(enetPacket)) {
                     break;
                 }
 
@@ -794,9 +804,11 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
                 err = enet_host_service(client, NULL, 0);
             }
 
-            if (err >= 0 && peer->state == ENET_PEER_STATE_CONNECTED && !packetFreed && !isPacketSentWaitingForAck(enetPacket)) {
+            if (err >= 0 && peer->state == ENET_PEER_STATE_CONNECTED && !packetFreed &&
+                !isPacketSentWaitingForAck(enetPacket)) {
                 Limelog("Control message took over 10 ms to send (net latency: %u ms | packet loss: %f%%)\n",
-                        peer->roundTripTime, peer->packetLoss / (float)ENET_PEER_PACKET_LOSS_SCALE);
+                        peer->roundTripTime,
+                        peer->packetLoss / (float) ENET_PEER_PACKET_LOSS_SCALE);
             }
         }
     }
@@ -820,7 +832,7 @@ static bool sendMessageEnet(short ptype, short paylen, const void* payload, uint
     return true;
 }
 
-static bool sendMessageTcp(short ptype, short paylen, const void* payload) {
+static bool sendMessageTcp(short ptype, short paylen, const void *payload) {
     PNVCTL_TCP_PACKET_HEADER packet;
     SOCK_RET err;
 
@@ -835,38 +847,39 @@ static bool sendMessageTcp(short ptype, short paylen, const void* payload) {
     packet->payloadLength = LE16(paylen);
     memcpy(&packet[1], payload, paylen);
 
-    err = send(ctlSock, (char*) packet, sizeof(*packet) + paylen, 0);
+    err = send(ctlSock, (char *) packet, sizeof(*packet) + paylen, 0);
     free(packet);
 
-    if (err != (SOCK_RET)(sizeof(*packet) + paylen)) {
+    if (err != (SOCK_RET) (sizeof(*packet) + paylen)) {
         return false;
     }
 
     return true;
 }
 
-static bool sendMessageAndForget(short ptype, short paylen, const void* payload, uint8_t channelId, uint32_t flags, bool moreData) {
+static bool sendMessageAndForget(short ptype, short paylen, const void *payload, uint8_t channelId,
+                                 uint32_t flags, bool moreData) {
     bool ret;
 
     // Unlike regular sockets, ENet sockets aren't safe to invoke from multiple
     // threads at once. We have to synchronize them with a lock.
     if (AppVersionQuad[0] >= 5) {
         ret = sendMessageEnet(ptype, paylen, payload, channelId, flags, moreData);
-    }
-    else {
+    } else {
         ret = sendMessageTcp(ptype, paylen, payload);
     }
 
     return ret;
 }
 
-static bool sendMessageAndDiscardReply(short ptype, short paylen, const void* payload, uint8_t channelId, uint32_t flags, bool moreData) {
+static bool
+sendMessageAndDiscardReply(short ptype, short paylen, const void *payload, uint8_t channelId,
+                           uint32_t flags, bool moreData) {
     if (AppVersionQuad[0] >= 5) {
         if (!sendMessageEnet(ptype, paylen, payload, channelId, flags, moreData)) {
             return false;
         }
-    }
-    else {
+    } else {
         PNVCTL_TCP_PACKET_HEADER reply;
 
         if (!sendMessageTcp(ptype, paylen, payload)) {
@@ -888,12 +901,13 @@ static bool sendMessageAndDiscardReply(short ptype, short paylen, const void* pa
 // This intercept function drops disconnect events to allow us to process
 // pending receives first. It works around what appears to be a bug in ENet
 // where pending disconnects can cause loss of unprocessed received data.
-static int ignoreDisconnectIntercept(ENetHost* host, ENetEvent* event) {
+static int ignoreDisconnectIntercept(ENetHost *host, ENetEvent *event) {
     if (host->receivedDataLength == sizeof(ENetProtocolHeader) + sizeof(ENetProtocolDisconnect)) {
-        ENetProtocolHeader* protoHeader = (ENetProtocolHeader*)host->receivedData;
-        ENetProtocolDisconnect* disconnect = (ENetProtocolDisconnect*)(protoHeader + 1);
+        ENetProtocolHeader *protoHeader = (ENetProtocolHeader *) host->receivedData;
+        ENetProtocolDisconnect *disconnect = (ENetProtocolDisconnect *) (protoHeader + 1);
 
-        if ((disconnect->header.command & ENET_PROTOCOL_COMMAND_MASK) == ENET_PROTOCOL_COMMAND_DISCONNECT) {
+        if ((disconnect->header.command & ENET_PROTOCOL_COMMAND_MASK) ==
+            ENET_PROTOCOL_COMMAND_DISCONNECT) {
             Limelog("ENet disconnect event pending\n");
             disconnectPending = true;
             if (event) {
@@ -906,22 +920,24 @@ static int ignoreDisconnectIntercept(ENetHost* host, ENetEvent* event) {
     return 0;
 }
 
-static void asyncCallbackThreadFunc(void* context) {
+static void asyncCallbackThreadFunc(void *context) {
     PQUEUED_ASYNC_CALLBACK queuedCb, nextCb;
 
-    while (LbqWaitForQueueElement(&asyncCallbackQueue, (void**)&queuedCb) == LBQ_SUCCESS) {
+    while (LbqWaitForQueueElement(&asyncCallbackQueue, (void **) &queuedCb) == LBQ_SUCCESS) {
         switch (queuedCb->typeIndex) {
             case IDX_RUMBLE_DATA:
                 // Look for another rumble packet to batch with
-                while (LbqPeekQueueElement(&asyncCallbackQueue, (void**)&nextCb) == LBQ_SUCCESS) {
+                while (LbqPeekQueueElement(&asyncCallbackQueue, (void **) &nextCb) == LBQ_SUCCESS) {
                     // Don't batch with the next packet if it is a different type or controller number
                     if (nextCb->typeIndex != queuedCb->typeIndex ||
-                        nextCb->data.rumble.controllerNumber != queuedCb->data.rumble.controllerNumber) {
+                        nextCb->data.rumble.controllerNumber !=
+                        queuedCb->data.rumble.controllerNumber) {
                         break;
                     }
 
                     // This entry is batchable, so pop it off the queue
-                    if (LbqPollQueueElement(&asyncCallbackQueue, (void**)&nextCb) != LBQ_SUCCESS) {
+                    if (LbqPollQueueElement(&asyncCallbackQueue, (void **) &nextCb) !=
+                        LBQ_SUCCESS) {
                         break;
                     }
 
@@ -936,15 +952,17 @@ static void asyncCallbackThreadFunc(void* context) {
                 break;
             case IDX_RUMBLE_TRIGGER_DATA:
                 // Look for another rumble triggers packet to batch with
-                while (LbqPeekQueueElement(&asyncCallbackQueue, (void**)&nextCb) == LBQ_SUCCESS) {
+                while (LbqPeekQueueElement(&asyncCallbackQueue, (void **) &nextCb) == LBQ_SUCCESS) {
                     // Don't batch with the next packet if it is a different type or controller number
                     if (nextCb->typeIndex != queuedCb->typeIndex ||
-                        nextCb->data.rumbleTriggers.controllerNumber != queuedCb->data.rumbleTriggers.controllerNumber) {
+                        nextCb->data.rumbleTriggers.controllerNumber !=
+                        queuedCb->data.rumbleTriggers.controllerNumber) {
                         break;
                     }
 
                     // This entry is batchable, so pop it off the queue
-                    if (LbqPollQueueElement(&asyncCallbackQueue, (void**)&nextCb) != LBQ_SUCCESS) {
+                    if (LbqPollQueueElement(&asyncCallbackQueue, (void **) &nextCb) !=
+                        LBQ_SUCCESS) {
                         break;
                     }
 
@@ -959,15 +977,17 @@ static void asyncCallbackThreadFunc(void* context) {
                 break;
             case IDX_SET_RGB_LED:
                 // Look for another controller LED packet to batch with
-                while (LbqPeekQueueElement(&asyncCallbackQueue, (void**)&nextCb) == LBQ_SUCCESS) {
+                while (LbqPeekQueueElement(&asyncCallbackQueue, (void **) &nextCb) == LBQ_SUCCESS) {
                     // Don't batch with the next packet if it is a different type or controller number
                     if (nextCb->typeIndex != queuedCb->typeIndex ||
-                        nextCb->data.setControllerLed.controllerNumber != queuedCb->data.setControllerLed.controllerNumber) {
+                        nextCb->data.setControllerLed.controllerNumber !=
+                        queuedCb->data.setControllerLed.controllerNumber) {
                         break;
                     }
 
                     // This entry is batchable, so pop it off the queue
-                    if (LbqPollQueueElement(&asyncCallbackQueue, (void**)&nextCb) != LBQ_SUCCESS) {
+                    if (LbqPollQueueElement(&asyncCallbackQueue, (void **) &nextCb) !=
+                        LBQ_SUCCESS) {
                         break;
                     }
 
@@ -984,9 +1004,11 @@ static void asyncCallbackThreadFunc(void* context) {
             case IDX_HDR_INFO:
                 // HDR state is maintained globally, so we just invoke the client callback here.
                 // These events are stateless, so we can consume all of them now.
-                while (LbqPeekQueueElement(&asyncCallbackQueue, (void**)&nextCb) == LBQ_SUCCESS && nextCb->typeIndex == queuedCb->typeIndex) {
+                while (LbqPeekQueueElement(&asyncCallbackQueue, (void **) &nextCb) == LBQ_SUCCESS &&
+                       nextCb->typeIndex == queuedCb->typeIndex) {
                     // This entry is batchable, so pop it off the queue
-                    if (LbqPollQueueElement(&asyncCallbackQueue, (void**)&nextCb) != LBQ_SUCCESS) {
+                    if (LbqPollQueueElement(&asyncCallbackQueue, (void **) &nextCb) !=
+                        LBQ_SUCCESS) {
                         break;
                     }
 
@@ -1000,17 +1022,19 @@ static void asyncCallbackThreadFunc(void* context) {
 
             case IDX_SET_MOTION_EVENT:
                 // These events are infrequent and cannot be batched
-                ListenerCallbacks.setMotionEventState(queuedCb->data.setMotionEventState.controllerNumber,
-                                                      queuedCb->data.setMotionEventState.motionType,
-                                                      queuedCb->data.setMotionEventState.reportRateHz);
+                ListenerCallbacks.setMotionEventState(
+                        queuedCb->data.setMotionEventState.controllerNumber,
+                        queuedCb->data.setMotionEventState.motionType,
+                        queuedCb->data.setMotionEventState.reportRateHz);
                 break;
             case IDX_DS_ADAPTIVE_TRIGGERS:
-                ListenerCallbacks.setAdaptiveTriggers(queuedCb->data.dsAdaptiveTrigger.controllerNumber,
-                                                      queuedCb->data.dsAdaptiveTrigger.eventFlags,
-                                                      queuedCb->data.dsAdaptiveTrigger.typeLeft,
-                                                      queuedCb->data.dsAdaptiveTrigger.typeRight,
-                                                      queuedCb->data.dsAdaptiveTrigger.left,
-                                                      queuedCb->data.dsAdaptiveTrigger.right);
+                ListenerCallbacks.setAdaptiveTriggers(
+                        queuedCb->data.dsAdaptiveTrigger.controllerNumber,
+                        queuedCb->data.dsAdaptiveTrigger.eventFlags,
+                        queuedCb->data.dsAdaptiveTrigger.typeLeft,
+                        queuedCb->data.dsAdaptiveTrigger.typeRight,
+                        queuedCb->data.dsAdaptiveTrigger.left,
+                        queuedCb->data.dsAdaptiveTrigger.right);
                 break;
             default:
                 // Unhandled packet type from queueAsyncCallback()
@@ -1043,7 +1067,8 @@ static void queueAsyncCallback(PNVCTL_ENET_PACKET_HEADER_V1 ctlHdr, int packetLe
         return;
     }
 
-    BbInitializeWrappedBuffer(&bb, (char*)ctlHdr, sizeof(*ctlHdr), packetLength - sizeof(*ctlHdr), BYTE_ORDER_LITTLE);
+    BbInitializeWrappedBuffer(&bb, (char *) ctlHdr, sizeof(*ctlHdr), packetLength - sizeof(*ctlHdr),
+                              BYTE_ORDER_LITTLE);
 
     if (ctlHdr->type == packetTypes[IDX_RUMBLE_DATA]) {
         BbAdvanceBuffer(&bb, 4);
@@ -1053,33 +1078,28 @@ static void queueAsyncCallback(PNVCTL_ENET_PACKET_HEADER_V1 ctlHdr, int packetLe
         BbGet16(&bb, &queuedCb->data.rumble.highFreqRumble);
 
         queuedCb->typeIndex = IDX_RUMBLE_DATA;
-    }
-    else if (ctlHdr->type == packetTypes[IDX_RUMBLE_TRIGGER_DATA]) {
+    } else if (ctlHdr->type == packetTypes[IDX_RUMBLE_TRIGGER_DATA]) {
         BbGet16(&bb, &queuedCb->data.rumbleTriggers.controllerNumber);
         BbGet16(&bb, &queuedCb->data.rumbleTriggers.leftTriggerMotor);
         BbGet16(&bb, &queuedCb->data.rumbleTriggers.rightTriggerMotor);
 
         queuedCb->typeIndex = IDX_RUMBLE_TRIGGER_DATA;
-    }
-    else if (ctlHdr->type == packetTypes[IDX_SET_MOTION_EVENT]) {
+    } else if (ctlHdr->type == packetTypes[IDX_SET_MOTION_EVENT]) {
         BbGet16(&bb, &queuedCb->data.setMotionEventState.controllerNumber);
         BbGet16(&bb, &queuedCb->data.setMotionEventState.reportRateHz);
         BbGet8(&bb, &queuedCb->data.setMotionEventState.motionType);
 
         queuedCb->typeIndex = IDX_SET_MOTION_EVENT;
-    }
-    else if (ctlHdr->type == packetTypes[IDX_SET_RGB_LED]) {
+    } else if (ctlHdr->type == packetTypes[IDX_SET_RGB_LED]) {
         BbGet16(&bb, &queuedCb->data.setControllerLed.controllerNumber);
         BbGet8(&bb, &queuedCb->data.setControllerLed.r);
         BbGet8(&bb, &queuedCb->data.setControllerLed.g);
         BbGet8(&bb, &queuedCb->data.setControllerLed.b);
 
         queuedCb->typeIndex = IDX_SET_RGB_LED;
-    }
-    else if (ctlHdr->type == packetTypes[IDX_HDR_INFO]) {
+    } else if (ctlHdr->type == packetTypes[IDX_HDR_INFO]) {
         queuedCb->typeIndex = IDX_HDR_INFO;
-    }
-    else if (ctlHdr->type == packetTypes[IDX_DS_ADAPTIVE_TRIGGERS]){
+    } else if (ctlHdr->type == packetTypes[IDX_DS_ADAPTIVE_TRIGGERS]) {
         BbGet16(&bb, &queuedCb->data.dsAdaptiveTrigger.controllerNumber);
         BbGet8(&bb, &queuedCb->data.dsAdaptiveTrigger.eventFlags);
         BbGet8(&bb, &queuedCb->data.dsAdaptiveTrigger.typeLeft);
@@ -1088,8 +1108,7 @@ static void queueAsyncCallback(PNVCTL_ENET_PACKET_HEADER_V1 ctlHdr, int packetLe
         BbGetBytes(&bb, queuedCb->data.dsAdaptiveTrigger.left, DS_EFFECT_PAYLOAD_SIZE);
         BbGetBytes(&bb, queuedCb->data.dsAdaptiveTrigger.right, DS_EFFECT_PAYLOAD_SIZE);
         queuedCb->typeIndex = IDX_DS_ADAPTIVE_TRIGGERS;
-    }
-    else {
+    } else {
         // Unhandled packet type from needsAsyncCallback()
         LC_ASSERT(false);
         free(queuedCb);
@@ -1103,7 +1122,7 @@ static void queueAsyncCallback(PNVCTL_ENET_PACKET_HEADER_V1 ctlHdr, int packetLe
     }
 }
 
-static void controlReceiveThreadFunc(void* context) {
+static void controlReceiveThreadFunc(void *context) {
     int err;
 
     // This is only used for ENet
@@ -1126,8 +1145,7 @@ static void controlReceiveThreadFunc(void* context) {
             if (ENET_TIME_LESS(peer->nextTimeout, client->serviceTime)) {
                 // This can happen when we have no unacked reliable messages
                 waitTimeMs = 10;
-            }
-            else {
+            } else {
                 // We add 1 ms just to ensure we're unlikely to undershoot the sleep() and have to
                 // do a tiny sleep for another iteration before the timeout is ready to be serviced.
                 waitTimeMs = ENET_TIME_DIFFERENCE(peer->nextTimeout, client->serviceTime) + 1;
@@ -1135,8 +1153,10 @@ static void controlReceiveThreadFunc(void* context) {
 
             // Ensure we don't sleep through a ping
             if (peer->lastReceiveTime && peer->lastSendTime) {
-                enet_uint32 timeSinceLastRecv = ENET_TIME_DIFFERENCE(client->serviceTime, peer->lastReceiveTime);
-                enet_uint32 timeSinceLastSend = ENET_TIME_DIFFERENCE(client->serviceTime, peer->lastSendTime);
+                enet_uint32 timeSinceLastRecv = ENET_TIME_DIFFERENCE(client->serviceTime,
+                                                                     peer->lastReceiveTime);
+                enet_uint32 timeSinceLastSend = ENET_TIME_DIFFERENCE(client->serviceTime,
+                                                                     peer->lastSendTime);
                 enet_uint32 timeSinceLastComm = MIN(timeSinceLastSend, timeSinceLastRecv);
 
                 if (timeSinceLastComm >= peer->pingInterval) {
@@ -1145,8 +1165,7 @@ static void controlReceiveThreadFunc(void* context) {
                 } else {
                     waitTimeMs = MIN(waitTimeMs, peer->pingInterval - timeSinceLastComm);
                 }
-            }
-            else {
+            } else {
                 waitTimeMs = MIN(waitTimeMs, peer->pingInterval);
             }
         }
@@ -1172,8 +1191,7 @@ static void controlReceiveThreadFunc(void* context) {
                         client->intercept = NULL;
                         PltUnlockMutex(&enetMutex);
                         continue;
-                    }
-                    else {
+                    } else {
                         // The 1 second timeout has expired with no disconnect event
                         // retransmission after the first notification. We can only
                         // assume the server died tragically, so go ahead and tear down.
@@ -1182,12 +1200,10 @@ static void controlReceiveThreadFunc(void* context) {
                         ListenerCallbacks.connectionTerminated(-1);
                         return;
                     }
-                }
-                else {
+                } else {
                     PltUnlockMutex(&enetMutex);
                 }
-            }
-            else {
+            } else {
                 // No events ready - wait for readability or a local RTO timer to expire
                 enet_uint32 condition = ENET_SOCKET_WAIT_RECEIVE;
                 enet_socket_wait(client->socket, &condition, waitTimeMs);
@@ -1210,12 +1226,13 @@ static void controlReceiveThreadFunc(void* context) {
             int packetLength;
 
             if (event.packet->dataLength < sizeof(*ctlHdr)) {
-                Limelog("Discarding runt control packet: %d < %d\n", event.packet->dataLength, (int)sizeof(*ctlHdr));
+                Limelog("Discarding runt control packet: %d < %d\n", event.packet->dataLength,
+                        (int) sizeof(*ctlHdr));
                 enet_packet_destroy(event.packet);
                 continue;
             }
 
-            ctlHdr = (PNVCTL_ENET_PACKET_HEADER_V1)event.packet->data;
+            ctlHdr = (PNVCTL_ENET_PACKET_HEADER_V1) event.packet->data;
             ctlHdr->type = LE16(ctlHdr->type);
 
             if (encryptedControlStream) {
@@ -1225,37 +1242,39 @@ static void controlReceiveThreadFunc(void* context) {
                     PNVCTL_ENCRYPTED_PACKET_HEADER encHdr;
 
                     if (event.packet->dataLength < sizeof(NVCTL_ENCRYPTED_PACKET_HEADER)) {
-                        Limelog("Discarding runt encrypted control packet: %d < %d\n", event.packet->dataLength, (int)sizeof(NVCTL_ENCRYPTED_PACKET_HEADER));
+                        Limelog("Discarding runt encrypted control packet: %d < %d\n",
+                                event.packet->dataLength,
+                                (int) sizeof(NVCTL_ENCRYPTED_PACKET_HEADER));
                         enet_packet_destroy(event.packet);
                         continue;
                     }
 
                     // encryptedHeaderType is already byteswapped by aliasing through ctlHdr above
-                    encHdr = (PNVCTL_ENCRYPTED_PACKET_HEADER)event.packet->data;
+                    encHdr = (PNVCTL_ENCRYPTED_PACKET_HEADER) event.packet->data;
                     encHdr->length = LE16(encHdr->length);
                     encHdr->seq = LE32(encHdr->seq);
 
                     ctlHdr = NULL;
-                    packetLength = (int)event.packet->dataLength;
+                    packetLength = (int) event.packet->dataLength;
                     if (!decryptControlMessageToV1(encHdr, packetLength, &ctlHdr, &packetLength)) {
-                        Limelog("Failed to decrypt control packet of size %d\n", event.packet->dataLength);
+                        Limelog("Failed to decrypt control packet of size %d\n",
+                                event.packet->dataLength);
                         enet_packet_destroy(event.packet);
                         continue;
                     }
 
                     // We need to byteswap the unsealed header too
                     ctlHdr->type = LE16(ctlHdr->type);
-                }
-                else {
+                } else {
                     LC_ASSERT_VT(false);
-                    Limelog("Discarding unencrypted packet on encrypted control stream: %04x\n", ctlHdr->type);
+                    Limelog("Discarding unencrypted packet on encrypted control stream: %04x\n",
+                            ctlHdr->type);
                     enet_packet_destroy(event.packet);
                     continue;
                 }
-            }
-            else {
+            } else {
                 // Take ownership of the packet data directly for the non-encrypted case
-                packetLength = (int)event.packet->dataLength;
+                packetLength = (int) event.packet->dataLength;
                 event.packet->data = NULL;
             }
 
@@ -1270,7 +1289,8 @@ static void controlReceiveThreadFunc(void* context) {
                 BYTE_BUFFER bb;
                 uint8_t enableByte;
 
-                BbInitializeWrappedBuffer(&bb, (char*)ctlHdr, sizeof(*ctlHdr), packetLength - sizeof(*ctlHdr), BYTE_ORDER_LITTLE);
+                BbInitializeWrappedBuffer(&bb, (char *) ctlHdr, sizeof(*ctlHdr),
+                                          packetLength - sizeof(*ctlHdr), BYTE_ORDER_LITTLE);
 
                 BbGet8(&bb, &enableByte);
                 if (IS_SUNSHINE()) {
@@ -1297,8 +1317,7 @@ static void controlReceiveThreadFunc(void* context) {
             // Process client callbacks in a separate thread
             if (needsAsyncCallback(ctlHdr->type)) {
                 queueAsyncCallback(ctlHdr, packetLength);
-            }
-            else if (ctlHdr->type == packetTypes[IDX_TERMINATION]) {
+            } else if (ctlHdr->type == packetTypes[IDX_TERMINATION]) {
                 BYTE_BUFFER bb;
 
 
@@ -1306,7 +1325,8 @@ static void controlReceiveThreadFunc(void* context) {
 
                 if (packetLength >= 6) {
                     // This is the extended termination message which contains a full HRESULT
-                    BbInitializeWrappedBuffer(&bb, (char*)ctlHdr, sizeof(*ctlHdr), packetLength - sizeof(*ctlHdr), BYTE_ORDER_BIG);
+                    BbInitializeWrappedBuffer(&bb, (char *) ctlHdr, sizeof(*ctlHdr),
+                                              packetLength - sizeof(*ctlHdr), BYTE_ORDER_BIG);
                     BbGet32(&bb, &terminationErrorCode);
 
                     Limelog("Server notified termination reason: 0x%08x\n", terminationErrorCode);
@@ -1323,8 +1343,7 @@ static void controlReceiveThreadFunc(void* context) {
                             if (lastSeenFrame != 0) {
                                 // Pass error code 0 to notify the client that this was not an error
                                 terminationErrorCode = ML_ERROR_GRACEFUL_TERMINATION;
-                            }
-                            else {
+                            } else {
                                 // We never saw a frame, so this is probably an error that caused
                                 // NvStreamer to terminate prior to sending any frames.
                                 terminationErrorCode = ML_ERROR_UNEXPECTED_EARLY_TERMINATION;
@@ -1333,12 +1352,12 @@ static void controlReceiveThreadFunc(void* context) {
                         default:
                             break;
                     }
-                }
-                else {
+                } else {
                     uint16_t terminationReason;
 
                     // This is the short termination message
-                    BbInitializeWrappedBuffer(&bb, (char*)ctlHdr, sizeof(*ctlHdr), packetLength - sizeof(*ctlHdr), BYTE_ORDER_LITTLE);
+                    BbInitializeWrappedBuffer(&bb, (char *) ctlHdr, sizeof(*ctlHdr),
+                                              packetLength - sizeof(*ctlHdr), BYTE_ORDER_LITTLE);
                     BbGet16(&bb, &terminationReason);
 
                     Limelog("Server notified termination reason: 0x%04x\n", terminationReason);
@@ -1348,14 +1367,12 @@ static void controlReceiveThreadFunc(void* context) {
                         if (lastSeenFrame != 0) {
                             // Pass error code 0 to notify the client that this was not an error
                             terminationErrorCode = ML_ERROR_GRACEFUL_TERMINATION;
-                        }
-                        else {
+                        } else {
                             // We never saw a frame, so this is probably an error that caused
                             // NvStreamer to terminate prior to sending any frames.
                             terminationErrorCode = ML_ERROR_UNEXPECTED_EARLY_TERMINATION;
                         }
-                    }
-                    else {
+                    } else {
                         // Otherwise pass the reason unmodified
                         terminationErrorCode = terminationReason;
                     }
@@ -1372,14 +1389,13 @@ static void controlReceiveThreadFunc(void* context) {
                 PltLockMutex(&enetMutex);
                 enet_peer_disconnect_now(peer, 0);
                 PltUnlockMutex(&enetMutex);
-                ListenerCallbacks.connectionTerminated((int)terminationErrorCode);
+                ListenerCallbacks.connectionTerminated((int) terminationErrorCode);
                 free(ctlHdr);
                 return;
             }
 
             free(ctlHdr);
-        }
-        else if (event.type == ENET_EVENT_TYPE_DISCONNECT) {
+        } else if (event.type == ENET_EVENT_TYPE_DISCONNECT) {
             Limelog("Control stream received unexpected disconnect event\n");
             ListenerCallbacks.connectionTerminated(-1);
             return;
@@ -1387,13 +1403,14 @@ static void controlReceiveThreadFunc(void* context) {
     }
 }
 
-static void lossStatsThreadFunc(void* context) {
+static void lossStatsThreadFunc(void *context) {
     BYTE_BUFFER byteBuffer;
 
     if (usePeriodicPing) {
         char periodicPingPayload[8];
 
-        BbInitializeWrappedBuffer(&byteBuffer, periodicPingPayload, 0, sizeof(periodicPingPayload), BYTE_ORDER_LITTLE);
+        BbInitializeWrappedBuffer(&byteBuffer, periodicPingPayload, 0, sizeof(periodicPingPayload),
+                                  BYTE_ORDER_LITTLE);
         BbPut16(&byteBuffer, 4); // Length of payload
         BbPut32(&byteBuffer, 0); // Timestamp?
 
@@ -1405,7 +1422,8 @@ static void lossStatsThreadFunc(void* context) {
                 // Sunshine should always use ENet for control messages
                 LC_ASSERT(peer != NULL);
 
-                while (LbqPollQueueElement(&frameFecStatusQueue, (void**)&queuedFrameStatus) == LBQ_SUCCESS) {
+                while (LbqPollQueueElement(&frameFecStatusQueue, (void **) &queuedFrameStatus) ==
+                       LBQ_SUCCESS) {
                     // Send as an unreliable packet, since it's not a critical message
                     if (!sendMessageEnet(SS_FRAME_FEC_PTYPE,
                                          sizeof(queuedFrameStatus->fecStatus),
@@ -1413,7 +1431,8 @@ static void lossStatsThreadFunc(void* context) {
                                          CTRL_CHANNEL_GENERIC,
                                          ENET_PACKET_FLAG_UNSEQUENCED,
                                          LbqGetItemCount(&frameFecStatusQueue) > 0)) {
-                        Limelog("Loss Stats: Sending frame FEC status message failed: %d\n", (int)LastSocketError());
+                        Limelog("Loss Stats: Sending frame FEC status message failed: %d\n",
+                                (int) LastSocketError());
                         ListenerCallbacks.connectionTerminated(LastSocketFail());
                         free(queuedFrameStatus);
                         return;
@@ -1435,7 +1454,7 @@ static void lossStatsThreadFunc(void* context) {
                                       CTRL_CHANNEL_GENERIC,
                                       ENET_PACKET_FLAG_RELIABLE,
                                       false)) {
-                Limelog("Loss Stats: Transaction failed: %d\n", (int)LastSocketError());
+                Limelog("Loss Stats: Transaction failed: %d\n", (int) LastSocketError());
                 ListenerCallbacks.connectionTerminated(LastSocketFail());
                 return;
             }
@@ -1443,9 +1462,8 @@ static void lossStatsThreadFunc(void* context) {
             // Wait a bit
             PltSleepMsInterruptible(&lossStatsThread, PERIODIC_PING_INTERVAL_MS);
         }
-    }
-    else {
-        char* lossStatsPayload;
+    } else {
+        char *lossStatsPayload;
 
         // Sunshine should use the newer codepath above
         LC_ASSERT(!IS_SUNSHINE());
@@ -1459,7 +1477,8 @@ static void lossStatsThreadFunc(void* context) {
 
         while (!PltIsThreadInterrupted(&lossStatsThread)) {
             // Construct the payload
-            BbInitializeWrappedBuffer(&byteBuffer, lossStatsPayload, 0, payloadLengths[IDX_LOSS_STATS], BYTE_ORDER_LITTLE);
+            BbInitializeWrappedBuffer(&byteBuffer, lossStatsPayload, 0,
+                                      payloadLengths[IDX_LOSS_STATS], BYTE_ORDER_LITTLE);
             BbPut32(&byteBuffer, 0);
             BbPut32(&byteBuffer, LOSS_REPORT_INTERVAL_MS);
             BbPut32(&byteBuffer, 1000);
@@ -1476,7 +1495,7 @@ static void lossStatsThreadFunc(void* context) {
                                       0,
                                       false)) {
                 free(lossStatsPayload);
-                Limelog("Loss Stats: Transaction failed: %d\n", (int)LastSocketError());
+                Limelog("Loss Stats: Transaction failed: %d\n", (int) LastSocketError());
                 ListenerCallbacks.connectionTerminated(LastSocketFail());
                 return;
             }
@@ -1500,8 +1519,7 @@ static void requestIdrFrame(void) {
         if (lastSeenFrame < 0x20) {
             payload[0] = 0;
             payload[1] = LE64(lastSeenFrame);
-        }
-        else {
+        } else {
             payload[0] = LE64(lastSeenFrame - 0x20);
             payload[1] = LE64(lastSeenFrame);
         }
@@ -1515,12 +1533,11 @@ static void requestIdrFrame(void) {
                                         CTRL_CHANNEL_URGENT,
                                         ENET_PACKET_FLAG_RELIABLE,
                                         false)) {
-            Limelog("Request IDR Frame: Transaction failed: %d\n", (int)LastSocketError());
+            Limelog("Request IDR Frame: Transaction failed: %d\n", (int) LastSocketError());
             ListenerCallbacks.connectionTerminated(LastSocketFail());
             return;
         }
-    }
-    else {
+    } else {
         // Send IDR frame request and read the response
         if (!sendMessageAndDiscardReply(packetTypes[IDX_REQUEST_IDR_FRAME],
                                         payloadLengths[IDX_REQUEST_IDR_FRAME],
@@ -1528,7 +1545,7 @@ static void requestIdrFrame(void) {
                                         CTRL_CHANNEL_URGENT,
                                         ENET_PACKET_FLAG_RELIABLE,
                                         false)) {
-            Limelog("Request IDR Frame: Transaction failed: %d\n", (int)LastSocketError());
+            Limelog("Request IDR Frame: Transaction failed: %d\n", (int) LastSocketError());
             ListenerCallbacks.connectionTerminated(LastSocketFail());
             return;
         }
@@ -1553,7 +1570,8 @@ static void requestInvalidateReferenceFrames(uint32_t startFrame, uint32_t endFr
                                     CTRL_CHANNEL_URGENT,
                                     ENET_PACKET_FLAG_RELIABLE,
                                     false)) {
-        Limelog("Request Invalidate Reference Frames: Transaction failed: %d\n", (int)LastSocketError());
+        Limelog("Request Invalidate Reference Frames: Transaction failed: %d\n",
+                (int) LastSocketError());
         ListenerCallbacks.connectionTerminated(LastSocketFail());
         return;
     }
@@ -1575,13 +1593,13 @@ static void confirmLongtermReferenceFrame(uint32_t frameIndex) {
                               CTRL_CHANNEL_URGENT,
                               ENET_PACKET_FLAG_RELIABLE,
                               false)) {
-        Limelog("LTR frame ACK: Transaction failed: %d\n", (int)LastSocketError());
+        Limelog("LTR frame ACK: Transaction failed: %d\n", (int) LastSocketError());
         ListenerCallbacks.connectionTerminated(LastSocketFail());
         return;
     }
 }
 
-static void referenceFrameControlFunc(void* context) {
+static void referenceFrameControlFunc(void *context) {
     LC_ASSERT(isReferenceFrameInvalidationEnabled());
 
     while (!PltIsThreadInterrupted(&invalidateRefFramesThread)) {
@@ -1591,7 +1609,7 @@ static void referenceFrameControlFunc(void* context) {
         bool invalidate = false;
 
         // Wait for a reference frame control message or a request to shutdown
-        if (LbqWaitForQueueElement(&referenceFrameControlQueue, (void**)&qfit) != LBQ_SUCCESS) {
+        if (LbqWaitForQueueElement(&referenceFrameControlQueue, (void **) &qfit) != LBQ_SUCCESS) {
             // Bail if we're stopping
             return;
         }
@@ -1602,19 +1620,17 @@ static void referenceFrameControlFunc(void* context) {
                     invalidateStartFrame = qfit->startFrame;
                     invalidateEndFrame = qfit->endFrame;
                     invalidate = true;
-                }
-                else {
+                } else {
                     // Aggregate all lost frames into one range
                     LC_ASSERT(qfit->endFrame >= invalidateEndFrame);
                     invalidateEndFrame = qfit->endFrame;
                 }
-            }
-            else {
+            } else {
                 // Send LTR frame ACK
                 confirmLongtermReferenceFrame(qfit->startFrame);
             }
             free(qfit);
-        } while (LbqPollQueueElement(&referenceFrameControlQueue, (void**)&qfit) == LBQ_SUCCESS);
+        } while (LbqPollQueueElement(&referenceFrameControlQueue, (void **) &qfit) == LBQ_SUCCESS);
 
         if (invalidate) {
             // Send the reference frame invalidation request
@@ -1623,7 +1639,7 @@ static void referenceFrameControlFunc(void* context) {
     }
 }
 
-static void requestIdrFrameFunc(void* context) {
+static void requestIdrFrameFunc(void *context) {
     while (!PltIsThreadInterrupted(&requestIdrFrameThread)) {
         PltWaitForEvent(&idrFrameRequiredEvent);
         PltClearEvent(&idrFrameRequiredEvent);
@@ -1692,11 +1708,14 @@ int stopControlStream(void) {
 }
 
 // Called by the input stream to send a packet for Gen 5+ servers
-int sendInputPacketOnControlStream(unsigned char* data, int length, uint8_t channelId, uint32_t flags, bool moreData) {
+int
+sendInputPacketOnControlStream(unsigned char *data, int length, uint8_t channelId, uint32_t flags,
+                               bool moreData) {
     LC_ASSERT(AppVersionQuad[0] >= 5);
 
     // Send the input data (no reply expected)
-    if (sendMessageAndForget(packetTypes[IDX_INPUT_DATA], length, data, channelId, flags, moreData) == 0) {
+    if (sendMessageAndForget(packetTypes[IDX_INPUT_DATA], length, data, channelId, flags,
+                             moreData) == 0) {
         return -1;
     }
 
@@ -1726,7 +1745,7 @@ bool isControlDataInTransit(void) {
     return ret;
 }
 
-bool LiGetEstimatedRttInfo(uint32_t* estimatedRtt, uint32_t* estimatedRttVariance) {
+bool LiGetEstimatedRttInfo(uint32_t *estimatedRtt, uint32_t *estimatedRttVariance) {
     bool ret = false;
 
     // We do not acquire enetMutex here because we're just reading metrics
@@ -1758,7 +1777,7 @@ int startControlStream(void) {
 
         LC_ASSERT(ControlPortNumber != 0);
 
-        enet_address_set_address(&localAddress, (struct sockaddr *)&LocalAddr, AddrLen);
+        enet_address_set_address(&localAddress, (struct sockaddr *) &LocalAddr, AddrLen);
 #ifdef __3DS__
         // binding to wildcard port is broken on the 3DS, so we need to define a port manually
         enet_address_set_port(&localAddress, htons(n3ds_udp_port++));
@@ -1766,7 +1785,7 @@ int startControlStream(void) {
         enet_address_set_port(&localAddress, 0); // Wildcard port
 #endif
 
-        enet_address_set_address(&remoteAddress, (struct sockaddr *)&RemoteAddr, AddrLen);
+        enet_address_set_address(&remoteAddress, (struct sockaddr *) &RemoteAddr, AddrLen);
         enet_address_set_port(&remoteAddress, ControlPortNumber);
 
         // Create a client
@@ -1784,7 +1803,7 @@ int startControlStream(void) {
         //
         // NB: It is important to do this before connecting because there's logic in the connect
         // retransmission code to detect QoS-intolerant routes and disable QoS marking for those.
-        enet_socket_set_option (client->socket, ENET_SOCKOPT_QOS, 1);
+        enet_socket_set_option(client->socket, ENET_SOCKOPT_QOS, 1);
 
         // Connect to the host
         peer = enet_host_connect(client, &remoteAddress, CTRL_CHANNEL_COUNT, ControlConnectData);
@@ -1799,13 +1818,14 @@ int startControlStream(void) {
         err = serviceEnetHost(client, &event, CONTROL_STREAM_TIMEOUT_SEC * 1000);
         if (err <= 0 || event.type != ENET_EVENT_TYPE_CONNECT) {
             if (err < 0) {
-                Limelog("Failed to establish ENet connection on UDP port %u: error %d\n", ControlPortNumber, LastSocketFail());
-            }
-            else if (err == 0) {
-                Limelog("Failed to establish ENet connection on UDP port %u: timed out\n", ControlPortNumber);
-            }
-            else {
-                Limelog("Failed to establish ENet connection on UDP port %u: unexpected event %d (error: %d)\n", ControlPortNumber, (int)event.type, LastSocketError());
+                Limelog("Failed to establish ENet connection on UDP port %u: error %d\n",
+                        ControlPortNumber, LastSocketFail());
+            } else if (err == 0) {
+                Limelog("Failed to establish ENet connection on UDP port %u: timed out\n",
+                        ControlPortNumber);
+            } else {
+                Limelog("Failed to establish ENet connection on UDP port %u: unexpected event %d (error: %d)\n",
+                        ControlPortNumber, (int) event.type, LastSocketError());
             }
 
             stopping = true;
@@ -1816,13 +1836,11 @@ int startControlStream(void) {
 
             if (err == 0) {
                 return ETIMEDOUT;
-            }
-            else if (err > 0 && event.type != ENET_EVENT_TYPE_CONNECT && LastSocketError() == 0) {
+            } else if (err > 0 && event.type != ENET_EVENT_TYPE_CONNECT && LastSocketError() == 0) {
                 // If we got an unexpected event type and have no other error to return, return the event type
                 LC_ASSERT(event.type != ENET_EVENT_TYPE_NONE);
-                return event.type != ENET_EVENT_TYPE_NONE ? (int)event.type : LastSocketFail();
-            }
-            else {
+                return event.type != ENET_EVENT_TYPE_NONE ? (int) event.type : LastSocketFail();
+            } else {
                 return LastSocketFail();
             }
         }
@@ -1838,8 +1856,7 @@ int startControlStream(void) {
         // Set the peer timeout to 10 seconds and limit backoff to 2x RTT
         enet_peer_timeout(peer, 2, 10000, 10000);
 #endif
-    }
-    else {
+    } else {
         // NB: Do NOT use ControlPortNumber here. 47995 is correct for these old versions.
         LC_ASSERT(ControlPortNumber == 0);
         ctlSock = connectTcpSocket(&RemoteAddr, AddrLen,
@@ -1858,8 +1875,7 @@ int startControlStream(void) {
         if (ctlSock != INVALID_SOCKET) {
             closeSocket(ctlSock);
             ctlSock = INVALID_SOCKET;
-        }
-        else {
+        } else {
             enet_peer_disconnect_now(peer, 0);
             peer = NULL;
             enet_host_destroy(client);
@@ -1875,14 +1891,13 @@ int startControlStream(void) {
                                     CTRL_CHANNEL_GENERIC,
                                     ENET_PACKET_FLAG_RELIABLE,
                                     false)) {
-        Limelog("Start A failed: %d\n", (int)LastSocketError());
+        Limelog("Start A failed: %d\n", (int) LastSocketError());
         err = LastSocketFail();
         stopping = true;
 
         if (ctlSock != INVALID_SOCKET) {
             shutdownTcpSocket(ctlSock);
-        }
-        else {
+        } else {
             ConnectionInterrupted = true;
         }
 
@@ -1892,8 +1907,7 @@ int startControlStream(void) {
         if (ctlSock != INVALID_SOCKET) {
             closeSocket(ctlSock);
             ctlSock = INVALID_SOCKET;
-        }
-        else {
+        } else {
             enet_peer_disconnect_now(peer, 0);
             peer = NULL;
             enet_host_destroy(client);
@@ -1909,14 +1923,13 @@ int startControlStream(void) {
                                     CTRL_CHANNEL_GENERIC,
                                     ENET_PACKET_FLAG_RELIABLE,
                                     false)) {
-        Limelog("Start B failed: %d\n", (int)LastSocketError());
+        Limelog("Start B failed: %d\n", (int) LastSocketError());
         err = LastSocketFail();
         stopping = true;
 
         if (ctlSock != INVALID_SOCKET) {
             shutdownTcpSocket(ctlSock);
-        }
-        else {
+        } else {
             ConnectionInterrupted = true;
         }
 
@@ -1926,8 +1939,7 @@ int startControlStream(void) {
         if (ctlSock != INVALID_SOCKET) {
             closeSocket(ctlSock);
             ctlSock = INVALID_SOCKET;
-        }
-        else {
+        } else {
             enet_peer_disconnect_now(peer, 0);
             peer = NULL;
             enet_host_destroy(client);
@@ -1942,8 +1954,7 @@ int startControlStream(void) {
 
         if (ctlSock != INVALID_SOCKET) {
             shutdownTcpSocket(ctlSock);
-        }
-        else {
+        } else {
             ConnectionInterrupted = true;
         }
 
@@ -1953,8 +1964,7 @@ int startControlStream(void) {
         if (ctlSock != INVALID_SOCKET) {
             closeSocket(ctlSock);
             ctlSock = INVALID_SOCKET;
-        }
-        else {
+        } else {
             enet_peer_disconnect_now(peer, 0);
             peer = NULL;
             enet_host_destroy(client);
@@ -1969,8 +1979,7 @@ int startControlStream(void) {
 
         if (ctlSock != INVALID_SOCKET) {
             shutdownTcpSocket(ctlSock);
-        }
-        else {
+        } else {
             ConnectionInterrupted = true;
         }
 
@@ -1983,8 +1992,7 @@ int startControlStream(void) {
         if (ctlSock != INVALID_SOCKET) {
             closeSocket(ctlSock);
             ctlSock = INVALID_SOCKET;
-        }
-        else {
+        } else {
             enet_peer_disconnect_now(peer, 0);
             peer = NULL;
             enet_host_destroy(client);
@@ -2001,8 +2009,7 @@ int startControlStream(void) {
 
         if (ctlSock != INVALID_SOCKET) {
             shutdownTcpSocket(ctlSock);
-        }
-        else {
+        } else {
             ConnectionInterrupted = true;
         }
 
@@ -2018,8 +2025,7 @@ int startControlStream(void) {
         if (ctlSock != INVALID_SOCKET) {
             closeSocket(ctlSock);
             ctlSock = INVALID_SOCKET;
-        }
-        else {
+        } else {
             enet_peer_disconnect_now(peer, 0);
             peer = NULL;
             enet_host_destroy(client);
@@ -2031,7 +2037,8 @@ int startControlStream(void) {
 
     // Only create the reference frame invalidation thread if RFI is enabled
     if (isReferenceFrameInvalidationEnabled()) {
-        err = PltCreateThread("InvRefFrames", referenceFrameControlFunc, NULL, &invalidateRefFramesThread);
+        err = PltCreateThread("InvRefFrames", referenceFrameControlFunc, NULL,
+                              &invalidateRefFramesThread);
         if (err != 0) {
             stopping = true;
             PltSetEvent(&idrFrameRequiredEvent);
@@ -2039,8 +2046,7 @@ int startControlStream(void) {
 
             if (ctlSock != INVALID_SOCKET) {
                 shutdownTcpSocket(ctlSock);
-            }
-            else {
+            } else {
                 ConnectionInterrupted = true;
             }
 
@@ -2059,8 +2065,7 @@ int startControlStream(void) {
             if (ctlSock != INVALID_SOCKET) {
                 closeSocket(ctlSock);
                 ctlSock = INVALID_SOCKET;
-            }
-            else {
+            } else {
                 enet_peer_disconnect_now(peer, 0);
                 peer = NULL;
                 enet_host_destroy(client);
@@ -2086,4 +2091,5 @@ bool LiGetHdrMetadata(PSS_HDR_METADATA metadata) {
     *metadata = hdrMetadata;
     return true;
 }
+
 #pragma clang diagnostic pop

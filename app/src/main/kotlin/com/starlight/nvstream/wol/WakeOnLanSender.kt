@@ -16,7 +16,7 @@ object WakeOnLanSender {
     private val STATIC_PORTS_TO_TRY = listOf(9, 47009)
 
     // Offset for dynamic ports.
-    private val DYNAMIC_PORT_OFFSETS = listOf(9,10, 11, 13, 21)
+    private val DYNAMIC_PORT_OFFSETS = listOf(9, 10, 11, 13, 21)
 
     // Send WOL packets to these ports.
     @Throws(IOException::class)

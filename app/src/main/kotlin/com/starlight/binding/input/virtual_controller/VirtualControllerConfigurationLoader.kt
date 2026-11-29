@@ -28,7 +28,7 @@ object VirtualControllerConfigurationLoader {
     }
 
     private fun createDigitalPad(controller: VirtualController, context: Context): DigitalPad {
-        val digitalPad = DigitalPad(controller,context)
+        val digitalPad = DigitalPad(controller, context)
         digitalPad.addDigitalPadListener { direction ->
             val inputContext = controller.controllerInputContext
             inputContext.inputMap = inputContext.inputMap.toInt().let { currentMap ->
@@ -43,7 +43,7 @@ object VirtualControllerConfigurationLoader {
                 } else {
                     newMap and ControllerButtons.RIGHT.inv()
                 }
-                newMap = if (direction and DigitalPad.DIGITAL_PAD_DIRECTION_UP !=0) {
+                newMap = if (direction and DigitalPad.DIGITAL_PAD_DIRECTION_UP != 0) {
                     newMap or ControllerButtons.UP
                 } else {
                     newMap and ControllerButtons.UP.inv()
@@ -147,7 +147,11 @@ object VirtualControllerConfigurationLoader {
     private const val START_BACK_WIDTH = 12
     private const val START_BACK_HEIGHT = 7
 
-    fun createDefaultLayout(controller: VirtualController, context: Context, config: DataStoreConfiguration) {
+    fun createDefaultLayout(
+        controller: VirtualController,
+        context: Context,
+        config: DataStoreConfiguration
+    ) {
         val screen = context.resources.displayMetrics
 
         // Displace controls on the right by this amount of pixels to account for different aspect ratios
@@ -334,7 +338,8 @@ object VirtualControllerConfigurationLoader {
             try {
                 applicationScope.launch {
                     context.dataStore.edit { preferences ->
-                        preferences[stringPreferencesKey(prefKey)] = element.configuration.toString()
+                        preferences[stringPreferencesKey(prefKey)] =
+                            element.configuration.toString()
                     }
                 }
             } catch (e: JSONException) {

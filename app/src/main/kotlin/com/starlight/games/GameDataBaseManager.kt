@@ -263,7 +263,8 @@ class GameDataBaseManager(context: Context?, factory: SQLiteDatabase.CursorFacto
 
     fun getColumnEntries(): Boolean {
         val db = this.readableDatabase
-        val query = "SELECT COUNT(*) FROM $GAME_TABLE_NAME WHERE $GAME_TRANSTEXT_COLUMN_NAME IS NOT NULL AND TRIM($GAME_TRANSTEXT_COLUMN_NAME) != ''"
+        val query =
+            "SELECT COUNT(*) FROM $GAME_TABLE_NAME WHERE $GAME_TRANSTEXT_COLUMN_NAME IS NOT NULL AND TRIM($GAME_TRANSTEXT_COLUMN_NAME) != ''"
         db.rawQuery(query, null).use { cursor ->
             if (cursor.moveToFirst()) {
                 return cursor.getInt(0) > 0

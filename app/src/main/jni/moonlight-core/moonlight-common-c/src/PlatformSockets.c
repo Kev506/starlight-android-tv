@@ -1,5 +1,6 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "misc-no-recursion"
+
 #include "Limelight-internal.h"
 
 #pragma clang diagnostic push
@@ -44,22 +45,20 @@ in_port_t n3ds_udp_port = 47998;
 static const int n3ds_max_buf_size = 0x20000;
 #endif
 
-void addrToUrlSafeString(struct sockaddr_storage* addr, char* string, size_t stringLength)
-{
+void addrToUrlSafeString(struct sockaddr_storage *addr, char *string, size_t stringLength) {
     char addrstr[URLSAFESTRING_LEN];
 
 #ifdef AF_INET6
     if (addr->ss_family == AF_INET6) {
-        struct sockaddr_in6* sin6 = (struct sockaddr_in6*)addr;
+        struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *) addr;
         inet_ntop(addr->ss_family, &sin6->sin6_addr, addrstr, sizeof(addrstr));
 
         // IPv6 addresses need to be enclosed in brackets for URLs
         snprintf(string, stringLength, "[%s]", addrstr);
-    }
-    else
+    } else
 #endif
     {
-        struct sockaddr_in* sin = (struct sockaddr_in*)addr;
+        struct sockaddr_in *sin = (struct sockaddr_in *) addr;
         inet_ntop(addr->ss_family, &sin->sin_addr, addrstr, sizeof(addrstr));
 
         // IPv4 addresses are returned without changes
@@ -92,11 +91,11 @@ int setNonFatalRecvTimeoutMs(SOCKET s, int timeoutMs) {
     val.tv_sec = 0;
     val.tv_usec = timeoutMs * 1000;
 
-    return setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, (char*)&val, sizeof(val));
+    return setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, (char *) &val, sizeof(val));
 #endif
 }
 
-int pollSockets(struct pollfd* pollFds, int pollFdsCount, int timeoutMs) {
+int pollSockets(struct pollfd *pollFds, int pollFdsCount, int timeoutMs) {
 #if defined(LC_WINDOWS) && !defined(NXDK)
     // We could have used WSAPoll() but it has some nasty bugs
     // https://daniel.haxx.se/blog/2012/10/10/wsapoll-is-broken/
@@ -183,7 +182,7 @@ bool isSocketReadable(SOCKET s) {
     return true;
 }
 
-int recvUdpSocket(SOCKET s, char* buffer, int size, bool useSelect) {
+int recvUdpSocket(SOCKET s, char *buffer, int size, bool useSelect) {
     int err;
 
     do {
@@ -200,13 +199,12 @@ int recvUdpSocket(SOCKET s, char* buffer, int size, bool useSelect) {
             }
 
             // This won't block since the socket is readable
-            err = (int)recvfrom(s, buffer, size, 0, NULL, NULL);
-        }
-        else {
+            err = (int) recvfrom(s, buffer, size, 0, NULL, NULL);
+        } else {
             // The caller has already configured a timeout on this
             // socket via SO_RCVTIMEO, so we can avoid a syscall
             // for each packet.
-            err = (int)recvfrom(s, buffer, size, 0, NULL, NULL);
+            err = (int) recvfrom(s, buffer, size, 0, NULL, NULL);
             if (err < 0 &&
                 (LastSocketError() == EWOULDBLOCK ||
                  LastSocketError() == EINTR ||
@@ -286,13 +284,14 @@ static void setSocketQos(SOCKET s, int socketQosType) {
     }
 
     // Linux
-    if (setsockopt(s, SOL_SOCKET, SO_PRIORITY, (char*)&value, sizeof(value)) < 0) {
-        Limelog("setsockopt(SO_PRIORITY, %d) failed: %d\n", value, (int)LastSocketError());
+    if (setsockopt(s, SOL_SOCKET, SO_PRIORITY, (char *) &value, sizeof(value)) < 0) {
+        Limelog("setsockopt(SO_PRIORITY, %d) failed: %d\n", value, (int) LastSocketError());
     }
 #endif
 }
 
-SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage* localAddr, SOCKADDR_LEN addrLen, int bufferSize, int socketQosType) {
+SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage *localAddr, SOCKADDR_LEN addrLen,
+                     int bufferSize, int socketQosType) {
     SOCKET s;
     LC_SOCKADDR bindAddr;
     int err;
@@ -306,15 +305,15 @@ SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage* localAddr, SOCK
     if (localAddr && localAddr->ss_family != 0) {
         memcpy(&bindAddr, localAddr, addrLen);
         SET_PORT(&bindAddr, 0);
-    }
-    else {
+    } else {
         // Otherwise wildcard bind to the specified address family
         memset(&bindAddr, 0, sizeof(bindAddr));
         SET_FAMILY(&bindAddr, addressFamily);
 
 #ifdef AF_INET6
         LC_ASSERT(addressFamily == AF_INET || addressFamily == AF_INET6);
-        addrLen = (addressFamily == AF_INET ? sizeof(struct sockaddr_in) : sizeof(struct sockaddr_in6));
+        addrLen = (addressFamily == AF_INET ? sizeof(struct sockaddr_in)
+                                            : sizeof(struct sockaddr_in6));
 #else
         LC_ASSERT(addressFamily == AF_INET);
         addrLen = sizeof(struct sockaddr_in);
@@ -326,7 +325,7 @@ SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage* localAddr, SOCK
     struct sockaddr_in *n3ds_addr = &bindAddr;
     n3ds_addr->sin_port = htons(n3ds_udp_port++);
 #endif
-    if (bind(s, (struct sockaddr*) &bindAddr, addrLen) == SOCKET_ERROR) {
+    if (bind(s, (struct sockaddr *) &bindAddr, addrLen) == SOCKET_ERROR) {
         err = LastSocketError();
         Limelog("bind() failed: %d\n", err);
         closeSocket(s);
@@ -370,21 +369,18 @@ SOCKET bindUdpSocket(int addressFamily, struct sockaddr_storage* localAddr, SOCK
         // We start at the requested recv buffer value and step down until we find
         // a value that the OS will accept.
         for (;;) {
-            err = setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char*)&bufferSize, sizeof(bufferSize));
+            err = setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *) &bufferSize, sizeof(bufferSize));
             if (err == 0) {
                 // Successfully set a buffer size
                 break;
-            }
-            else if (bufferSize <= RCV_BUFFER_SIZE_MIN) {
+            } else if (bufferSize <= RCV_BUFFER_SIZE_MIN) {
                 // Failed to set a buffer size within the allowable range
                 Limelog("Set rcv buffer size failed: %d\n", LastSocketError());
                 break;
-            }
-            else if (bufferSize - RCV_BUFFER_SIZE_STEP <= RCV_BUFFER_SIZE_MIN) {
+            } else if (bufferSize - RCV_BUFFER_SIZE_STEP <= RCV_BUFFER_SIZE_MIN) {
                 // Last shot - we're trying the minimum
                 bufferSize = RCV_BUFFER_SIZE_MIN;
-            }
-            else {
+            } else {
                 // Lower the requested size by another step
                 bufferSize -= RCV_BUFFER_SIZE_STEP;
             }
@@ -417,7 +413,7 @@ int setSocketNonBlocking(SOCKET s, bool enabled) {
 #elif defined(O_NONBLOCK) && !defined(NXDK)
     return fcntl(s, F_SETFL, (enabled ? O_NONBLOCK : 0) | (fcntl(s, F_GETFL) & ~O_NONBLOCK));
 #elif defined(FIONBIO)
-    #if defined(LC_WINDOWS) && !defined(NXDK)
+#if defined(LC_WINDOWS) && !defined(NXDK)
     u_long val = enabled ? 1 : 0;
 #else
     int val = enabled ? 1 : 0;
@@ -433,7 +429,7 @@ SOCKET createSocket(int addressFamily, int socketType, int protocol, bool nonBlo
 
     s = socket(addressFamily, socketType, protocol);
     if (s == INVALID_SOCKET) {
-        Limelog("socket() failed: %d\n", (int)LastSocketError());
+        Limelog("socket() failed: %d\n", (int) LastSocketError());
         return INVALID_SOCKET;
     }
 
@@ -452,7 +448,8 @@ SOCKET createSocket(int addressFamily, int socketType, int protocol, bool nonBlo
     return s;
 }
 
-SOCKET connectTcpSocket(struct sockaddr_storage* dstaddr, SOCKADDR_LEN addrlen, unsigned short port, int timeoutSec) {
+SOCKET connectTcpSocket(struct sockaddr_storage *dstaddr, SOCKADDR_LEN addrlen, unsigned short port,
+                        int timeoutSec) {
     SOCKET s;
     LC_SOCKADDR addr;
     struct pollfd pfd;
@@ -503,17 +500,17 @@ SOCKET connectTcpSocket(struct sockaddr_storage* dstaddr, SOCKADDR_LEN addrlen, 
 #elif defined(TCP_MAXSEG)
     int val = dstaddr->ss_family == AF_INET ? TCPv4_MSS : TCPv6_MSS;
 
-    if (setsockopt(s, IPPROTO_TCP, TCP_MAXSEG, (char*)&val, sizeof(val)) < 0) {
-        Limelog("setsockopt(TCP_MAXSEG, %d) failed: %d\n", val, (int)LastSocketError());
+    if (setsockopt(s, IPPROTO_TCP, TCP_MAXSEG, (char *) &val, sizeof(val)) < 0) {
+        Limelog("setsockopt(TCP_MAXSEG, %d) failed: %d\n", val, (int) LastSocketError());
     }
 #endif
 
     // Start connection
     memcpy(&addr, dstaddr, addrlen);
     SET_PORT(&addr, port);
-    err = connect(s, (struct sockaddr*) &addr, addrlen);
+    err = connect(s, (struct sockaddr *) &addr, addrlen);
     if (err < 0) {
-        err = (int)LastSocketError();
+        err = (int) LastSocketError();
         if (err != EWOULDBLOCK && err != EAGAIN && err != EINPROGRESS) {
             goto Exit;
         }
@@ -530,8 +527,7 @@ SOCKET connectTcpSocket(struct sockaddr_storage* dstaddr, SOCKADDR_LEN addrlen, 
         closeSocket(s);
         SetLastSocketError(err);
         return INVALID_SOCKET;
-    }
-    else if (err == 0) {
+    } else if (err == 0) {
         // pollSockets() timed out
         Limelog("Connection timed out after %d seconds (TCP port %u)\n", timeoutSec, port);
         closeSocket(s);
@@ -552,7 +548,7 @@ SOCKET connectTcpSocket(struct sockaddr_storage* dstaddr, SOCKADDR_LEN addrlen, 
     else {
         // The socket was signalled
         SOCKADDR_LEN len = sizeof(err);
-        getsockopt(s, SOL_SOCKET, SO_ERROR, (char*)&err, &len);
+        getsockopt(s, SOL_SOCKET, SO_ERROR, (char *) &err, &len);
         if (err != 0 || (pfd.revents & POLLERR)) {
             // Get the error code
             err = (err != 0) ? err : LastSocketFail();
@@ -574,8 +570,10 @@ SOCKET connectTcpSocket(struct sockaddr_storage* dstaddr, SOCKADDR_LEN addrlen, 
     return s;
 }
 
-int getLocalAddressByUdpConnect(const struct sockaddr_storage* targetAddr, SOCKADDR_LEN targetAddrLen, unsigned short targetPort,
-                                struct sockaddr_storage* localAddr, SOCKADDR_LEN* localAddrLen) {
+int
+getLocalAddressByUdpConnect(const struct sockaddr_storage *targetAddr, SOCKADDR_LEN targetAddrLen,
+                            unsigned short targetPort,
+                            struct sockaddr_storage *localAddr, SOCKADDR_LEN *localAddrLen) {
     SOCKET udpSocket;
     LC_SOCKADDR connAddr;
 
@@ -589,7 +587,7 @@ int getLocalAddressByUdpConnect(const struct sockaddr_storage* targetAddr, SOCKA
     memcpy(&connAddr, targetAddr, targetAddrLen);
     SET_PORT(&connAddr, RtspPortNumber);
 
-    if (connect(udpSocket, (struct sockaddr*)&connAddr, targetAddrLen) < 0) {
+    if (connect(udpSocket, (struct sockaddr *) &connAddr, targetAddrLen) < 0) {
         int err = LastSocketError();
         Limelog("UDP connect() failed: %d\n", err);
         closeSocket(udpSocket);
@@ -597,7 +595,7 @@ int getLocalAddressByUdpConnect(const struct sockaddr_storage* targetAddr, SOCKA
     }
 
     *localAddrLen = sizeof(*localAddr);
-    if (getsockname(udpSocket, (struct sockaddr*)localAddr, localAddrLen) < 0) {
+    if (getsockname(udpSocket, (struct sockaddr *) localAddr, localAddrLen) < 0) {
         int err = LastSocketError();
         Limelog("getsockname() failed: %d\n", err);
         closeSocket(udpSocket);
@@ -610,7 +608,7 @@ int getLocalAddressByUdpConnect(const struct sockaddr_storage* targetAddr, SOCKA
 
 // See TCP_MAXSEG note in connectTcpSocket() above for more information.
 // TCP_NODELAY must be enabled on the socket for this function to work!
-int sendMtuSafe(SOCKET s, char* buffer, int size) {
+int sendMtuSafe(SOCKET s, char *buffer, int size) {
     int bytesSent = 0;
 
     while (bytesSent < size) {
@@ -632,7 +630,7 @@ int enableNoDelay(SOCKET s) {
     int val;
 
     val = 1;
-    err = setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (char*)&val, sizeof(val));
+    err = setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (char *) &val, sizeof(val));
     if (err == SOCKET_ERROR) {
         return LastSocketError();
     }
@@ -640,8 +638,7 @@ int enableNoDelay(SOCKET s) {
     return 0;
 }
 
-static bool isPrivateNetworkAddressV4(struct sockaddr_in* address, bool matchCGN)
-{
+static bool isPrivateNetworkAddressV4(struct sockaddr_in *address, bool matchCGN) {
     unsigned int addr;
 
     memcpy(&addr, &address->sin_addr, sizeof(addr));
@@ -666,14 +663,13 @@ static bool isPrivateNetworkAddressV4(struct sockaddr_in* address, bool matchCGN
         // 100.64.0.0/10
     else if (matchCGN && (addr & 0xFFC00000) == 0x64400000) {
         return true;
-    }
-    else {
+    } else {
         return false;
     }
 }
 
-int resolveHostName(const char* host, int family, int tcpTestPort, struct sockaddr_storage* addr, SOCKADDR_LEN* addrLen)
-{
+int resolveHostName(const char *host, int family, int tcpTestPort, struct sockaddr_storage *addr,
+                    SOCKADDR_LEN *addrLen) {
     struct addrinfo hints, *res, *currentAddr;
     int err;
     bool needsFallbackV4 = false;
@@ -687,8 +683,7 @@ int resolveHostName(const char* host, int family, int tcpTestPort, struct sockad
     if (err != 0) {
         Limelog("getaddrinfo(%s) failed: %d\n", host, err);
         return err;
-    }
-    else if (res == NULL) {
+    } else if (res == NULL) {
         Limelog("getaddrinfo(%s) returned success without addresses\n", host);
         return -1;
     }
@@ -718,22 +713,23 @@ int resolveHostName(const char* host, int family, int tcpTestPort, struct sockad
         // a) We have multiple addresses
         // b) The caller asked us to test even with a single address
         // c) We got an IPv6 address synthesized from an IPv4 address
-        if (tcpTestPort != 0 && (res->ai_next != NULL || (tcpTestPort & TCP_PORT_FLAG_ALWAYS_TEST) || needsFallbackV4)) {
-            SOCKET testSocket = connectTcpSocket((struct sockaddr_storage*)currentAddr->ai_addr,
-                                                 (SOCKADDR_LEN)currentAddr->ai_addrlen,
+        if (tcpTestPort != 0 &&
+            (res->ai_next != NULL || (tcpTestPort & TCP_PORT_FLAG_ALWAYS_TEST) ||
+             needsFallbackV4)) {
+            SOCKET testSocket = connectTcpSocket((struct sockaddr_storage *) currentAddr->ai_addr,
+                                                 (SOCKADDR_LEN) currentAddr->ai_addrlen,
                                                  tcpTestPort & TCP_PORT_MASK,
                                                  TEST_PORT_TIMEOUT_SEC);
             if (testSocket == INVALID_SOCKET) {
                 // Try the next address
                 continue;
-            }
-            else {
+            } else {
                 closeSocket(testSocket);
             }
         }
 
         memcpy(addr, currentAddr->ai_addr, currentAddr->ai_addrlen);
-        *addrLen = (SOCKADDR_LEN)currentAddr->ai_addrlen;
+        *addrLen = (SOCKADDR_LEN) currentAddr->ai_addrlen;
 
         freeaddrinfo(res);
         return 0;
@@ -744,15 +740,15 @@ int resolveHostName(const char* host, int family, int tcpTestPort, struct sockad
     if (needsFallbackV4) {
         // Fallback to IPv4-only if we didn't find a working address (see comment above)
         return resolveHostName(host, AF_INET, tcpTestPort, addr, addrLen);
-    }
-    else {
+    } else {
         Limelog("No working addresses found for host: %s\n", host);
         return -1;
     }
 }
 
 #ifdef AF_INET6
-bool isInSubnetV6(struct sockaddr_in6* sin6, const unsigned char* subnet, int prefixLength) {
+
+bool isInSubnetV6(struct sockaddr_in6 *sin6, const unsigned char *subnet, int prefixLength) {
     int i;
 
     for (i = 0; i < prefixLength; i++) {
@@ -764,15 +760,16 @@ bool isInSubnetV6(struct sockaddr_in6* sin6, const unsigned char* subnet, int pr
 
     return true;
 }
+
 #endif
 
-bool isPrivateNetworkAddress(struct sockaddr_storage* address) {
+bool isPrivateNetworkAddress(struct sockaddr_storage *address) {
     if (address->ss_family == AF_INET) {
-        return isPrivateNetworkAddressV4((struct sockaddr_in*)address, false);
+        return isPrivateNetworkAddressV4((struct sockaddr_in *) address, false);
     }
 #ifdef AF_INET6
     else if (address->ss_family == AF_INET6) {
-        struct sockaddr_in6* sin6 = (struct sockaddr_in6*)address;
+        struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *) address;
         static unsigned char linkLocalPrefix[] = {0xfe, 0x80};
         static unsigned char siteLocalPrefix[] = {0xfe, 0xc0};
         static unsigned char uniqueLocalPrefix[] = {0xfc, 0x00};
@@ -795,10 +792,10 @@ bool isPrivateNetworkAddress(struct sockaddr_storage* address) {
     return false;
 }
 
-bool isNat64SynthesizedAddress(struct sockaddr_storage* address) {
+bool isNat64SynthesizedAddress(struct sockaddr_storage *address) {
 #ifdef AF_INET6
     if (address->ss_family == AF_INET6) {
-        struct sockaddr_in6* sin6 = (struct sockaddr_in6*)address;
+        struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *) address;
         struct addrinfo hints, *res, *currentAddr;
         int err;
 
@@ -811,17 +808,16 @@ bool isNat64SynthesizedAddress(struct sockaddr_storage* address) {
         if (err != 0) {
             Limelog("Client is not running in NAT64 environment (%d)\n", err);
             return false;
-        }
-        else if (res == NULL) {
+        } else if (res == NULL) {
             Limelog("getaddrinfo(ipv4only.arpa.) returned success without addresses\n");
             return false;
         }
 
         for (currentAddr = res; currentAddr != NULL; currentAddr = currentAddr->ai_next) {
-            struct sockaddr_in6* candidate6 = (struct sockaddr_in6*)currentAddr->ai_addr;
+            struct sockaddr_in6 *candidate6 = (struct sockaddr_in6 *) currentAddr->ai_addr;
             static const unsigned char wellKnownAddresses[2][4] = {
-                    { 0xC0, 0x00, 0x00, 0xAA }, // 192.0.0.170
-                    { 0xC0, 0x00, 0x00, 0xAB }, // 192.0.0.171
+                    {0xC0, 0x00, 0x00, 0xAA}, // 192.0.0.170
+                    {0xC0, 0x00, 0x00, 0xAB}, // 192.0.0.171
             };
 
             if (candidate6->sin6_family != AF_INET6) {
@@ -886,14 +882,14 @@ bool isNat64SynthesizedAddress(struct sockaddr_storage* address) {
                 //
                 // Now we must check to see if the address we resolved for the remote host actually falls
                 // within the NAT64 range to see if we must restrict ourselves to the IPv4 MTU.
-                if (memcmp(&sin6->sin6_addr.s6_addr[0], &candidate6->sin6_addr.s6_addr[0], prefixLen) == 0 &&
+                if (memcmp(&sin6->sin6_addr.s6_addr[0], &candidate6->sin6_addr.s6_addr[0],
+                           prefixLen) == 0 &&
                     (suffixStart == 16 || memcmp(&sin6->sin6_addr.s6_addr[suffixStart],
                                                  &candidate6->sin6_addr.s6_addr[suffixStart],
                                                  16 - suffixStart) == 0)) {
                     freeaddrinfo(res);
                     return true;
-                }
-                else {
+                } else {
                     // This one didn't match, so let's break out of the loop and try the next AAAA record.
                     break;
                 }
@@ -1038,5 +1034,6 @@ void cleanupPlatformSockets(void) {
 #else
 #endif
 }
+
 #pragma clang diagnostic pop
 #pragma clang diagnostic pop

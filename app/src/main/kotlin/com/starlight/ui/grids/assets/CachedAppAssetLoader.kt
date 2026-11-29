@@ -81,7 +81,7 @@ class CachedAppAssetLoader(
             return
         }
 
-        applicationScope.launch (cacheDispatcher) {
+        applicationScope.launch(cacheDispatcher) {
             if (diskLoader.checkCacheExists(loaderTuple)) {
                 return@launch
             }

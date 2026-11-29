@@ -43,12 +43,13 @@ class DiskAssetLoader(context: Context) {
         val scaledBitmap = ScaledBitmap()
         try {
             ImageDecoder.createSource(file).also { source ->
-                scaledBitmap.bitmap = ImageDecoder.decodeBitmap( source,  headerDecodedListener) . also {
-                    source.decodeBitmap { info, _ ->
-                        scaledBitmap.originalWidth = info.size.width
-                        scaledBitmap.originalHeight = info.size.height
+                scaledBitmap.bitmap =
+                    ImageDecoder.decodeBitmap(source, headerDecodedListener).also {
+                        source.decodeBitmap { info, _ ->
+                            scaledBitmap.originalWidth = info.size.width
+                            scaledBitmap.originalHeight = info.size.height
+                        }
                     }
-                }
                 return scaledBitmap
             }
         } catch (e: Exception) {
@@ -61,8 +62,8 @@ class DiskAssetLoader(context: Context) {
     private val headerDecodedListener = ImageDecoder.OnHeaderDecodedListener { imageDecoder, _, _ ->
         imageDecoder.setTargetSize(STANDARD_ASSET_WIDTH, STANDARD_ASSET_HEIGHT)
         if (isLowRamDevice) {
-        imageDecoder.memorySizePolicy = ImageDecoder.MEMORY_POLICY_LOW_RAM
-    }
+            imageDecoder.memorySizePolicy = ImageDecoder.MEMORY_POLICY_LOW_RAM
+        }
     }
 
     // Helper method to get file
@@ -82,7 +83,10 @@ class DiskAssetLoader(context: Context) {
     }
 
     // Helper method to populate cache with stream
-    fun populateCacheWithStream(loaderTuple: CachedAppAssetLoader.LoaderTuple, input: InputStream?) {
+    fun populateCacheWithStream(
+        loaderTuple: CachedAppAssetLoader.LoaderTuple,
+        input: InputStream?
+    ) {
         var success = false
         try {
             CacheHelper.openCacheFileForOutput(

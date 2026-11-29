@@ -10,12 +10,12 @@
 
 static int currentSeqNumber;
 static char rtspTargetUrl[256];
-static char* sessionIdString;
+static char *sessionIdString;
 static bool hasSessionId;
 static int rtspClientVersion;
 static char urlAddr[URLSAFESTRING_LEN];
 static bool useEnet;
-static char* controlStreamId;
+static char *controlStreamId;
 static bool encryptedRtspEnabled;
 
 static PPLT_CRYPTO_CONTEXT encryptionCtx;
@@ -23,15 +23,14 @@ static PPLT_CRYPTO_CONTEXT decryptionCtx;
 static uint32_t encryptionSequenceNumber;
 
 static SOCKET sock = INVALID_SOCKET;
-static ENetHost* client;
-static ENetPeer* peer;
+static ENetHost *client;
+static ENetPeer *peer;
 
 #define CHAR_TO_INT(x) ((x) - '0')
 #define CHAR_IS_DIGIT(x) ((x) >= '0' && (x) <= '9')
 
 // Create RTSP Option
-static POPTION_ITEM createOptionItem(char* option, char* content)
-{
+static POPTION_ITEM createOptionItem(char *option, char *content) {
     POPTION_ITEM item = malloc(sizeof(*item));
     if (item == NULL) {
         return NULL;
@@ -57,8 +56,7 @@ static POPTION_ITEM createOptionItem(char* option, char* content)
 }
 
 // Add an option to the RTSP Message
-static bool addOption(PRTSP_MESSAGE msg, char* option, char* content)
-{
+static bool addOption(PRTSP_MESSAGE msg, char *option, char *content) {
     POPTION_ITEM item = createOptionItem(option, content);
     if (item == NULL) {
         return false;
@@ -71,8 +69,7 @@ static bool addOption(PRTSP_MESSAGE msg, char* option, char* content)
 }
 
 // Create an RTSP Request
-static bool initializeRtspRequest(PRTSP_MESSAGE msg, char* command, char* target)
-{
+static bool initializeRtspRequest(PRTSP_MESSAGE msg, char *command, char *target) {
     char sequenceNumberStr[16];
     char clientVersionStr[16];
 
@@ -100,23 +97,22 @@ typedef struct ENC_RTSP_HEADER {
     uint8_t tag[16];
 } ENC_RTSP_HEADER, *PENC_RTSP_HEADER;
 
-static char* sealRtspMessage(PRTSP_MESSAGE request, int* messageLen) {
-    char* serializedMessage;
+static char *sealRtspMessage(PRTSP_MESSAGE request, int *messageLen) {
+    char *serializedMessage;
     PENC_RTSP_HEADER encryptedMessage;
     int plaintextLen;
     bool success;
-    uint8_t iv[12] = { 0 };
+    uint8_t iv[12] = {0};
 
     serializedMessage = serializeRtspMessage(request, &plaintextLen);
     if (serializedMessage == NULL) {
         return NULL;
-    }
-    else if (!encryptedRtspEnabled) {
+    } else if (!encryptedRtspEnabled) {
         *messageLen = plaintextLen;
         return serializedMessage;
     }
 
-    encryptedMessage = (PENC_RTSP_HEADER)malloc(sizeof(ENC_RTSP_HEADER) + plaintextLen);
+    encryptedMessage = (PENC_RTSP_HEADER) malloc(sizeof(ENC_RTSP_HEADER) + plaintextLen);
     if (encryptedMessage == NULL) {
         free(serializedMessage);
         return NULL;
@@ -124,24 +120,25 @@ static char* sealRtspMessage(PRTSP_MESSAGE request, int* messageLen) {
 
     // Populate the IV in little endian byte order
     encryptionSequenceNumber++;
-    iv[3] = (uint8_t)(encryptionSequenceNumber >> 24);
-    iv[2] = (uint8_t)(encryptionSequenceNumber >> 16);
-    iv[1] = (uint8_t)(encryptionSequenceNumber >> 8);
-    iv[0] = (uint8_t)(encryptionSequenceNumber >> 0);
+    iv[3] = (uint8_t) (encryptionSequenceNumber >> 24);
+    iv[2] = (uint8_t) (encryptionSequenceNumber >> 16);
+    iv[1] = (uint8_t) (encryptionSequenceNumber >> 8);
+    iv[0] = (uint8_t) (encryptionSequenceNumber >> 0);
 
     // Set high bytes to something unique to ensure no IV collisions
-    iv[10] = (uint8_t)'C'; // Client originated
-    iv[11] = (uint8_t)'R'; // RTSP stream
+    iv[10] = (uint8_t) 'C'; // Client originated
+    iv[11] = (uint8_t) 'R'; // RTSP stream
 
     encryptedMessage->typeAndLength = BE32(ENCRYPTED_RTSP_BIT | plaintextLen);
     encryptedMessage->sequenceNumber = BE32(encryptionSequenceNumber);
 
     success = PltEncryptMessage(encryptionCtx, ALGORITHM_AES_GCM, 0,
-                                (uint8_t*)StreamConfig.remoteInputAesKey, sizeof(StreamConfig.remoteInputAesKey),
+                                (uint8_t *) StreamConfig.remoteInputAesKey,
+                                sizeof(StreamConfig.remoteInputAesKey),
                                 iv, sizeof(iv),
                                 encryptedMessage->tag, sizeof(encryptedMessage->tag),
-                                (uint8_t*)serializedMessage, plaintextLen,
-                                (uint8_t*)(encryptedMessage + 1), messageLen);
+                                (uint8_t *) serializedMessage, plaintextLen,
+                                (uint8_t *) (encryptedMessage + 1), messageLen);
     free(serializedMessage);
 
     if (!success) {
@@ -152,11 +149,11 @@ static char* sealRtspMessage(PRTSP_MESSAGE request, int* messageLen) {
     // The size returned from PltEncryptMessage() is the payload only
     *messageLen += sizeof(ENC_RTSP_HEADER);
 
-    return (char*)encryptedMessage;
+    return (char *) encryptedMessage;
 }
 
-static bool unsealRtspMessage(char* rawMessage, int rawMessageLen, PRTSP_MESSAGE response) {
-    char* decryptedMessage;
+static bool unsealRtspMessage(char *rawMessage, int rawMessageLen, PRTSP_MESSAGE response) {
+    char *decryptedMessage;
     int decryptedMessageLen;
     bool success;
 
@@ -171,14 +168,14 @@ static bool unsealRtspMessage(char* rawMessage, int rawMessageLen, PRTSP_MESSAGE
         uint32_t seq;
         uint32_t typeAndLen;
         uint32_t len;
-        uint8_t iv[12] = { 0 };
+        uint8_t iv[12] = {0};
 
-        if (rawMessageLen <= (int)sizeof(ENC_RTSP_HEADER)) {
+        if (rawMessageLen <= (int) sizeof(ENC_RTSP_HEADER)) {
             Limelog("RTSP encrypted header too small\n");
             return false;
         }
 
-        encryptedMessage = (PENC_RTSP_HEADER)rawMessage;
+        encryptedMessage = (PENC_RTSP_HEADER) rawMessage;
         typeAndLen = BE32(encryptedMessage->typeAndLength);
 
         if (!(typeAndLen & ENCRYPTED_RTSP_BIT)) {
@@ -187,53 +184,51 @@ static bool unsealRtspMessage(char* rawMessage, int rawMessageLen, PRTSP_MESSAGE
         }
 
         len = typeAndLen & ~ENCRYPTED_RTSP_BIT;
-        if (len + sizeof(ENC_RTSP_HEADER) > (uint32_t)rawMessageLen) {
+        if (len + sizeof(ENC_RTSP_HEADER) > (uint32_t) rawMessageLen) {
             Limelog("Rejecting partial encrypted RTSP message\n");
             return false;
-        }
-        else if (len + sizeof(ENC_RTSP_HEADER) < (uint32_t)rawMessageLen) {
+        } else if (len + sizeof(ENC_RTSP_HEADER) < (uint32_t) rawMessageLen) {
             Limelog("Rejecting encrypted RTSP message with excess data\n");
             return false;
         }
 
         // Populate the IV in little endian byte order
         seq = BE32(encryptedMessage->sequenceNumber);
-        iv[3] = (uint8_t)(seq >> 24);
-        iv[2] = (uint8_t)(seq >> 16);
-        iv[1] = (uint8_t)(seq >> 8);
-        iv[0] = (uint8_t)(seq >> 0);
+        iv[3] = (uint8_t) (seq >> 24);
+        iv[2] = (uint8_t) (seq >> 16);
+        iv[1] = (uint8_t) (seq >> 8);
+        iv[0] = (uint8_t) (seq >> 0);
 
         // Set high bytes to something unique to ensure no IV collisions
-        iv[10] = (uint8_t)'H'; // Host originated
-        iv[11] = (uint8_t)'R'; // RTSP stream
+        iv[10] = (uint8_t) 'H'; // Host originated
+        iv[11] = (uint8_t) 'R'; // RTSP stream
 
         decryptedMessageLen = rawMessageLen - sizeof(ENC_RTSP_HEADER);
-        decryptedMessage = (char*)malloc(decryptedMessageLen);
+        decryptedMessage = (char *) malloc(decryptedMessageLen);
         if (decryptedMessage == NULL) {
             return false;
         }
 
         success = PltDecryptMessage(decryptionCtx, ALGORITHM_AES_GCM, 0,
-                                    (uint8_t*)StreamConfig.remoteInputAesKey, sizeof(StreamConfig.remoteInputAesKey),
+                                    (uint8_t *) StreamConfig.remoteInputAesKey,
+                                    sizeof(StreamConfig.remoteInputAesKey),
                                     iv, sizeof(iv),
                                     encryptedMessage->tag, sizeof(encryptedMessage->tag),
-                                    (uint8_t*)(encryptedMessage + 1), decryptedMessageLen,
-                                    (uint8_t*)decryptedMessage, &decryptedMessageLen);
+                                    (uint8_t *) (encryptedMessage + 1), decryptedMessageLen,
+                                    (uint8_t *) decryptedMessage, &decryptedMessageLen);
         if (!success) {
             Limelog("Failed to decrypt RTSP response\n");
             free(decryptedMessage);
             return false;
         }
-    }
-    else {
+    } else {
         decryptedMessage = rawMessage;
         decryptedMessageLen = rawMessageLen;
     }
 
     if (parseRtspMessage(response, decryptedMessage, decryptedMessageLen) == RTSP_ERROR_SUCCESS) {
         success = true;
-    }
-    else {
+    } else {
         Limelog("Failed to parse RTSP response\n");
         success = false;
     }
@@ -246,16 +241,18 @@ static bool unsealRtspMessage(char* rawMessage, int rawMessageLen, PRTSP_MESSAGE
 }
 
 // Send RTSP message and get response over ENet
-static bool transactRtspMessageEnet(PRTSP_MESSAGE request, PRTSP_MESSAGE response, bool expectingPayload, int* error) {
+static bool
+transactRtspMessageEnet(PRTSP_MESSAGE request, PRTSP_MESSAGE response, bool expectingPayload,
+                        int *error) {
     ENetEvent event;
-    char* serializedMessage;
+    char *serializedMessage;
     int messageLen;
     int offset;
-    ENetPacket* packet;
-    char* payload;
+    ENetPacket *packet;
+    char *payload;
     int payloadLength;
     bool ret;
-    char* responseBuffer;
+    char *responseBuffer;
 
     // RTSP encryption is not supported using ENet due to our special handling
     // of the payload below. Modern versions of Sunshine use TCP for RTSP.
@@ -340,7 +337,7 @@ static bool transactRtspMessageEnet(PRTSP_MESSAGE request, PRTSP_MESSAGE respons
             goto Exit;
         }
 
-        if ((size_t)offset + event.packet->dataLength > MAX_RTSP_RESPONSE_SIZE) {
+        if ((size_t) offset + event.packet->dataLength > MAX_RTSP_RESPONSE_SIZE) {
             Limelog("RTSP response exceeded maximum allowed size\n");
             enet_packet_destroy(event.packet);
             goto Exit;
@@ -362,8 +359,7 @@ static bool transactRtspMessageEnet(PRTSP_MESSAGE request, PRTSP_MESSAGE respons
     if (parseRtspMessage(response, responseBuffer, offset) == RTSP_ERROR_SUCCESS) {
         // Successfully parsed response
         ret = true;
-    }
-    else {
+    } else {
         Limelog("Failed to parse RTSP response\n");
     }
 
@@ -386,13 +382,13 @@ static bool transactRtspMessageEnet(PRTSP_MESSAGE request, PRTSP_MESSAGE respons
 }
 
 // Send RTSP message and get response over TCP
-static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response, int* error) {
+static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response, int *error) {
     SOCK_RET err;
     bool ret;
     int offset;
-    char* serializedMessage = NULL;
+    char *serializedMessage = NULL;
     int messageLen;
-    char* responseBuffer;
+    char *responseBuffer;
     int responseBufferSize;
     int connectRetries;
 
@@ -412,17 +408,16 @@ static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response
             if (*error == ECONNREFUSED) {
                 // Try again after 500 ms on ECONNREFUSED
                 PltSleepMs(RTSP_RETRY_DELAY_MS);
-            }
-            else {
+            } else {
                 // Fail if we get some other error
                 break;
             }
-        }
-        else {
+        } else {
             // We successfully connected
             break;
         }
-    } while (connectRetries++ < (RTSP_CONNECT_TIMEOUT_SEC * 1000) / RTSP_RETRY_DELAY_MS && !ConnectionInterrupted);
+    } while (connectRetries++ < (RTSP_CONNECT_TIMEOUT_SEC * 1000) / RTSP_RETRY_DELAY_MS &&
+             !ConnectionInterrupted);
     if (sock == INVALID_SOCKET) {
         return ret;
     }
@@ -451,7 +446,7 @@ static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response
         struct pollfd pfd;
 
         if (offset >= responseBufferSize) {
-            if ((size_t)offset >= MAX_RTSP_RESPONSE_SIZE) {
+            if ((size_t) offset >= MAX_RTSP_RESPONSE_SIZE) {
                 *error = EMSGSIZE;
                 Limelog("RTSP response exceeded maximum allowed size\n");
                 goto Exit;
@@ -473,8 +468,7 @@ static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response
             *error = ETIMEDOUT;
             Limelog("RTSP request timed out\n");
             goto Exit;
-        }
-        else if (err < 0) {
+        } else if (err < 0) {
             *error = LastSocketError();
             Limelog("Failed to wait for RTSP response: %d\n", *error);
             goto Exit;
@@ -486,13 +480,11 @@ static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response
             *error = LastSocketError();
             Limelog("Failed to read RTSP response: %d\n", *error);
             goto Exit;
-        }
-        else if (err == 0) {
+        } else if (err == 0) {
             // Done reading
             break;
-        }
-        else {
-            if ((size_t)offset + err > MAX_RTSP_RESPONSE_SIZE) {
+        } else {
+            if ((size_t) offset + err > MAX_RTSP_RESPONSE_SIZE) {
                 *error = EMSGSIZE;
                 Limelog("RTSP response exceeded maximum allowed size\n");
                 goto Exit;
@@ -519,7 +511,9 @@ static bool transactRtspMessageTcp(PRTSP_MESSAGE request, PRTSP_MESSAGE response
     return ret;
 }
 
-static bool transactRtspMessage(PRTSP_MESSAGE request, PRTSP_MESSAGE response, bool expectingPayload, int* error) {
+static bool
+transactRtspMessage(PRTSP_MESSAGE request, PRTSP_MESSAGE response, bool expectingPayload,
+                    int *error) {
     if (ConnectionInterrupted) {
         *error = -1;
         return false;
@@ -527,14 +521,13 @@ static bool transactRtspMessage(PRTSP_MESSAGE request, PRTSP_MESSAGE response, b
 
     if (useEnet) {
         return transactRtspMessageEnet(request, response, expectingPayload, error);
-    }
-    else {
+    } else {
         return transactRtspMessageTcp(request, response, error);
     }
 }
 
 // Send RTSP OPTIONS request
-static bool requestOptions(PRTSP_MESSAGE response, int* error) {
+static bool requestOptions(PRTSP_MESSAGE response, int *error) {
     RTSP_MESSAGE request;
     bool ret;
 
@@ -550,7 +543,7 @@ static bool requestOptions(PRTSP_MESSAGE response, int* error) {
 }
 
 // Send RTSP DESCRIBE request
-static bool requestDescribe(PRTSP_MESSAGE response, int* error) {
+static bool requestDescribe(PRTSP_MESSAGE response, int *error) {
     RTSP_MESSAGE request;
     bool ret;
 
@@ -563,8 +556,7 @@ static bool requestDescribe(PRTSP_MESSAGE response, int* error) {
             addOption(&request, "If-Modified-Since",
                       "Thu, 01 Jan 1970 00:00:00 GMT")) {
             ret = transactRtspMessage(&request, response, true, error);
-        }
-        else {
+        } else {
             ret = false;
         }
         freeMessage(&request);
@@ -574,10 +566,10 @@ static bool requestDescribe(PRTSP_MESSAGE response, int* error) {
 }
 
 // Send RTSP SETUP request
-static bool setupStream(PRTSP_MESSAGE response, char* target, int* error) {
+static bool setupStream(PRTSP_MESSAGE response, char *target, int *error) {
     RTSP_MESSAGE request;
     bool ret;
-    char* transportValue;
+    char *transportValue;
 
     *error = -1;
 
@@ -595,8 +587,7 @@ static bool setupStream(PRTSP_MESSAGE response, char* target, int* error) {
             // we need to give it some port to successfully complete the
             // handshake process.
             transportValue = "unicast;X-GS-ClientPort=50000-50001";
-        }
-        else {
+        } else {
             transportValue = " ";
         }
 
@@ -604,8 +595,7 @@ static bool setupStream(PRTSP_MESSAGE response, char* target, int* error) {
             addOption(&request, "If-Modified-Since",
                       "Thu, 01 Jan 1970 00:00:00 GMT")) {
             ret = transactRtspMessage(&request, response, false, error);
-        }
-        else {
+        } else {
             ret = false;
         }
 
@@ -617,7 +607,7 @@ static bool setupStream(PRTSP_MESSAGE response, char* target, int* error) {
 }
 
 // Send RTSP PLAY request
-static bool playStream(PRTSP_MESSAGE response, char* target, int* error) {
+static bool playStream(PRTSP_MESSAGE response, char *target, int *error) {
     RTSP_MESSAGE request;
     bool ret;
 
@@ -627,8 +617,7 @@ static bool playStream(PRTSP_MESSAGE response, char* target, int* error) {
     if (ret != 0) {
         if (addOption(&request, "Session", sessionIdString)) {
             ret = transactRtspMessage(&request, response, false, error);
-        }
-        else {
+        } else {
             ret = false;
         }
         freeMessage(&request);
@@ -638,7 +627,7 @@ static bool playStream(PRTSP_MESSAGE response, char* target, int* error) {
 }
 
 // Send RTSP ANNOUNCE message
-static bool sendVideoAnnounce(PRTSP_MESSAGE response, int* error) {
+static bool sendVideoAnnounce(PRTSP_MESSAGE response, int *error) {
     RTSP_MESSAGE request;
     bool ret;
     int payloadLength;
@@ -647,7 +636,8 @@ static bool sendVideoAnnounce(PRTSP_MESSAGE response, int* error) {
     *error = -1;
 
     ret = initializeRtspRequest(&request, "ANNOUNCE",
-                                APP_VERSION_AT_LEAST(7, 1, 431) ? controlStreamId : "streamid=video");
+                                APP_VERSION_AT_LEAST(7, 1, 431) ? controlStreamId
+                                                                : "streamid=video");
     if (ret) {
         ret = false;
 
@@ -677,7 +667,8 @@ static bool sendVideoAnnounce(PRTSP_MESSAGE response, int* error) {
     return ret;
 }
 
-static int parseOpusConfigFromParamString(char* paramStr, int channelCount, POPUS_MULTISTREAM_CONFIGURATION opusConfig) {
+static int parseOpusConfigFromParamString(char *paramStr, int channelCount,
+                                          POPUS_MULTISTREAM_CONFIGURATION opusConfig) {
     int i;
 
     if (channelCount > AUDIO_CONFIGURATION_MAX_CHANNEL_COUNT) {
@@ -718,9 +709,9 @@ static int parseOpusConfigFromParamString(char* paramStr, int channelCount, POPU
 
 // Parse the server port from the Transport header
 // Example: unicast;server_port=48000-48001;source=192.168.35.177
-static bool parseServerPortFromTransport(PRTSP_MESSAGE response, uint16_t* port) {
-    char* transport;
-    char* portStart;
+static bool parseServerPortFromTransport(PRTSP_MESSAGE response, uint16_t *port) {
+    char *transport;
+    char *portStart;
 
     transport = getOptionContent(response->options, "Transport");
     if (transport == NULL) {
@@ -742,7 +733,7 @@ static bool parseServerPortFromTransport(PRTSP_MESSAGE response, uint16_t* port)
         return false;
     }
 
-    *port = (uint16_t)rawPort;
+    *port = (uint16_t) rawPort;
     return true;
 }
 
@@ -762,10 +753,9 @@ static int parseOpusConfigurations(PRTSP_MESSAGE response) {
         NormalQualityOpusConfig.coupledStreams = 1;
         NormalQualityOpusConfig.mapping[0] = 0;
         NormalQualityOpusConfig.mapping[1] = 1;
-    }
-    else {
+    } else {
         char paramsPrefix[128];
-        char* paramStart;
+        char *paramStart;
         int err;
         int channelCount;
 
@@ -779,7 +769,8 @@ static int parseOpusConfigurations(PRTSP_MESSAGE response) {
             paramStart += strlen(paramsPrefix);
 
             // Parse the normal quality Opus config
-            err = parseOpusConfigFromParamString(paramStart, channelCount, &NormalQualityOpusConfig);
+            err = parseOpusConfigFromParamString(paramStart, channelCount,
+                                                 &NormalQualityOpusConfig);
             if (err != 0) {
                 LC_ASSERT(err == 0);
                 return err;
@@ -808,7 +799,8 @@ static int parseOpusConfigurations(PRTSP_MESSAGE response) {
                 paramStart += strlen(paramsPrefix);
 
                 // Parse the high quality Opus config
-                err = parseOpusConfigFromParamString(paramStart, channelCount, &HighQualityOpusConfig);
+                err = parseOpusConfigFromParamString(paramStart, channelCount,
+                                                     &HighQualityOpusConfig);
                 if (err != 0) {
                     LC_ASSERT(err == 0);
                     return err;
@@ -817,8 +809,7 @@ static int parseOpusConfigurations(PRTSP_MESSAGE response) {
                 // We can request high quality audio
                 HighQualitySurroundSupported = true;
             }
-        }
-        else {
+        } else {
             Limelog("No surround parameters found for channel count: %d\n", channelCount);
 
             // It's unknown whether all GFE versions that supported surround sound included these
@@ -838,8 +829,7 @@ static int parseOpusConfigurations(PRTSP_MESSAGE response) {
                 NormalQualityOpusConfig.mapping[3] = 5;
                 NormalQualityOpusConfig.mapping[4] = 2;
                 NormalQualityOpusConfig.mapping[5] = 3;
-            }
-            else {
+            } else {
                 // We don't have a hardcoded fallback mapping, so we have no choice but to fail.
                 return -4;
             }
@@ -849,11 +839,12 @@ static int parseOpusConfigurations(PRTSP_MESSAGE response) {
     return 0;
 }
 
-static bool parseUrlAddrFromRtspUrlString(const char* rtspUrlString, char* destination, size_t destinationLength) {
-    char* rtspUrlScratchBuffer;
-    char* portSeparator;
-    char* v6EscapeEndChar;
-    char* urlPathSeparator;
+static bool parseUrlAddrFromRtspUrlString(const char *rtspUrlString, char *destination,
+                                          size_t destinationLength) {
+    char *rtspUrlScratchBuffer;
+    char *portSeparator;
+    char *v6EscapeEndChar;
+    char *urlPathSeparator;
     int prefixLen;
 
     // Create a copy that we can modify
@@ -868,7 +859,9 @@ static bool parseUrlAddrFromRtspUrlString(const char* rtspUrlString, char* desti
     v6EscapeEndChar = strchr(rtspUrlScratchBuffer, ']');
 
     // Count the prefix length to skip past the initial rtsp:// or rtspru:// part
-    for (prefixLen = 2; rtspUrlScratchBuffer[prefixLen - 2] != 0 && (rtspUrlScratchBuffer[prefixLen - 2] != '/' || rtspUrlScratchBuffer[prefixLen - 1] != '/'); prefixLen++);
+    for (prefixLen = 2; rtspUrlScratchBuffer[prefixLen - 2] != 0 &&
+                        (rtspUrlScratchBuffer[prefixLen - 2] != '/' ||
+                         rtspUrlScratchBuffer[prefixLen - 1] != '/'); prefixLen++);
 
     // If we hit the end of the string prior to parsing the prefix, we cannot proceed
     if (rtspUrlScratchBuffer[prefixLen - 2] == 0) {
@@ -883,12 +876,10 @@ static bool parseUrlAddrFromRtspUrlString(const char* rtspUrlString, char* desti
     if (v6EscapeEndChar) {
         // Terminate the string at the next character
         *(v6EscapeEndChar + 1) = 0;
-    }
-    else if (portSeparator) {
+    } else if (portSeparator) {
         // Terminate the string prior to the port separator
         *portSeparator = 0;
-    }
-    else if (urlPathSeparator) {
+    } else if (urlPathSeparator) {
         // Terminate the string prior to the path separator
         *urlPathSeparator = 0;
     }
@@ -904,15 +895,15 @@ static bool parseUrlAddrFromRtspUrlString(const char* rtspUrlString, char* desti
 
 // SDP attributes are in the form:
 // a=x-nv-bwe.bwuSafeZoneLowLimit:70\r\n
-bool parseSdpAttributeToUInt(const char* payload, const char* name, uint32_t* val) {
+bool parseSdpAttributeToUInt(const char *payload, const char *name, uint32_t *val) {
     // Find the entry for the specified attribute name
-    char* attribute = strstr(payload, name);
+    char *attribute = strstr(payload, name);
     if (!attribute) {
         return false;
     }
 
     // Locate the start of the value
-    char* valst = strstr(attribute, ":");
+    char *valst = strstr(attribute, ":");
     if (!valst) {
         return false;
     }
@@ -923,15 +914,15 @@ bool parseSdpAttributeToUInt(const char* payload, const char* name, uint32_t* va
     return true;
 }
 
-bool parseSdpAttributeToInt(const char* payload, const char* name, int* val) {
+bool parseSdpAttributeToInt(const char *payload, const char *name, int *val) {
     // Find the entry for the specified attribute name
-    char* attribute = strstr(payload, name);
+    char *attribute = strstr(payload, name);
     if (!attribute) {
         return false;
     }
 
     // Locate the start of the value
-    char* valst = strstr(attribute, ":");
+    char *valst = strstr(attribute, ":");
     if (!valst) {
         return false;
     }
@@ -952,9 +943,11 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
     useEnet = (AppVersionQuad[0] >= 5) && (AppVersionQuad[0] <= 7) && (AppVersionQuad[2] < 404);
     currentSeqNumber = 1;
     hasSessionId = false;
-    controlStreamId = APP_VERSION_AT_LEAST(7, 1, 431) ? "streamid=control/13/0" : "streamid=control/1/0";
+    controlStreamId = APP_VERSION_AT_LEAST(7, 1, 431) ? "streamid=control/13/0"
+                                                      : "streamid=control/1/0";
     AudioEncryptionEnabled = false;
-    encryptedRtspEnabled = serverInfo->rtspSessionUrl && strstr(serverInfo->rtspSessionUrl, "rtspenc://");
+    encryptedRtspEnabled =
+            serverInfo->rtspSessionUrl && strstr(serverInfo->rtspSessionUrl, "rtspenc://");
     encryptionCtx = PltCreateCryptoContext();
     decryptionCtx = PltCreateCryptoContext();
 
@@ -969,24 +962,26 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
     // 3. The stream is either local or not surround sound (to prevent MTU issues over the Internet)
     LC_ASSERT(StreamConfig.streamingRemotely != AUTO);
     if (StreamConfig.bitrate >= HIGH_AUDIO_BITRATE_THRESHOLD &&
-            (AudioCallbacks.capabilities & CAPABILITY_SLOW_OPUS_DECODER) == 0 &&
-            (StreamConfig.streamingRemotely != REMOTE || CHANNEL_COUNT_FROM_AUDIO_CONFIGURATION(StreamConfig.audioConfiguration) <= 2)) {
+        (AudioCallbacks.capabilities & CAPABILITY_SLOW_OPUS_DECODER) == 0 &&
+        (StreamConfig.streamingRemotely != REMOTE ||
+         CHANNEL_COUNT_FROM_AUDIO_CONFIGURATION(StreamConfig.audioConfiguration) <= 2)) {
         // If we have an RTSP URL string and it was successfully parsed and copied, use that string
         if (serverInfo->rtspSessionUrl == NULL ||
-                !parseUrlAddrFromRtspUrlString(serverInfo->rtspSessionUrl, urlAddr, sizeof(urlAddr)) ||
-                !PltSafeStrcpy(rtspTargetUrl, sizeof(rtspTargetUrl), serverInfo->rtspSessionUrl)) {
+            !parseUrlAddrFromRtspUrlString(serverInfo->rtspSessionUrl, urlAddr, sizeof(urlAddr)) ||
+            !PltSafeStrcpy(rtspTargetUrl, sizeof(rtspTargetUrl), serverInfo->rtspSessionUrl)) {
             // If an RTSP URL string was not provided or failed to parse, we will construct one now as best we can.
             //
             // NB: If the remote address is not a LAN address, the host will likely not enable high quality
             // audio since it only does that for local streaming normally. We can avoid this limitation,
             // but only if the caller gave us the RTSP session URL that it received from the host during launch.
             addrToUrlSafeString(&RemoteAddr, urlAddr, sizeof(urlAddr));
-            snprintf(rtspTargetUrl, sizeof(rtspTargetUrl), "rtsp%s://%s:%u", useEnet ? "ru" : "", urlAddr, RtspPortNumber);
+            snprintf(rtspTargetUrl, sizeof(rtspTargetUrl), "rtsp%s://%s:%u", useEnet ? "ru" : "",
+                     urlAddr, RtspPortNumber);
         }
-    }
-    else {
+    } else {
         PltSafeStrcpy(urlAddr, sizeof(urlAddr), "0.0.0.0");
-        snprintf(rtspTargetUrl, sizeof(rtspTargetUrl), "rtsp%s://%s:%u", useEnet ? "ru" : "", urlAddr, RtspPortNumber);
+        snprintf(rtspTargetUrl, sizeof(rtspTargetUrl), "rtsp%s://%s:%u", useEnet ? "ru" : "",
+                 urlAddr, RtspPortNumber);
     }
 
     switch (AppVersionQuad[0]) {
@@ -1014,7 +1009,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
         ENetAddress address;
         ENetEvent event;
 
-        enet_address_set_address(&address, (struct sockaddr *)&RemoteAddr, AddrLen);
+        enet_address_set_address(&address, (struct sockaddr *) &RemoteAddr, AddrLen);
         enet_address_set_port(&address, RtspPortNumber);
 
         // Create a client that can use 1 outgoing connection and 1 channel
@@ -1034,7 +1029,8 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
         // Wait for the connect to complete
         if (serviceEnetHost(client, &event, RTSP_CONNECT_TIMEOUT_SEC * 1000) <= 0 ||
             event.type != ENET_EVENT_TYPE_CONNECT) {
-            Limelog("RTSP: Failed to connect to UDP port %u: error %d\n", RtspPortNumber, LastSocketFail());
+            Limelog("RTSP: Failed to connect to UDP port %u: error %d\n", RtspPortNumber,
+                    LastSocketFail());
             enet_peer_reset(peer);
             peer = NULL;
             enet_host_destroy(client);
@@ -1089,45 +1085,45 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
             goto Exit;
         }
 
-        if ((StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_AV1) && strstr(response.payload, "AV1/90000")) {
-            if ((serverInfo->serverCodecModeSupport & SCM_AV1_HIGH10_444) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_AV1_HIGH10_444)) {
+        if ((StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_AV1) &&
+            strstr(response.payload, "AV1/90000")) {
+            if ((serverInfo->serverCodecModeSupport & SCM_AV1_HIGH10_444) &&
+                (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_AV1_HIGH10_444)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_AV1_HIGH10_444;
-            }
-            else if ((serverInfo->serverCodecModeSupport & SCM_AV1_MAIN10) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_AV1_MAIN10)) {
+            } else if ((serverInfo->serverCodecModeSupport & SCM_AV1_MAIN10) &&
+                       (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_AV1_MAIN10)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_AV1_MAIN10;
-            }
-            else if ((serverInfo->serverCodecModeSupport & SCM_AV1_HIGH8_444) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_AV1_HIGH8_444)) {
+            } else if ((serverInfo->serverCodecModeSupport & SCM_AV1_HIGH8_444) &&
+                       (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_AV1_HIGH8_444)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_AV1_HIGH8_444;
-            }
-            else {
+            } else {
                 NegotiatedVideoFormat = VIDEO_FORMAT_AV1_MAIN8;
             }
-        }
-        else if ((StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_H265) && strstr(response.payload, "sprop-parameter-sets=AAAAAU")) {
+        } else if ((StreamConfig.supportedVideoFormats & VIDEO_FORMAT_MASK_H265) &&
+                   strstr(response.payload, "sprop-parameter-sets=AAAAAU")) {
             // The RTSP DESCRIBE reply will contain a collection of SDP media attributes that
             // describe the various supported video stream formats and include the SPS, PPS,
             // and VPS (if applicable). We will use this information to determine whether the
             // server can support HEVC. For some reason, they still set the MIME type of the HEVC
             // format to H264, so we can't just look for the HEVC MIME type. What we'll do instead is
             // look for the base 64 encoded VPS NALU prefix that is unique to the HEVC bitstream.
-            if ((serverInfo->serverCodecModeSupport & SCM_HEVC_REXT10_444) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H265_REXT10_444)) {
+            if ((serverInfo->serverCodecModeSupport & SCM_HEVC_REXT10_444) &&
+                (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H265_REXT10_444)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_H265_REXT10_444;
-            }
-            else if ((serverInfo->serverCodecModeSupport & SCM_HEVC_MAIN10) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H265_MAIN10)) {
+            } else if ((serverInfo->serverCodecModeSupport & SCM_HEVC_MAIN10) &&
+                       (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H265_MAIN10)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_H265_MAIN10;
-            }
-            else if ((serverInfo->serverCodecModeSupport & SCM_HEVC_REXT8_444) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H265_REXT8_444)) {
+            } else if ((serverInfo->serverCodecModeSupport & SCM_HEVC_REXT8_444) &&
+                       (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H265_REXT8_444)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_H265_REXT8_444;
-            }
-            else {
+            } else {
                 NegotiatedVideoFormat = VIDEO_FORMAT_H265;
             }
-        }
-        else {
-            if ((serverInfo->serverCodecModeSupport & SCM_H264_HIGH8_444) && (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H264_HIGH8_444)) {
+        } else {
+            if ((serverInfo->serverCodecModeSupport & SCM_H264_HIGH8_444) &&
+                (StreamConfig.supportedVideoFormats & VIDEO_FORMAT_H264_HIGH8_444)) {
                 NegotiatedVideoFormat = VIDEO_FORMAT_H264_HIGH8_444;
-            }
-            else {
+            } else {
                 NegotiatedVideoFormat = VIDEO_FORMAT_H264;
             }
 
@@ -1138,21 +1134,25 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
         }
 
         // Look for the SDP attribute that indicates we're dealing with a server that supports RFI
-        ReferenceFrameInvalidationSupported = strstr(response.payload, "x-nv-video[0].refPicInvalidation") != NULL;
+        ReferenceFrameInvalidationSupported =
+                strstr(response.payload, "x-nv-video[0].refPicInvalidation") != NULL;
         if (!ReferenceFrameInvalidationSupported) {
             Limelog("Reference frame invalidation is not supported by this host\n");
         }
 
         // Look for the Sunshine feature flags in the SDP attributes
-        if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.featureFlags", &SunshineFeatureFlags)) {
+        if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.featureFlags",
+                                     &SunshineFeatureFlags)) {
             SunshineFeatureFlags = 0;
         }
 
         // Look for the Sunshine encryption flags in the SDP attributes
-        if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.encryptionSupported", &EncryptionFeaturesSupported)) {
+        if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.encryptionSupported",
+                                     &EncryptionFeaturesSupported)) {
             EncryptionFeaturesSupported = 0;
         }
-        if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.encryptionRequested", &EncryptionFeaturesRequested)) {
+        if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.encryptionRequested",
+                                     &EncryptionFeaturesRequested)) {
             EncryptionFeaturesRequested = 0;
         }
         EncryptionFeaturesEnabled = 0;
@@ -1168,11 +1168,11 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
 
     {
         RTSP_MESSAGE response;
-        char* sessionId;
-        char* pingPayload;
-        char* sessionToken;
+        char *sessionId;
+        char *pingPayload;
+        char *sessionToken;
         int error = -1;
-        char* strtokCtx = NULL;
+        char *strtokCtx = NULL;
 
         if (!setupStream(&response,
                          AppVersionQuad[0] >= 5 ? "streamid=audio/0/0" : "streamid=audio",
@@ -1196,8 +1196,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
             AudioPortNumber = 48000;
 
             Limelog("Audio port: %u (RTSP parsing failed)\n", AudioPortNumber);
-        }
-        else {
+        } else {
             Limelog("Audio port: %u\n", AudioPortNumber);
         }
 
@@ -1249,7 +1248,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
     {
         RTSP_MESSAGE response;
         int error = -1;
-        char* pingPayload;
+        char *pingPayload;
 
         if (!setupStream(&response,
                          AppVersionQuad[0] >= 5 ? "streamid=video/0/0" : "streamid=video",
@@ -1280,8 +1279,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
             VideoPortNumber = 47998;
 
             Limelog("Video port: %u (RTSP parsing failed)\n", VideoPortNumber);
-        }
-        else {
+        } else {
             Limelog("Video port: %u\n", VideoPortNumber);
         }
 
@@ -1291,7 +1289,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
     if (AppVersionQuad[0] >= 5) {
         RTSP_MESSAGE response;
         int error = -1;
-        char* connectData;
+        char *connectData;
 
         if (!setupStream(&response,
                          controlStreamId,
@@ -1311,9 +1309,8 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
         // Parse the Sunshine control connect data extension if present
         connectData = getOptionContent(response.options, "X-SS-Connect-Data");
         if (connectData != NULL) {
-            ControlConnectData = (uint32_t)strtoul(connectData, NULL, 0);
-        }
-        else {
+            ControlConnectData = (uint32_t) strtoul(connectData, NULL, 0);
+        } else {
             ControlConnectData = 0;
         }
 
@@ -1324,8 +1321,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
             ControlPortNumber = 47999;
 
             Limelog("Control port: %u (RTSP parsing failed)\n", ControlPortNumber);
-        }
-        else {
+        } else {
             Limelog("Control port: %u\n", ControlPortNumber);
         }
 
@@ -1371,8 +1367,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
         }
 
         freeMessage(&response);
-    }
-    else {
+    } else {
         {
             RTSP_MESSAGE response;
             int error = -1;
@@ -1442,4 +1437,5 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
 
     return ret;
 }
+
 #pragma clang diagnostic pop

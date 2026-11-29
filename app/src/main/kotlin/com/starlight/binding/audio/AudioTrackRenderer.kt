@@ -20,7 +20,7 @@ import kotlin.math.max
  * Created by Kevin Andrews on 22/05/2025.
  */
 
-class AudioTrackRenderer(private val context: Context, private val enableAudioFx: Boolean):
+class AudioTrackRenderer(private val context: Context, private val enableAudioFx: Boolean) :
     AudioRenderer {
 
     private var track: AudioTrack? = null

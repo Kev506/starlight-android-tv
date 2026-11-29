@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Spela</string>
@@ -9,16 +8,10 @@
     <string name="No_Details">Tyvärr finns det inga detaljer att visa.
 Om du lade till spelet manuellt, kontrollera titeln och uppdatera databasen.
 Om det valda objektet är ett skrivbordsprogram kommer det inte att finnas några detaljer att visa.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Släpvagnar</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC raderad</string>
@@ -414,4 +407,5 @@ Användning av fjärrskrivbordsprogram kan också orsaka detta fel. Testa att st
     <string name="clear_translations">Detta rensar befintliga översättningar, laddar ner den nya modellen och utlöser databasuppdateringen. Är du säker på att du vill rensa översättningarna\?</string>
     <string name="clear_translations_title">Tydliga översättningar</string>
     <string name="old_translation">Gammal översättningsmodell borttagen</string>
+    <string name="confirm">OK</string>
 </resources>

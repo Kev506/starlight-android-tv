@@ -15,10 +15,8 @@
 
 #define MTU_TEST_SIZE 1040
 
-unsigned int LiGetPortFlagsFromStage(int stage)
-{
-    switch (stage)
-    {
+unsigned int LiGetPortFlagsFromStage(int stage) {
+    switch (stage) {
         case STAGE_RTSP_HANDSHAKE:
             // GFE 3.22 requires a successful ping on 48000 to complete RTSP handshake
             return ML_PORT_FLAG_TCP_48010 | ML_PORT_FLAG_UDP_48010 | ML_PORT_FLAG_UDP_48000;
@@ -31,25 +29,21 @@ unsigned int LiGetPortFlagsFromStage(int stage)
     }
 }
 
-unsigned int LiGetPortFlagsFromTerminationErrorCode(int errorCode)
-{
-    if (errorCode ==  ML_ERROR_NO_VIDEO_TRAFFIC){
+unsigned int LiGetPortFlagsFromTerminationErrorCode(int errorCode) {
+    if (errorCode == ML_ERROR_NO_VIDEO_TRAFFIC) {
         return ML_PORT_FLAG_UDP_47998 | ML_PORT_FLAG_UDP_48000;
-    }else{
+    } else {
         return 0;
     }
 }
 
-int LiGetProtocolFromPortFlagIndex(int portFlagIndex)
-{
+int LiGetProtocolFromPortFlagIndex(int portFlagIndex) {
     // The lower byte is reserved for TCP
     return (portFlagIndex >= 8) ? IPPROTO_UDP : IPPROTO_TCP;
 }
 
-unsigned short LiGetPortFromPortFlagIndex(int portFlagIndex)
-{
-    switch (portFlagIndex)
-    {
+unsigned short LiGetPortFromPortFlagIndex(int portFlagIndex) {
+    switch (portFlagIndex) {
         // TCP ports
         case ML_PORT_INDEX_TCP_47984:
             return 47984;
@@ -58,7 +52,7 @@ unsigned short LiGetPortFromPortFlagIndex(int portFlagIndex)
         case ML_PORT_INDEX_TCP_48010:
             return 48010;
 
-        // UDP ports
+            // UDP ports
         case ML_PORT_INDEX_UDP_47998:
             return 47998;
         case ML_PORT_INDEX_UDP_47999:
@@ -74,8 +68,8 @@ unsigned short LiGetPortFromPortFlagIndex(int portFlagIndex)
     }
 }
 
-void LiStringifyPortFlags(unsigned int portFlags, const char* separator, char* outputBuffer, int outputBufferLength)
-{
+void LiStringifyPortFlags(unsigned int portFlags, const char *separator, char *outputBuffer,
+                          int outputBufferLength) {
     // Initialize the output buffer to an empty string
     outputBuffer[0] = 0;
 
@@ -87,7 +81,7 @@ void LiStringifyPortFlags(unsigned int portFlags, const char* separator, char* o
     int offset = 0;
     for (int i = 0; i < PORT_FLAGS_MAX_COUNT; i++) {
         if (portFlags & (1U << i)) {
-            const char* protoStr = LiGetProtocolFromPortFlagIndex(i) == IPPROTO_UDP ? "UDP" : "TCP";
+            const char *protoStr = LiGetProtocolFromPortFlagIndex(i) == IPPROTO_UDP ? "UDP" : "TCP";
             offset += snprintf(&outputBuffer[offset], outputBufferLength - offset, "%s%s %u",
                                offset != 0 ? separator : "",
                                protoStr,
@@ -101,8 +95,8 @@ void LiStringifyPortFlags(unsigned int portFlags, const char* separator, char* o
     }
 }
 
-unsigned int LiTestClientConnectivity(const char* testServer, unsigned short referencePort, unsigned int testPortFlags)
-{
+unsigned int LiTestClientConnectivity(const char *testServer, unsigned short referencePort,
+                                      unsigned int testPortFlags) {
     unsigned int failingPortFlags;
     struct sockaddr_storage address;
     SOCKADDR_LEN address_length;
@@ -128,7 +122,8 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
         return ML_TEST_RESULT_INCONCLUSIVE;
     }
 
-    err = resolveHostName(testServer, AF_UNSPEC, TCP_PORT_FLAG_ALWAYS_TEST | referencePort, &address, &address_length);
+    err = resolveHostName(testServer, AF_UNSPEC, TCP_PORT_FLAG_ALWAYS_TEST | referencePort,
+                          &address, &address_length);
     if (err != 0) {
         failingPortFlags = ML_TEST_RESULT_INCONCLUSIVE;
         goto Exit;
@@ -137,7 +132,8 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
     for (i = 0; i < PORT_FLAGS_MAX_COUNT; i++) {
         if (testPortFlags & (1U << i)) {
             sockets[i] = createSocket(address.ss_family,
-                                      LiGetProtocolFromPortFlagIndex(i) == IPPROTO_UDP ? SOCK_DGRAM : SOCK_STREAM,
+                                      LiGetProtocolFromPortFlagIndex(i) == IPPROTO_UDP ? SOCK_DGRAM
+                                                                                       : SOCK_STREAM,
                                       LiGetProtocolFromPortFlagIndex(i),
                                       true);
             if (sockets[i] == INVALID_SOCKET) {
@@ -147,30 +143,32 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
                 goto Exit;
             }
 
-            SET_PORT((LC_SOCKADDR*)&address, LiGetPortFromPortFlagIndex(i));
+            SET_PORT((LC_SOCKADDR *) &address, LiGetPortFromPortFlagIndex(i));
             if (LiGetProtocolFromPortFlagIndex(i) == IPPROTO_TCP) {
                 // Initiate an asynchronous connection
-                err = connect(sockets[i], (struct sockaddr*)&address, address_length);
+                err = connect(sockets[i], (struct sockaddr *) &address, address_length);
                 if (err < 0) {
-                    err = (int)LastSocketError();
+                    err = (int) LastSocketError();
                     if (err != EWOULDBLOCK != 0 && err != EINPROGRESS) {
-                        Limelog("Failed to start async connect to TCP %u: %d\n", LiGetPortFromPortFlagIndex(i), err);
+                        Limelog("Failed to start async connect to TCP %u: %d\n",
+                                LiGetPortFromPortFlagIndex(i), err);
 
                         // Mask off this bit so we don't try to include it in pollSockets() below
                         testPortFlags &= ~(1U << i);
                     }
                 }
-            }
-            else {
+            } else {
                 const char buf[MTU_TEST_SIZE] = "starlight-ctest";
                 int j;
 
                 // Send a few packets since UDP is unreliable
                 for (j = 0; j < 3; j++) {
-                    err = sendto(sockets[i], buf, sizeof(buf), 0, (struct sockaddr*)&address, address_length);
+                    err = sendto(sockets[i], buf, sizeof(buf), 0, (struct sockaddr *) &address,
+                                 address_length);
                     if (err < 0) {
-                        err = (int)LastSocketError();
-                        Limelog("Failed to send test packet to UDP %u: %d\n", LiGetPortFromPortFlagIndex(i), err);
+                        err = (int) LastSocketError();
+                        Limelog("Failed to send test packet to UDP %u: %d\n",
+                                LiGetPortFromPortFlagIndex(i), err);
 
                         // Mask off this bit so we don't try to include it in pollSockets() below
                         testPortFlags &= ~(1U << i);
@@ -200,8 +198,7 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
                 if (LiGetProtocolFromPortFlagIndex(i) == IPPROTO_UDP) {
                     // Watch for readability on UDP sockets
                     pfds[nfds].events = POLLIN;
-                }
-                else {
+                } else {
                     // Watch for writeability on TCP sockets
                     pfds[nfds].events = POLLOUT;
                 }
@@ -220,8 +217,7 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
             Limelog("pollSockets() failed: %d\n", err);
             failingPortFlags = ML_TEST_RESULT_INCONCLUSIVE;
             goto Exit;
-        }
-        else if (err == 0) {
+        } else if (err == 0) {
             // pollSockets() timed out
             Limelog("Connection timed out after %d seconds\n", TEST_PORT_TIMEOUT_SEC);
             break;
@@ -257,19 +253,21 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
                         // The UDP test was a success.
                         failingPortFlags &= ~(1U << portIndex);
 
-                        Limelog("UDP port %u test successful\n", LiGetPortFromPortFlagIndex(portIndex));
-                        __android_log_print(ANDROID_LOG_INFO, "moonlight-common-c", "UDP port test successful");
-                    }
-                    else {
+                        Limelog("UDP port %u test successful\n",
+                                LiGetPortFromPortFlagIndex(portIndex));
+                        __android_log_print(ANDROID_LOG_INFO, "moonlight-common-c",
+                                            "UDP port test successful");
+                    } else {
                         err = LastSocketError();
-                        Limelog("UDP port %u test failed: %d\n", LiGetPortFromPortFlagIndex(portIndex), err);
-                        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "UDP port test failed: %d", err);
+                        Limelog("UDP port %u test failed: %d\n",
+                                LiGetPortFromPortFlagIndex(portIndex), err);
+                        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c",
+                                            "UDP port test failed: %d", err);
                     }
-                }
-                else {
+                } else {
                     // A TCP socket was signalled
                     SOCKADDR_LEN len = sizeof(err);
-                    getsockopt(sockets[portIndex], SOL_SOCKET, SO_ERROR, (char*)&err, &len);
+                    getsockopt(sockets[portIndex], SOL_SOCKET, SO_ERROR, (char *) &err, &len);
                     if (err != 0 || (pfds[i].revents & POLLERR)) {
                         // Get the error code
                         err = (err != 0) ? err : LastSocketFail();
@@ -281,12 +279,15 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
                         // The TCP test was a success
                         failingPortFlags &= ~(1U << portIndex);
 
-                        Limelog("TCP port %u test successful\n", LiGetPortFromPortFlagIndex(portIndex));
-                        __android_log_print(ANDROID_LOG_INFO, "moonlight-common-c", "TCP port test successful");
-                    }
-                    else {
-                        Limelog("TCP port %u test failed: %d\n", LiGetPortFromPortFlagIndex(portIndex), err);
-                        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "TCP port test failed: %d", err);
+                        Limelog("TCP port %u test successful\n",
+                                LiGetPortFromPortFlagIndex(portIndex));
+                        __android_log_print(ANDROID_LOG_INFO, "moonlight-common-c",
+                                            "TCP port test successful");
+                    } else {
+                        Limelog("TCP port %u test failed: %d\n",
+                                LiGetPortFromPortFlagIndex(portIndex), err);
+                        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c",
+                                            "TCP port test failed: %d", err);
                     }
                 }
             }
@@ -296,7 +297,7 @@ unsigned int LiTestClientConnectivity(const char* testServer, unsigned short ref
         // call select() again to wait on the remaining sockets.
     }
 
-Exit:
+    Exit:
     for (i = 0; i < PORT_FLAGS_MAX_COUNT; i++) {
         if (sockets[i] != INVALID_SOCKET) {
             closeSocket(sockets[i]);

@@ -82,7 +82,9 @@ extern "C" {
 #endif
 
 void obl_swap(uint8_t *a, uint8_t *b, unsigned k);
+
 void *obl_alloc(size_t num_rows, size_t row_size, size_t alignment);
+
 void obl_free(void *ptr);
 
 #ifdef __cplusplus

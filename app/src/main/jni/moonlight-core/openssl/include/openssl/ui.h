@@ -19,6 +19,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_UI_H
 #endif
@@ -26,8 +27,11 @@
 #include <openssl/opensslconf.h>
 
 #ifndef OPENSSL_NO_DEPRECATED_1_1_0
+
 #include <openssl/crypto.h>
+
 #endif
+
 #include <openssl/safestack.h>
 #include <openssl/pem.h>
 #include <openssl/types.h>
@@ -100,21 +104,21 @@ void UI_free(UI *ui);
    On success, the all return an index of the added information.  That index
    is useful when retrieving results with UI_get0_result(). */
 int UI_add_input_string(UI *ui, const char *prompt, int flags,
-    char *result_buf, int minsize, int maxsize);
+                        char *result_buf, int minsize, int maxsize);
 int UI_dup_input_string(UI *ui, const char *prompt, int flags,
-    char *result_buf, int minsize, int maxsize);
+                        char *result_buf, int minsize, int maxsize);
 int UI_add_verify_string(UI *ui, const char *prompt, int flags,
-    char *result_buf, int minsize, int maxsize,
-    const char *test_buf);
+                         char *result_buf, int minsize, int maxsize,
+                         const char *test_buf);
 int UI_dup_verify_string(UI *ui, const char *prompt, int flags,
-    char *result_buf, int minsize, int maxsize,
-    const char *test_buf);
+                         char *result_buf, int minsize, int maxsize,
+                         const char *test_buf);
 int UI_add_input_boolean(UI *ui, const char *prompt, const char *action_desc,
-    const char *ok_chars, const char *cancel_chars,
-    int flags, char *result_buf);
+                         const char *ok_chars, const char *cancel_chars,
+                         int flags, char *result_buf);
 int UI_dup_input_boolean(UI *ui, const char *prompt, const char *action_desc,
-    const char *ok_chars, const char *cancel_chars,
-    int flags, char *result_buf);
+                         const char *ok_chars, const char *cancel_chars,
+                         int flags, char *result_buf);
 int UI_add_info_string(UI *ui, const char *text);
 int UI_dup_info_string(UI *ui, const char *text);
 int UI_add_error_string(UI *ui, const char *text);
@@ -164,7 +168,7 @@ int UI_dup_error_string(UI *ui, const char *text);
  *       "Enter pass phrase for foo.key:"
  */
 char *UI_construct_prompt(UI *ui_method,
-    const char *phrase_desc, const char *object_name);
+                          const char *phrase_desc, const char *object_name);
 
 /*
  * The following function is used to store a pointer to user-specific data.
@@ -340,27 +344,28 @@ UI_METHOD *UI_create_method(const char *name);
 void UI_destroy_method(UI_METHOD *ui_method);
 int UI_method_set_opener(UI_METHOD *method, int (*opener)(UI *ui));
 int UI_method_set_writer(UI_METHOD *method,
-    int (*writer)(UI *ui, UI_STRING *uis));
+                         int (*writer)(UI *ui, UI_STRING *uis));
 int UI_method_set_flusher(UI_METHOD *method, int (*flusher)(UI *ui));
 int UI_method_set_reader(UI_METHOD *method,
-    int (*reader)(UI *ui, UI_STRING *uis));
+                         int (*reader)(UI *ui, UI_STRING *uis));
 int UI_method_set_closer(UI_METHOD *method, int (*closer)(UI *ui));
 int UI_method_set_data_duplicator(UI_METHOD *method,
-    void *(*duplicator)(UI *ui, void *ui_data),
-    void (*destructor)(UI *ui, void *ui_data));
+                                  void *(*duplicator)(UI *ui, void *ui_data),
+                                  void (*destructor)(UI *ui, void *ui_data));
 int UI_method_set_prompt_constructor(UI_METHOD *method,
-    char *(*prompt_constructor)(UI *ui,
-        const char
-            *phrase_desc,
-        const char
-            *object_name));
+                                     char *(*prompt_constructor)(UI *ui,
+                                                                 const char
+                                                                 *phrase_desc,
+                                                                 const char
+                                                                 *object_name));
 int UI_method_set_ex_data(UI_METHOD *method, int idx, void *data);
 int (*UI_method_get_opener(const UI_METHOD *method))(UI *);
 int (*UI_method_get_writer(const UI_METHOD *method))(UI *, UI_STRING *);
 int (*UI_method_get_flusher(const UI_METHOD *method))(UI *);
 int (*UI_method_get_reader(const UI_METHOD *method))(UI *, UI_STRING *);
 int (*UI_method_get_closer(const UI_METHOD *method))(UI *);
-char *(*UI_method_get_prompt_constructor(const UI_METHOD *method))(UI *, const char *, const char *);
+char *
+(*UI_method_get_prompt_constructor(const UI_METHOD *method))(UI *, const char *, const char *);
 void *(*UI_method_get_data_duplicator(const UI_METHOD *method))(UI *, void *);
 void (*UI_method_get_data_destructor(const UI_METHOD *method))(UI *, void *);
 const void *UI_method_get_ex_data(const UI_METHOD *method, int idx);
@@ -398,9 +403,9 @@ int UI_set_result_ex(UI *ui, UI_STRING *uis, const char *result, int len);
 
 /* A couple of popular utility functions */
 int UI_UTIL_read_pw_string(char *buf, int length, const char *prompt,
-    int verify);
+                           int verify);
 int UI_UTIL_read_pw(char *buf, char *buff, int size, const char *prompt,
-    int verify);
+                    int verify);
 UI_METHOD *UI_UTIL_wrap_read_pem_callback(pem_password_cb *cb, int rwflag);
 
 #ifdef __cplusplus

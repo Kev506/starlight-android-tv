@@ -1,13 +1,14 @@
 #define _DEFAULT_SOURCE
+
 #include "oblas_common.h"
 #include <stdlib.h>
 #include <string.h>
+
 #if defined(_MSC_VER) || defined(__MINGW32__)
 #include <malloc.h>
 #endif
 
-void obl_swap(uint8_t *a, uint8_t *b, unsigned k)
-{
+void obl_swap(uint8_t *a, uint8_t *b, unsigned k) {
     register uint8_t *ap = a, *ae = &a[k], *bp = b;
     for (; ap < ae; ap++, bp++) {
         uint8_t tmp = *ap;
@@ -16,8 +17,7 @@ void obl_swap(uint8_t *a, uint8_t *b, unsigned k)
     }
 }
 
-void *obl_alloc(size_t num_rows, size_t row_size, size_t alignment)
-{
+void *obl_alloc(size_t num_rows, size_t row_size, size_t alignment) {
     if (num_rows == 0 || row_size == 0) {
         return NULL;
     }
@@ -53,8 +53,7 @@ void *obl_alloc(size_t num_rows, size_t row_size, size_t alignment)
     return ptr;
 }
 
-void obl_free(void *ptr)
-{
+void obl_free(void *ptr) {
     if (!ptr) {
         return;
     }

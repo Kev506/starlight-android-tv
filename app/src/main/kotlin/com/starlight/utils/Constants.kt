@@ -1,8 +1,13 @@
 package com.starlight.utils
 
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.LocaleList
 import android.view.KeyEvent
 import com.google.mlkit.nl.translate.TranslateLanguage
+import com.starlight.utils.Starlight.Companion.instance
+import kotlinx.coroutines.Job
 
 /**
  * Created by Kevin Andrews on 26/11/2025.
@@ -205,3 +210,45 @@ fun normalizeLanguageCode(langPref: String): String {
         else -> langPref
     }
 }
+
+// Job and scope for quitting the game
+var quitGameJob: Job? = null
+
+fun isTvDevice(): Boolean {
+    return instance.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+}
+
+fun isGoogleTV(): Boolean {
+    return isTvDevice() && try {
+        instance.packageManager.getPackageInfoCompat(
+            "com.google.android.apps.tv.launcherx",
+            0
+        )
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+}
+
+fun isClassicAndroidTV(): Boolean {
+    return isTvDevice() && !isGoogleTV()
+}
+
+fun isProjectivyInstalled(): Boolean {
+    return try {
+        instance.packageManager.getPackageInfoCompat("com.spocky.projengmenu", 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+}
+
+private fun PackageManager.getPackageInfoCompat(
+    packageName: String,
+    flags: Int = 0
+): PackageInfo =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(flags.toLong()))
+    } else {
+        @Suppress("DEPRECATION") getPackageInfo(packageName, flags)
+    }

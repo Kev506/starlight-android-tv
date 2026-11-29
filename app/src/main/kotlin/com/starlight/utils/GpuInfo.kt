@@ -42,14 +42,16 @@ fun fetchDeviceGpuInfo(): GpuInfo {
         EGL14.EGL_CONTEXT_CLIENT_VERSION, 2,
         EGL14.EGL_NONE
     )
-    val eglContext: EGLContext = EGL14.eglCreateContext(eglDisplay, config, EGL14.EGL_NO_CONTEXT, ctxAttribList, 0)
+    val eglContext: EGLContext =
+        EGL14.eglCreateContext(eglDisplay, config, EGL14.EGL_NO_CONTEXT, ctxAttribList, 0)
 
     val pbufferAttribList = intArrayOf(
         EGL14.EGL_WIDTH, 1,
         EGL14.EGL_HEIGHT, 1,
         EGL14.EGL_NONE
     )
-    val eglSurface: EGLSurface = EGL14.eglCreatePbufferSurface(eglDisplay, config, pbufferAttribList, 0)
+    val eglSurface: EGLSurface =
+        EGL14.eglCreatePbufferSurface(eglDisplay, config, pbufferAttribList, 0)
 
     EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
 
@@ -57,7 +59,12 @@ fun fetchDeviceGpuInfo(): GpuInfo {
     val vendor = GLES20.glGetString(GLES20.GL_VENDOR) ?: "Unknown"
     val glVersion = GLES20.glGetString(GLES20.GL_VERSION) ?: "Unknown"
 
-    EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+    EGL14.eglMakeCurrent(
+        eglDisplay,
+        EGL14.EGL_NO_SURFACE,
+        EGL14.EGL_NO_SURFACE,
+        EGL14.EGL_NO_CONTEXT
+    )
     EGL14.eglDestroySurface(eglDisplay, eglSurface)
     EGL14.eglDestroyContext(eglDisplay, eglContext)
     EGL14.eglTerminate(eglDisplay)

@@ -14,7 +14,7 @@
 #include <enet/enet.h>
 
 // Common globals
-extern char* RemoteAddrString;
+extern char *RemoteAddrString;
 extern struct sockaddr_storage RemoteAddr;
 extern struct sockaddr_storage LocalAddr;
 extern SOCKADDR_LEN AddrLen;
@@ -101,53 +101,89 @@ extern uint32_t EncryptionFeaturesEnabled;
 // Internal macro for checking the magic byte of the audio configuration value
 #define MAGIC_BYTE_FROM_AUDIO_CONFIG(x) ((x) & 0xFF)
 
-int serviceEnetHost(ENetHost* client, ENetEvent* event, enet_uint32 timeoutMs);
-int gracefullyDisconnectEnetPeer(ENetHost* host, ENetPeer* peer, enet_uint32 lingerTimeoutMs);
-int extractVersionQuadFromString(const char* string, int* quad);
+int serviceEnetHost(ENetHost *client, ENetEvent *event, enet_uint32 timeoutMs);
+
+int gracefullyDisconnectEnetPeer(ENetHost *host, ENetPeer *peer, enet_uint32 lingerTimeoutMs);
+
+int extractVersionQuadFromString(const char *string, int *quad);
+
 bool isReferenceFrameInvalidationSupportedByDecoder(void);
+
 bool isReferenceFrameInvalidationEnabled(void);
-void* extendBuffer(void* ptr, size_t newSize);
 
-void fixupMissingCallbacks(PDECODER_RENDERER_CALLBACKS* drCallbacks, PAUDIO_RENDERER_CALLBACKS* arCallbacks,
-                           PCONNECTION_LISTENER_CALLBACKS* clCallbacks);
-void setRecorderCallbacks(PDECODER_RENDERER_CALLBACKS drCallbacks, PAUDIO_RENDERER_CALLBACKS arCallbacks);
+void *extendBuffer(void *ptr, size_t newSize);
 
-char* getSdpPayloadForStreamConfig(int rtspClientVersion, int* length);
+void fixupMissingCallbacks(PDECODER_RENDERER_CALLBACKS *drCallbacks,
+                           PAUDIO_RENDERER_CALLBACKS *arCallbacks,
+                           PCONNECTION_LISTENER_CALLBACKS *clCallbacks);
+
+void setRecorderCallbacks(PDECODER_RENDERER_CALLBACKS drCallbacks,
+                          PAUDIO_RENDERER_CALLBACKS arCallbacks);
+
+char *getSdpPayloadForStreamConfig(int rtspClientVersion, int *length);
 
 int initializeControlStream(void);
+
 int startControlStream(void);
+
 int stopControlStream(void);
+
 void destroyControlStream(void);
+
 void connectionDetectedFrameLoss(uint32_t startFrame, uint32_t endFrame);
+
 void connectionReceivedCompleteFrame(uint32_t frameIndex, bool frameIsLTR);
+
 void connectionSawFrame(uint32_t frameIndex);
+
 void connectionSendFrameFecStatus(PSS_FRAME_FEC_STATUS fecStatus);
-int sendInputPacketOnControlStream(unsigned char* data, int length, uint8_t channelId, uint32_t flags, bool moreData);
+
+int
+sendInputPacketOnControlStream(unsigned char *data, int length, uint8_t channelId, uint32_t flags,
+                               bool moreData);
+
 void flushInputOnControlStream(void);
+
 bool isControlDataInTransit(void);
 
 int performRtspHandshake(PSERVER_INFORMATION serverInfo);
 
 void initializeVideoDepacketizer(int pktSize);
+
 void destroyVideoDepacketizer(void);
+
 void queueRtpPacket(PRTPV_QUEUE_ENTRY queueEntry);
+
 void stopVideoDepacketizer(void);
+
 void requestDecoderRefresh(void);
+
 void notifyFrameLost(unsigned int frameNumber, bool speculative);
 
 void initializeVideoStream(void);
+
 void destroyVideoStream(void);
+
 void notifyKeyFrameReceived(void);
-int startVideoStream(void* rendererContext, int drFlags);
+
+int startVideoStream(void *rendererContext, int drFlags);
+
 void stopVideoStream(void);
 
 int initializeAudioStream(void);
+
 int notifyAudioPortNegotiationComplete(void);
+
 void destroyAudioStream(void);
-int startAudioStream(void* audioContext, int arFlags);
+
+int startAudioStream(void *audioContext, int arFlags);
+
 void stopAudioStream(void);
 
 int initializeInputStream(void);
+
 void destroyInputStream(void);
+
 int startInputStream(void);
+
 int stopInputStream(void);

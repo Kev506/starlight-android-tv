@@ -79,8 +79,8 @@ android {
         minSdk = 29
         targetSdk = 37
 
-        versionName = ("14.7.1")
-        versionCode = 80
+        versionName = ("14.7.5")
+        versionCode = 81
         applicationId = ("com.github.kev506.starlight")
 
         externalNativeBuild {
@@ -92,7 +92,7 @@ android {
     }
 
     packaging {
-        jniLibs  {
+        jniLibs {
             excludes += "/lib/x86_64/*.so"
             excludes += "/lib/x86/*.so"
         }
@@ -194,7 +194,7 @@ dependencies {
     implementation("com.google.firebase:firebase-crashlytics-ktx:19.4.4")
     implementation("com.google.firebase:firebase-analytics-ktx:22.5.0")
     implementation("com.google.firebase:firebase-config-ktx:22.1.2")
-    implementation ("commons-net:commons-net:3.13.0")
+    implementation("commons-net:commons-net:3.13.0")
 
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.code.gson:gson:2.15.0")
@@ -206,7 +206,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.constraintlayout:constraintlayout-compose:1.1.2")
     implementation("androidx.compose.material3:material3:1.5.0")
-    implementation ("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui")
     implementation("androidx.tv:tv-foundation:1.0.0")
     implementation("androidx.tv:tv-material:1.1.0")
     implementation("androidx.compose.runtime:runtime-livedata:1.13.0")

@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">грати</string>
@@ -9,16 +8,10 @@
     <string name="No_Details">Вибачте, деталі не відображаються.
 Якщо ви додали гру вручну, перевірте назву та оновіть базу даних.
 Якщо вибраний елемент є настільною програмою, деталі не відображатимуться.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Причепи</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">ПК видалено</string>
@@ -414,4 +407,5 @@
     <string name="clear_translations">Це очистить існуючі переклади, завантажить нову модель та запустить оновлення бази даних. Ви впевнені, що хочете очистити переклади\?</string>
     <string name="clear_translations_title">Очистити переклади</string>
     <string name="old_translation">Стару модель перекладу видалено</string>
+    <string name="confirm">Гаразд</string>
 </resources>

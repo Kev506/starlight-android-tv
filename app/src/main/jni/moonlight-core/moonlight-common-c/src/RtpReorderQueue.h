@@ -13,8 +13,8 @@ typedef struct RTP_QUEUE_ENTRY {
 
     uint64_t queueTimeMs;
 
-    struct RTP_QUEUE_ENTRY* next;
-    struct RTP_QUEUE_ENTRY* prev;
+    struct RTP_QUEUE_ENTRY *next;
+    struct RTP_QUEUE_ENTRY *prev;
 } RTP_QUEUE_ENTRY, *PRTP_QUEUE_ENTRY;
 
 typedef struct RTP_REORDER_QUEUE {
@@ -39,7 +39,11 @@ typedef struct RTP_REORDER_QUEUE {
 #define RTPQ_HANDLE_NOW(x)      ((x) == RTPQ_RET_HANDLE_NOW)
 
 void RtpqInitializeQueue(PRTP_REORDER_QUEUE queue, int maxSize, int maxQueueTimeMs);
+
 void RtpqCleanupQueue(PRTP_REORDER_QUEUE queue);
+
 int RtpqAddPacket(PRTP_REORDER_QUEUE queue, PRTP_PACKET packet, PRTP_QUEUE_ENTRY packetEntry);
+
 PRTP_PACKET RtpqGetQueuedPacket(PRTP_REORDER_QUEUE queue);
+
 #pragma clang diagnostic pop

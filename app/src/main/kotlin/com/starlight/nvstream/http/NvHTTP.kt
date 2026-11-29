@@ -751,7 +751,7 @@ class NvHTTP(
                         }
                         currentTag.push(xpp.name)
                         if (xpp.name == "App") {
-                            appList.addLast(NvApp(null,null,null, null))
+                            appList.addLast(NvApp(null, null, null, null))
                         }
                     }
 

@@ -24,7 +24,7 @@ class AbsoluteTouchContext(
     private var lastTouchDownY = 0
     private var lastTouchDownTime: Long = 0
     private var lastTouchUpX = 0
-    private var lastTouchUpY= 0
+    private var lastTouchUpY = 0
     private var lastTouchUpTime: Long = 0
     private var lastTouchLocationX = 0
     private var lastTouchLocationY = 0

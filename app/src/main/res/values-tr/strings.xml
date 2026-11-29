@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Oynamak</string>
@@ -9,16 +8,10 @@
     <string name="No_Details">Üzgünüz, görüntülenecek bilgi yok.
 Oyunu manuel olarak eklediyseniz, lütfen başlığı kontrol edin ve veritabanını temizleyip güncelleyin.
 Seçilen öğe bir masaüstü uygulaması ise, görüntülenecek bilgi olmayacaktır.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Römorklar</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">bilgisayar silindi</string>
@@ -414,4 +407,5 @@ Uzak masaüstü yazılımının kullanılması da bu hataya neden olabilir. Maki
     <string name="clear_translations">Bu işlem mevcut çevirileri silecektir, yeni modeli indirecektir ve veritabanı güncellemesini tetikleyecektir. Çevirileri silmek istediğinizden emin misiniz\?</string>
     <string name="clear_translations_title">Açık Çeviriler</string>
     <string name="old_translation">Eski çeviri modeli silindi</string>
+    <string name="confirm">TAMAM</string>
 </resources>

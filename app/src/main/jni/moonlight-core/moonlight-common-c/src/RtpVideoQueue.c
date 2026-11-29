@@ -49,8 +49,7 @@ static void insertEntryIntoList(PRTPV_QUEUE_LIST list, PRTPV_QUEUE_ENTRY entry) 
         LC_ASSERT(list->count == 0);
         LC_ASSERT(list->tail == NULL);
         list->head = list->tail = entry;
-    }
-    else {
+    } else {
         LC_ASSERT(list->count != 0);
         PRTPV_QUEUE_ENTRY oldTail = list->tail;
         entry->prev = oldTail;
@@ -101,15 +100,17 @@ static void reportFinalFrameFecStatus(PRTP_VIDEO_QUEUE queue) {
     fecStatus.totalParityPackets = BE16(queue->bufferParityPackets);
     fecStatus.receivedDataPackets = BE16(queue->receivedDataPackets);
     fecStatus.receivedParityPackets = BE16(queue->receivedParityPackets);
-    fecStatus.fecPercentage = (uint8_t)queue->fecPercentage;
-    fecStatus.multiFecBlockIndex = (uint8_t)queue->multiFecCurrentBlockNumber;
-    fecStatus.multiFecBlockCount = (uint8_t)(queue->multiFecLastBlockNumber + 1);
+    fecStatus.fecPercentage = (uint8_t) queue->fecPercentage;
+    fecStatus.multiFecBlockIndex = (uint8_t) queue->multiFecCurrentBlockNumber;
+    fecStatus.multiFecBlockCount = (uint8_t) (queue->multiFecLastBlockNumber + 1);
 
     connectionSendFrameFecStatus(&fecStatus);
 }
 
 // newEntry is contained within the packet buffer so we free the whole entry by freeing entry->packet
-static bool queuePacket(PRTP_VIDEO_QUEUE queue, PRTPV_QUEUE_ENTRY newEntry, PRTP_PACKET packet, int length, bool isParity, bool isFecRecovery) {
+static bool
+queuePacket(PRTP_VIDEO_QUEUE queue, PRTPV_QUEUE_ENTRY newEntry, PRTP_PACKET packet, int length,
+            bool isParity, bool isFecRecovery) {
     PRTPV_QUEUE_ENTRY entry;
     bool outOfSequence;
 
@@ -127,8 +128,7 @@ static bool queuePacket(PRTP_VIDEO_QUEUE queue, PRTPV_QUEUE_ENTRY newEntry, PRTP
     if (queue->useFastQueuePath && packet->sequenceNumber == queue->nextContiguousSequenceNumber) {
         queue->nextContiguousSequenceNumber = U16(packet->sequenceNumber + 1);
         outOfSequence = false;
-    }
-    else {
+    } else {
         outOfSequence = false;
 
         // Check for duplicates
@@ -136,8 +136,7 @@ static bool queuePacket(PRTP_VIDEO_QUEUE queue, PRTPV_QUEUE_ENTRY newEntry, PRTP
         while (entry != NULL) {
             if (packet->sequenceNumber == entry->packet->sequenceNumber) {
                 return false;
-            }
-            else if (isBefore16(packet->sequenceNumber, entry->packet->sequenceNumber)) {
+            } else if (isBefore16(packet->sequenceNumber, entry->packet->sequenceNumber)) {
                 outOfSequence = true;
             }
 
@@ -155,7 +154,7 @@ static bool queuePacket(PRTP_VIDEO_QUEUE queue, PRTPV_QUEUE_ENTRY newEntry, PRTP
     newEntry->isParity = isParity;
     newEntry->prev = NULL;
     newEntry->next = NULL;
-    newEntry->presentationTimeUs = ((uint64_t)packet->timestamp * 1000) / PTS_DIVISOR;
+    newEntry->presentationTimeUs = ((uint64_t) packet->timestamp * 1000) / PTS_DIVISOR;
     newEntry->rtpTimestamp = packet->timestamp;
 
     // FEC recovery packets are synthesized by us, so don't use them to determine OOS data
@@ -169,8 +168,9 @@ static bool queuePacket(PRTP_VIDEO_QUEUE queue, PRTPV_QUEUE_ENTRY newEntry, PRTP
                         queue->currentFrameNumber);
                 queue->receivedOosData = true;
             }
-        }
-        else if (queue->receivedOosData && newEntry->presentationTimeUs > queue->lastOosFramePresentationTimestamp + SPECULATIVE_RFI_COOLDOWN_PERIOD_US) {
+        } else if (queue->receivedOosData && newEntry->presentationTimeUs >
+                                             queue->lastOosFramePresentationTimestamp +
+                                             SPECULATIVE_RFI_COOLDOWN_PERIOD_US) {
             Limelog("Entering speculative RFI mode after sequenced video data at frame %u\n",
                     queue->currentFrameNumber);
             queue->receivedOosData = false;
@@ -196,7 +196,8 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
     unsigned int neededPackets = queue->bufferDataPackets;
     int ret;
 
-    LC_ASSERT(totalPackets == U16(queue->bufferHighestSequenceNumber - queue->bufferLowestSequenceNumber) + 1U);
+    LC_ASSERT(totalPackets ==
+              U16(queue->bufferHighestSequenceNumber - queue->bufferLowestSequenceNumber) + 1U);
 
 #ifdef FEC_VALIDATION_MODE
     // We'll need an extra packet to run in FEC validation mode, because we will
@@ -218,10 +219,11 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
             if (queue->missingPackets > totalPackets - neededPackets) {
                 notifyFrameLost(queue->currentFrameNumber, true);
                 queue->reportedLostFrame = true;
-            }
-            else {
+            } else {
                 // Assert that there are enough remaining packets to possibly recover this frame.
-                LC_ASSERT(neededPackets - queue->pendingFecBlockList.count <= U16(queue->bufferHighestSequenceNumber - queue->receivedHighestSequenceNumber));
+                LC_ASSERT(neededPackets - queue->pendingFecBlockList.count <=
+                          U16(queue->bufferHighestSequenceNumber -
+                              queue->receivedHighestSequenceNumber));
             }
         }
 
@@ -237,7 +239,8 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
         // If it turns out that we lied to the host, stop further speculative RFI requests for a while.
         queue->receivedOosData = true;
         queue->lastOosFramePresentationTimestamp = queue->pendingFecBlockList.head->presentationTimeUs;
-        Limelog("Leaving speculative RFI mode due to incorrect loss prediction of frame %u\n", queue->currentFrameNumber);
+        Limelog("Leaving speculative RFI mode due to incorrect loss prediction of frame %u\n",
+                queue->currentFrameNumber);
     }
 
 #ifdef FEC_VALIDATION_MODE
@@ -258,9 +261,9 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
         return -1;
     }
 
-    reed_solomon* rs = NULL;
-    unsigned char** packets = calloc(totalPackets, sizeof(unsigned char*));
-    unsigned char* marks = calloc(totalPackets, sizeof(unsigned char));
+    reed_solomon *rs = NULL;
+    unsigned char **packets = calloc(totalPackets, sizeof(unsigned char *));
+    unsigned char *marks = calloc(totalPackets, sizeof(unsigned char));
     if (packets == NULL || marks == NULL) {
         ret = -2;
         goto cleanup;
@@ -307,7 +310,7 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
         LC_ASSERT(packets[index] == NULL);
         LC_ASSERT(marks[index] != 0);
 
-        packets[index] = (unsigned char*) entry->packet;
+        packets[index] = (unsigned char *) entry->packet;
         marks[index] = 0;
 
         //Set padding to zero
@@ -351,7 +354,7 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
         if (marks[i]) {
             // Only submit frame data, not FEC packets
             if (ret == 0 && i < queue->bufferDataPackets) {
-                PRTPV_QUEUE_ENTRY queueEntry = (PRTPV_QUEUE_ENTRY)&packets[i][receiveSize];
+                PRTPV_QUEUE_ENTRY queueEntry = (PRTPV_QUEUE_ENTRY) &packets[i][receiveSize];
                 PRTP_PACKET rtpPacket = (PRTP_PACKET) packets[i];
                 rtpPacket->sequenceNumber = U16(i + queue->bufferLowestSequenceNumber);
                 rtpPacket->header = queue->pendingFecBlockList.head->packet->header;
@@ -363,10 +366,11 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
                     dataOffset += 4; // 2 additional fields
                 }
 
-                PNV_VIDEO_PACKET nvPacket = (PNV_VIDEO_PACKET)(((char*)rtpPacket) + dataOffset);
+                PNV_VIDEO_PACKET nvPacket = (PNV_VIDEO_PACKET) (((char *) rtpPacket) + dataOffset);
                 nvPacket->frameIndex = queue->currentFrameNumber;
                 nvPacket->multiFecBlocks =
-                        ((queue->multiFecLastBlockNumber << 2) | queue->multiFecCurrentBlockNumber) << 4;
+                        ((queue->multiFecLastBlockNumber << 2) | queue->multiFecCurrentBlockNumber)
+                                << 4;
                 // TODO: nvPacket->multiFecFlags?
 
 #ifdef FEC_VALIDATION_MODE
@@ -431,7 +435,8 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
                 if (i == queue->bufferDataPackets - 1 && !(nvPacket->flags & FLAG_EOF)) {
                     PACKET_RECOVERY_FAILURE();
                 }
-                if (i > 0 && i < queue->bufferDataPackets - 1 && !(nvPacket->flags & FLAG_CONTAINS_PIC_DATA)) {
+                if (i > 0 && i < queue->bufferDataPackets - 1 &&
+                    !(nvPacket->flags & FLAG_CONTAINS_PIC_DATA)) {
                     PACKET_RECOVERY_FAILURE();
                 }
                 if (nvPacket->flags & ~(FLAG_SOF | FLAG_EOF | FLAG_CONTAINS_PIC_DATA)) {
@@ -443,8 +448,10 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
                 // discarded by decoders. It's not safe to strip all zero padding because
                 // it may be a legitimate part of the H.264 bytestream.
 
-                LC_ASSERT(isBefore16(rtpPacket->sequenceNumber, queue->bufferFirstParitySequenceNumber));
-                queuePacket(queue, queueEntry, rtpPacket, StreamConfig.packetSize + dataOffset, false, true);
+                LC_ASSERT(isBefore16(rtpPacket->sequenceNumber,
+                                     queue->bufferFirstParitySequenceNumber));
+                queuePacket(queue, queueEntry, rtpPacket, StreamConfig.packetSize + dataOffset,
+                            false, true);
             } else if (packets[i] != NULL) {
                 free(packets[i]);
             }
@@ -505,8 +512,7 @@ static void stageCompleteFecBlock(PRTP_VIDEO_QUEUE queue) {
                 // Move this packet to the completed FEC block list
                 insertEntryIntoList(&queue->completedFecBlockList, entry);
                 break;
-            }
-            else if (isBefore16(entry->packet->sequenceNumber, lowestRtpSequenceNumber)) {
+            } else if (isBefore16(entry->packet->sequenceNumber, lowestRtpSequenceNumber)) {
                 lowestRtpSequenceNumber = entry->packet->sequenceNumber;
             }
 
@@ -516,8 +522,7 @@ static void stageCompleteFecBlock(PRTP_VIDEO_QUEUE queue) {
         if (entry == NULL) {
             // Start at the lowest we found last enumeration
             nextSeqNum = lowestRtpSequenceNumber;
-        }
-        else {
+        } else {
             // We found this packet so move on to the next one in sequence
             nextSeqNum = U16(nextSeqNum + 1);
         }
@@ -541,7 +546,8 @@ uint32_t RtpvGetCurrentFrameNumber(PRTP_VIDEO_QUEUE queue) {
     return queue->currentFrameNumber;
 }
 
-int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_QUEUE_ENTRY packetEntry) {
+int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length,
+                  PRTPV_QUEUE_ENTRY packetEntry) {
     if (isBefore16(packet->sequenceNumber, queue->nextContiguousSequenceNumber)) {
         // Reject packets behind our current buffer window
         return RTPF_RET_REJECTED;
@@ -555,12 +561,12 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
         dataOffset += 4; // 2 additional fields
     }
 
-    if (length < dataOffset + (int)sizeof(NV_VIDEO_PACKET)) {
+    if (length < dataOffset + (int) sizeof(NV_VIDEO_PACKET)) {
         // Reject packets that are too small to fit a NV_VIDEO_PACKET header
         return RTPF_RET_REJECTED;
     }
 
-    PNV_VIDEO_PACKET nvPacket = (PNV_VIDEO_PACKET)(((char*)packet) + dataOffset);
+    PNV_VIDEO_PACKET nvPacket = (PNV_VIDEO_PACKET) (((char *) packet) + dataOffset);
 
     nvPacket->streamPacketIndex = LE32(nvPacket->streamPacketIndex);
     nvPacket->frameIndex = LE32(nvPacket->frameIndex);
@@ -584,14 +590,16 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
     uint32_t fecIndex = (nvPacket->fecInfo & 0x3FF000) >> 12;
     uint8_t fecCurrentBlockNumber = (nvPacket->multiFecBlocks >> 4) & 0x3;
 
-    if (nvPacket->frameIndex == queue->currentFrameNumber && fecCurrentBlockNumber < queue->multiFecCurrentBlockNumber) {
+    if (nvPacket->frameIndex == queue->currentFrameNumber &&
+        fecCurrentBlockNumber < queue->multiFecCurrentBlockNumber) {
         // Reject FEC blocks behind our current block number
         return RTPF_RET_REJECTED;
     }
 
     // Reinitialize the queue if it's empty after a frame delivery or
     // if we can't finish a frame before receiving the next one.
-    if (queue->pendingFecBlockList.count == 0 || queue->currentFrameNumber != nvPacket->frameIndex ||
+    if (queue->pendingFecBlockList.count == 0 ||
+        queue->currentFrameNumber != nvPacket->frameIndex ||
         queue->multiFecCurrentBlockNumber != fecCurrentBlockNumber) {
         if (queue->pendingFecBlockList.count != 0) {
             // Report the final status of the FEC queue before dropping this frame
@@ -599,8 +607,8 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
 
             if (queue->multiFecLastBlockNumber != 0) {
                 Limelog("Unrecoverable frame %d (block %d of %d): %d+%d=%d received < %d needed\n",
-                        queue->currentFrameNumber, queue->multiFecCurrentBlockNumber+1,
-                        queue->multiFecLastBlockNumber+1,
+                        queue->currentFrameNumber, queue->multiFecCurrentBlockNumber + 1,
+                        queue->multiFecLastBlockNumber + 1,
                         queue->receivedDataPackets,
                         queue->receivedParityPackets,
                         queue->pendingFecBlockList.count,
@@ -624,8 +632,7 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
                     queue->multiFecCurrentBlockNumber = 0;
                     return RTPF_RET_REJECTED;
                 }
-            }
-            else {
+            } else {
                 Limelog("Unrecoverable frame %d: %d+%d=%d received < %d needed\n",
                         queue->currentFrameNumber, queue->receivedDataPackets,
                         queue->receivedParityPackets,
@@ -636,7 +643,8 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
 
         // We must either start on the current FEC block number for the current frame,
         // or block 0 of a new frame.
-        uint8_t expectedFecBlockNumber = (queue->currentFrameNumber == nvPacket->frameIndex ? queue->multiFecCurrentBlockNumber : 0);
+        uint8_t expectedFecBlockNumber = (queue->currentFrameNumber == nvPacket->frameIndex
+                                          ? queue->multiFecCurrentBlockNumber : 0);
         if (fecCurrentBlockNumber != expectedFecBlockNumber) {
             // Report the final status of the FEC queue before dropping this frame
             reportFinalFrameFecStatus(queue);
@@ -678,7 +686,8 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
 
             // If the frame immediately preceding this one was lost, we may have already
             // reported it using our speculative RFI logic. Don't report it again.
-            if (queue->currentFrameNumber + 1 != nvPacket->frameIndex || !queue->reportedLostFrame) {
+            if (queue->currentFrameNumber + 1 != nvPacket->frameIndex ||
+                !queue->reportedLostFrame) {
                 // NB: We only have to notify for the most recent lost frame, since
                 // the depacketizer will report the RFI range starting at the last
                 // frame it saw.
@@ -704,8 +713,10 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
         queue->bufferDataPackets = (nvPacket->fecInfo & 0xFFC00000) >> 22;
         queue->fecPercentage = (nvPacket->fecInfo & 0xFF0) >> 4;
         queue->bufferParityPackets = (queue->bufferDataPackets * queue->fecPercentage + 99) / 100;
-        queue->bufferFirstParitySequenceNumber = U16(queue->bufferLowestSequenceNumber + queue->bufferDataPackets);
-        queue->bufferHighestSequenceNumber = U16(queue->bufferFirstParitySequenceNumber + queue->bufferParityPackets - 1);
+        queue->bufferFirstParitySequenceNumber = U16(
+                queue->bufferLowestSequenceNumber + queue->bufferDataPackets);
+        queue->bufferHighestSequenceNumber = U16(
+                queue->bufferFirstParitySequenceNumber + queue->bufferParityPackets - 1);
         queue->multiFecCurrentBlockNumber = fecCurrentBlockNumber;
         queue->multiFecLastBlockNumber = (nvPacket->multiFecBlocks >> 6) & 0x3;
 
@@ -718,7 +729,8 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
         return RTPF_RET_REJECTED;
     }
 
-    LC_ASSERT_VT(!queue->fecPercentage || U16(packet->sequenceNumber - fecIndex) == queue->bufferLowestSequenceNumber);
+    LC_ASSERT_VT(!queue->fecPercentage ||
+                 U16(packet->sequenceNumber - fecIndex) == queue->bufferLowestSequenceNumber);
     LC_ASSERT_VT((nvPacket->fecInfo & 0xFF0) >> 4 == queue->fecPercentage);
     LC_ASSERT_VT((nvPacket->fecInfo & 0xFFC00000) >> 22 == queue->bufferDataPackets);
 
@@ -731,25 +743,26 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
     LC_ASSERT_VT(((nvPacket->multiFecBlocks >> 6) & 0x3) == queue->multiFecLastBlockNumber);
 
     LC_ASSERT_VT((nvPacket->flags & FLAG_EOF) || length - dataOffset == StreamConfig.packetSize);
-    if (!queuePacket(queue, packetEntry, packet, length, !isBefore16(packet->sequenceNumber, queue->bufferFirstParitySequenceNumber), false)) {
+    if (!queuePacket(queue, packetEntry, packet, length,
+                     !isBefore16(packet->sequenceNumber, queue->bufferFirstParitySequenceNumber),
+                     false)) {
         return RTPF_RET_REJECTED;
-    }
-    else {
+    } else {
         // Update total missing packet count
         if (queue->pendingFecBlockList.count == 1) {
             // Initialize counts and highest seqnum on the first packet
             LC_ASSERT(queue->missingPackets == 0);
             LC_ASSERT(queue->receivedHighestSequenceNumber == 0);
-            queue->missingPackets += U16(packet->sequenceNumber - queue->bufferLowestSequenceNumber);
+            queue->missingPackets += U16(
+                    packet->sequenceNumber - queue->bufferLowestSequenceNumber);
             queue->receivedHighestSequenceNumber = packet->sequenceNumber;
-        }
-        else if (isBefore16(queue->receivedHighestSequenceNumber, packet->sequenceNumber)) {
+        } else if (isBefore16(queue->receivedHighestSequenceNumber, packet->sequenceNumber)) {
             // If we receive a packet above the highest sequence number,
             // adjust our missing packets count based on that new sequence number.
-            queue->missingPackets += U16(packet->sequenceNumber - queue->receivedHighestSequenceNumber - 1);
+            queue->missingPackets += U16(
+                    packet->sequenceNumber - queue->receivedHighestSequenceNumber - 1);
             queue->receivedHighestSequenceNumber = packet->sequenceNumber;
-        }
-        else {
+        } else {
             // If we receive a packet behind the highest sequence number, but
             // queuePacket() accepted it, we must have received a missing packet.
             LC_ASSERT(queue->missingPackets > 0);
@@ -762,8 +775,7 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
         if (isBefore16(packet->sequenceNumber, queue->bufferFirstParitySequenceNumber)) {
             queue->receivedDataPackets++;
             LC_ASSERT(queue->receivedDataPackets <= queue->bufferDataPackets);
-        }
-        else {
+        } else {
             queue->receivedParityPackets++;
             LC_ASSERT(queue->receivedParityPackets <= queue->bufferParityPackets);
         }
@@ -784,8 +796,7 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length, PRTPV_
             if (queue->multiFecCurrentBlockNumber < queue->multiFecLastBlockNumber) {
                 // Move on to the next FEC block for this frame
                 queue->multiFecCurrentBlockNumber++;
-            }
-            else {
+            } else {
                 // Submit all FEC blocks to the depacketizer
                 submitCompletedFrame(queue);
 

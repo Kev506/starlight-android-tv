@@ -9,15 +9,14 @@ uint16_t GF16_EXP[131072];
 uint16_t GF16_LOG[65536];
 static int gf16_initialized = 0;
 
-void oblas16_init(void)
-{
+void oblas16_init(void) {
     if (gf16_initialized)
         return;
     uint32_t val = 1;
     for (int i = 0; i < 65535; i++) {
         GF16_EXP[i] = val;
         GF16_LOG[val] = i;
-        val = (val << 1) ^ (-(int32_t)(val >> 15) & 0x1002d);
+        val = (val << 1) ^ (-(int32_t) (val >> 15) & 0x1002d);
     }
     GF16_EXP[65535] = GF16_EXP[0];
     GF16_LOG[0] = 0; // log(0) is undefined, just set to 0
@@ -27,15 +26,13 @@ void oblas16_init(void)
     gf16_initialized = 1;
 }
 
-static inline u16 gf16_mul_ref(u16 a, u16 b)
-{
+static inline u16 gf16_mul_ref(u16 a, u16 b) {
     if (a == 0 || b == 0)
         return 0;
     return GF16_EXP[GF16_LOG[a] + GF16_LOG[b]];
 }
 
-static void oblas16_axpy_ref(u16 *a, const u16 *b, u16 u, unsigned k)
-{
+static void oblas16_axpy_ref(u16 *a, const u16 *b, u16 u, unsigned k) {
     if (u == 0)
         return;
     if (u == 1) {
@@ -48,8 +45,7 @@ static void oblas16_axpy_ref(u16 *a, const u16 *b, u16 u, unsigned k)
     }
 }
 
-static void oblas16_axiy_ref(u16 *a, const u16 *b, u16 u, unsigned k)
-{
+static void oblas16_axiy_ref(u16 *a, const u16 *b, u16 u, unsigned k) {
     if (u == 0) {
         memset(a, 0, k * sizeof(u16));
         return;
@@ -64,8 +60,7 @@ static void oblas16_axiy_ref(u16 *a, const u16 *b, u16 u, unsigned k)
     }
 }
 
-static void oblas16_scal_ref(u16 *a, u16 u, unsigned k)
-{
+static void oblas16_scal_ref(u16 *a, u16 u, unsigned k) {
     oblas16_axiy_ref(a, a, u, k);
 }
 
@@ -128,9 +123,10 @@ static void oblas16_scal_ref(u16 *a, u16 u, unsigned k)
         oblas16_axiy_##suffix(a, a, u, k);                                                                                         \
     }
 
-static inline void precompute_twist_std(u16 twist, uint8_t *t0l, uint8_t *t1l, uint8_t *t2l, uint8_t *t3l, uint8_t *t0h,
-                                        uint8_t *t1h, uint8_t *t2h, uint8_t *t3h)
-{
+static inline void
+precompute_twist_std(u16 twist, uint8_t *t0l, uint8_t *t1l, uint8_t *t2l, uint8_t *t3l,
+                     uint8_t *t0h,
+                     uint8_t *t1h, uint8_t *t2h, uint8_t *t3h) {
     if (twist == 0) {
         memset(t0l, 0, 16);
         memset(t0h, 0, 16);
@@ -396,6 +392,7 @@ OBLAS16_GENERATE_IMPL_X2(avx512_gfni, __attribute__((target("avx512f,avx512bw,av
 #endif // OBLAS_ARCH_X86
 
 #if defined(OBLAS_ARCH_ARM) && defined(__ARM_NEON)
+
 #include <arm_neon.h>
 
 #define VEC_MUL_INIT_neon()                                                                                                        \
@@ -431,7 +428,9 @@ OBLAS16_GENERATE_IMPL_X2(avx512_gfni, __attribute__((target("avx512f,avx512bw,av
 #define VEC_LOAD_neon(ptr) vld1q_u16((const uint16_t *)(ptr))
 #define VEC_STORE_neon(ptr, val) vst1q_u16((uint16_t *)(ptr), val)
 
-OBLAS16_GENERATE_IMPL_X2(neon, , uint16x8_t, VEC_LOAD_neon, VEC_STORE_neon, veorq_u16, VEC_MUL_INIT_neon, VEC_MUL_CORE_neon)
+OBLAS16_GENERATE_IMPL_X2(neon, , uint16x8_t, VEC_LOAD_neon, VEC_STORE_neon, veorq_u16,
+                         VEC_MUL_INIT_neon, VEC_MUL_CORE_neon)
+
 #endif // OBLAS_ARCH_ARM
 
 #if defined(OBLAS_ARCH_RISCV) && defined(__riscv_vector)
@@ -559,8 +558,7 @@ static void oblas16_scal_rvv(u16 *a, u16 u, unsigned k)
 }
 #endif
 
-void oblas16_get_impl(struct oblas16_impl *impl)
-{
+void oblas16_get_impl(struct oblas16_impl *impl) {
     impl->axpy = oblas16_axpy_ref;
     impl->scal = oblas16_scal_ref;
     impl->axiy = oblas16_axiy_ref;
@@ -617,8 +615,7 @@ void oblas16_get_impl(struct oblas16_impl *impl)
 #endif
 }
 
-void oblas16_get_impl_by_name(struct oblas16_impl *impl, const char *name)
-{
+void oblas16_get_impl_by_name(struct oblas16_impl *impl, const char *name) {
     impl->axpy = oblas16_axpy_ref;
     impl->scal = oblas16_scal_ref;
     impl->axiy = oblas16_axiy_ref;

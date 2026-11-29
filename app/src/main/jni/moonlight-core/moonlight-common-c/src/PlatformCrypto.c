@@ -4,13 +4,15 @@
 #include <psa/crypto.h>
 #include <stdlib.h>
 #else
+
 #include <openssl/evp.h>
 #include <openssl/rand.h>
+
 #endif
 
-static int addPkcs7PaddingInPlace(unsigned char* plaintext, int plaintextLen) {
+static int addPkcs7PaddingInPlace(unsigned char *plaintext, int plaintextLen) {
     int paddedLength = ROUND_TO_PKCS7_PADDED_LEN(plaintextLen);
-    unsigned char paddingByte = (unsigned char)(16 - (plaintextLen % 16));
+    unsigned char paddingByte = (unsigned char) (16 - (plaintextLen % 16));
 
     memset(&plaintext[plaintextLen], paddingByte, paddedLength - plaintextLen);
 
@@ -34,11 +36,11 @@ static int addPkcs7PaddingInPlace(unsigned char* plaintext, int plaintextLen) {
 // Changing the key between encrypt/decrypt calls on a single context is not supported.
 // Using the same crypto context for both encryption and decryption is not supported.
 bool PltEncryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
-                       unsigned char* key, int keyLength,
-                       unsigned char* iv, int ivLength,
-                       unsigned char* tag, int tagLength,
-                       unsigned char* inputData, int inputDataLength,
-                       unsigned char* outputData, int* outputDataLength) {
+                       unsigned char *key, int keyLength,
+                       unsigned char *iv, int ivLength,
+                       unsigned char *tag, int tagLength,
+                       unsigned char *inputData, int inputDataLength,
+                       unsigned char *outputData, int *outputDataLength) {
 #ifdef USE_PSA_CRYPTO
     if (algorithm == ALGORITHM_AES_GCM) {
         LC_ASSERT(tag != NULL);
@@ -195,16 +197,14 @@ bool PltEncryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
             }
 
             ctx->initialized = true;
-        }
-        else {
+        } else {
             // Calling with cipher == NULL results in a parameter change
             // without requiring a reallocation of the internal cipher ctx.
             if (EVP_EncryptInit_ex(ctx->ctx, NULL, NULL, NULL, iv) != 1) {
                 return false;
             }
         }
-    }
-    else if (algorithm == ALGORITHM_AES_CBC) {
+    } else if (algorithm == ALGORITHM_AES_CBC) {
         LC_ASSERT(tag == NULL);
         LC_ASSERT(tagLength == 0);
 
@@ -215,8 +215,7 @@ bool PltEncryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
             }
 
             ctx->initialized = true;
-        }
-        else if (flags & CIPHER_FLAG_RESET_IV) {
+        } else if (flags & CIPHER_FLAG_RESET_IV) {
             // Calling with cipher == NULL results in a parameter change
             // without requiring a reallocation of the internal cipher ctx.
             if (EVP_EncryptInit_ex(ctx->ctx, NULL, NULL, NULL, iv) != 1) {
@@ -227,13 +226,13 @@ bool PltEncryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
         if (flags & CIPHER_FLAG_PAD_TO_BLOCK_SIZE) {
             inputDataLength = addPkcs7PaddingInPlace(inputData, inputDataLength);
         }
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
 
-    if (EVP_EncryptUpdate(ctx->ctx, outputData, outputDataLength, inputData, inputDataLength) != 1) {
+    if (EVP_EncryptUpdate(ctx->ctx, outputData, outputDataLength, inputData, inputDataLength) !=
+        1) {
         return false;
     }
 
@@ -249,8 +248,7 @@ bool PltEncryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
         if (EVP_CIPHER_CTX_ctrl(ctx->ctx, EVP_CTRL_GCM_GET_TAG, tagLength, tag) != 1) {
             return false;
         }
-    }
-    else if (flags & CIPHER_FLAG_FINISH) {
+    } else if (flags & CIPHER_FLAG_FINISH) {
         int len;
 
         if (EVP_EncryptFinal_ex(ctx->ctx, &outputData[*outputDataLength], &len) != 1) {
@@ -273,11 +271,11 @@ bool PltEncryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
 // Changing the key between encrypt/decrypt calls on a single context is not supported.
 // Using the same crypto context for both encryption and decryption is not supported.
 bool PltDecryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
-                       unsigned char* key, int keyLength,
-                       unsigned char* iv, int ivLength,
-                       unsigned char* tag, int tagLength,
-                       unsigned char* inputData, int inputDataLength,
-                       unsigned char* outputData, int* outputDataLength) {
+                       unsigned char *key, int keyLength,
+                       unsigned char *iv, int ivLength,
+                       unsigned char *tag, int tagLength,
+                       unsigned char *inputData, int inputDataLength,
+                       unsigned char *outputData, int *outputDataLength) {
 #ifdef USE_PSA_CRYPTO
     if (algorithm == ALGORITHM_AES_GCM) {
         LC_ASSERT(tag != NULL);
@@ -425,16 +423,14 @@ bool PltDecryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
             }
 
             ctx->initialized = true;
-        }
-        else {
+        } else {
             // Calling with cipher == NULL results in a parameter change
             // without requiring a reallocation of the internal cipher ctx.
             if (EVP_DecryptInit_ex(ctx->ctx, NULL, NULL, NULL, iv) != 1) {
                 return false;
             }
         }
-    }
-    else if (algorithm == ALGORITHM_AES_CBC) {
+    } else if (algorithm == ALGORITHM_AES_CBC) {
         LC_ASSERT(tag == NULL);
         LC_ASSERT(tagLength == 0);
 
@@ -445,21 +441,20 @@ bool PltDecryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
             }
 
             ctx->initialized = true;
-        }
-        else if (flags & CIPHER_FLAG_RESET_IV) {
+        } else if (flags & CIPHER_FLAG_RESET_IV) {
             // Calling with cipher == NULL results in a parameter change
             // without requiring a reallocation of the internal cipher ctx.
             if (EVP_DecryptInit_ex(ctx->ctx, NULL, NULL, NULL, iv) != 1) {
                 return false;
             }
         }
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
 
-    if (EVP_DecryptUpdate(ctx->ctx, outputData, outputDataLength, inputData, inputDataLength) != 1) {
+    if (EVP_DecryptUpdate(ctx->ctx, outputData, outputDataLength, inputData, inputDataLength) !=
+        1) {
         return false;
     }
 
@@ -477,8 +472,7 @@ bool PltDecryptMessage(PPLT_CRYPTO_CONTEXT ctx, int algorithm, int flags,
             return false;
         }
         LC_ASSERT(len == 0);
-    }
-    else if (flags & CIPHER_FLAG_FINISH) {
+    } else if (flags & CIPHER_FLAG_FINISH) {
         int len;
 
         if (EVP_DecryptFinal_ex(ctx->ctx, &outputData[*outputDataLength], &len) != 1) {
@@ -534,7 +528,7 @@ void PltDestroyCryptoContext(PPLT_CRYPTO_CONTEXT ctx) {
     free(ctx);
 }
 
-void PltGenerateRandomData(unsigned char* data, int length) {
+void PltGenerateRandomData(unsigned char *data, int length) {
 #ifdef USE_PSA_CRYPTO
     if (psa_crypto_init() != PSA_SUCCESS) {
         Limelog("Initializing PSA crypto failed!\n");

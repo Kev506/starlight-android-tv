@@ -1,6 +1,7 @@
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "OCUnusedGlobalDeclarationInspection"
 #pragma ide diagnostic ignored "misc-no-recursion"
+
 #include "Limelight-internal.h"
 
 // Uncomment to test 3 byte Annex B start sequences with GFE
@@ -37,14 +38,14 @@ static unsigned int consecutiveFrameDrops;
 static LINKED_BLOCKING_QUEUE decodeUnitQueue;
 
 typedef struct BUFFER_DESC {
-    char* data;
+    char *data;
     unsigned int offset;
     unsigned int length;
 } BUFFER_DESC, *PBUFFER_DESC;
 
 typedef struct LENTRY_INTERNAL {
     LENTRY entry;
-    void* allocPtr;
+    void *allocPtr;
 } LENTRY_INTERNAL, *PLENTRY_INTERNAL;
 
 #define H264_NAL_TYPE(x) ((x) & 0x1F)
@@ -90,7 +91,7 @@ static void cleanupFrameState(void) {
     PLENTRY_INTERNAL lastEntry;
 
     while (nalChainHead != NULL) {
-        lastEntry = (PLENTRY_INTERNAL)nalChainHead;
+        lastEntry = (PLENTRY_INTERNAL) nalChainHead;
         nalChainHead = lastEntry->entry.next;
         free(lastEntry->allocPtr);
     }
@@ -112,8 +113,7 @@ static void dropFrameState(void) {
         // We'll need an IDR frame now if we're in non-RFI mode, if we've never
         // received an IDR frame, or if we explicitly need an IDR frame.
         waitingForIdrFrame = true;
-    }
-    else {
+    } else {
         waitingForRefInvalFrame = true;
     }
 
@@ -180,8 +180,7 @@ static bool getAnnexBStartSequence(PBUFFER_DESC current, PBUFFER_DESC startSeq) 
                 }
                 return true;
             }
-        }
-        else if (current->data[current->offset + 2] == 1) {
+        } else if (current->data[current->offset + 2] == 1) {
             // NAL start
             if (startSeq != NULL) {
                 startSeq->data = current->data;
@@ -209,8 +208,7 @@ void validateDecodeUnitForPlayback(PDECODE_UNIT decodeUnit) {
             LC_ASSERT_VT(decodeUnit->bufferList->next != NULL);
             LC_ASSERT_VT(decodeUnit->bufferList->next->bufferType == BUFFER_TYPE_PPS);
             LC_ASSERT_VT(decodeUnit->bufferList->next->next != NULL);
-        }
-        else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+        } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
             // HEVC IDR frames should have an VPS, SPS, PPS, then picture data
             LC_ASSERT_VT(decodeUnit->bufferList->bufferType == BUFFER_TYPE_VPS);
             LC_ASSERT_VT(decodeUnit->bufferList->next != NULL);
@@ -218,16 +216,13 @@ void validateDecodeUnitForPlayback(PDECODE_UNIT decodeUnit) {
             LC_ASSERT_VT(decodeUnit->bufferList->next->next != NULL);
             LC_ASSERT_VT(decodeUnit->bufferList->next->next->bufferType == BUFFER_TYPE_PPS);
             LC_ASSERT_VT(decodeUnit->bufferList->next->next->next != NULL);
-        }
-        else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_AV1) {
+        } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_AV1) {
             // We don't parse the AV1 bitstream
             LC_ASSERT_VT(decodeUnit->bufferList->bufferType == BUFFER_TYPE_PICDATA);
-        }
-        else {
+        } else {
             LC_ASSERT(false);
         }
-    }
-    else {
+    } else {
         LC_ASSERT(decodeUnit->frameType == FRAME_TYPE_PFRAME);
 
         // P frames always start with picture data
@@ -238,10 +233,10 @@ void validateDecodeUnitForPlayback(PDECODE_UNIT decodeUnit) {
     }
 }
 
-bool LiWaitForNextVideoFrame(VIDEO_FRAME_HANDLE* frameHandle, PDECODE_UNIT* decodeUnit) {
+bool LiWaitForNextVideoFrame(VIDEO_FRAME_HANDLE *frameHandle, PDECODE_UNIT *decodeUnit) {
     PQUEUED_DECODE_UNIT qdu;
 
-    int err = LbqWaitForQueueElement(&decodeUnitQueue, (void**)&qdu);
+    int err = LbqWaitForQueueElement(&decodeUnitQueue, (void **) &qdu);
     if (err != LBQ_SUCCESS) {
         return false;
     }
@@ -253,10 +248,10 @@ bool LiWaitForNextVideoFrame(VIDEO_FRAME_HANDLE* frameHandle, PDECODE_UNIT* deco
     return true;
 }
 
-bool LiPollNextVideoFrame(VIDEO_FRAME_HANDLE* frameHandle, PDECODE_UNIT* decodeUnit) {
+bool LiPollNextVideoFrame(VIDEO_FRAME_HANDLE *frameHandle, PDECODE_UNIT *decodeUnit) {
     PQUEUED_DECODE_UNIT qdu;
 
-    int err = LbqPollQueueElement(&decodeUnitQueue, (void**)&qdu);
+    int err = LbqPollQueueElement(&decodeUnitQueue, (void **) &qdu);
     if (err != LBQ_SUCCESS) {
         return false;
     }
@@ -268,10 +263,10 @@ bool LiPollNextVideoFrame(VIDEO_FRAME_HANDLE* frameHandle, PDECODE_UNIT* decodeU
     return true;
 }
 
-bool LiPeekNextVideoFrame(PDECODE_UNIT* decodeUnit) {
+bool LiPeekNextVideoFrame(PDECODE_UNIT *decodeUnit) {
     PQUEUED_DECODE_UNIT qdu;
 
-    int err = LbqPeekQueueElement(&decodeUnitQueue, (void**)&qdu);
+    int err = LbqPeekQueueElement(&decodeUnitQueue, (void **) &qdu);
     if (err != LBQ_SUCCESS) {
         return false;
     }
@@ -294,15 +289,14 @@ void LiCompleteVideoFrame(VIDEO_FRAME_HANDLE handle, int drStatus) {
     if (drStatus == DR_NEED_IDR) {
         Limelog("Requesting IDR frame on behalf of DR\n");
         requestDecoderRefresh();
-    }
-    else if (drStatus == DR_OK && qdu->decodeUnit.frameType == FRAME_TYPE_IDR) {
+    } else if (drStatus == DR_OK && qdu->decodeUnit.frameType == FRAME_TYPE_IDR) {
         // Remember that the IDR frame was processed. We can now use
         // reference frame invalidation.
         idrFrameProcessed = true;
     }
 
     while (qdu->decodeUnit.bufferList != NULL) {
-        lastEntry = (PLENTRY_INTERNAL)qdu->decodeUnit.bufferList;
+        lastEntry = (PLENTRY_INTERNAL) qdu->decodeUnit.bufferList;
         qdu->decodeUnit.bufferList = lastEntry->entry.next;
         free(lastEntry->allocPtr);
     }
@@ -322,8 +316,7 @@ static bool isSeqReferenceFrameStart(PBUFFER_DESC buffer) {
 
     if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H264) {
         return H264_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == 5;
-    }
-    else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+    } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
         switch (HEVC_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length])) {
             case 16:
             case 17:
@@ -336,8 +329,7 @@ static bool isSeqReferenceFrameStart(PBUFFER_DESC buffer) {
             default:
                 return false;
         }
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
@@ -352,11 +344,9 @@ static bool isAccessUnitDelimiter(PBUFFER_DESC buffer) {
 
     if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H264) {
         return H264_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == H264_NAL_TYPE_AUD;
-    }
-    else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+    } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
         return HEVC_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == HEVC_NAL_TYPE_AUD;
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
@@ -371,11 +361,9 @@ static bool isSeiNal(PBUFFER_DESC buffer) {
 
     if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H264) {
         return H264_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == H264_NAL_TYPE_SEI;
-    }
-    else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+    } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
         return HEVC_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == HEVC_NAL_TYPE_SEI;
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
@@ -411,11 +399,9 @@ static bool isPictureParameterSetNal(PBUFFER_DESC buffer) {
 
     if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H264) {
         return H264_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == H264_NAL_TYPE_PPS;
-    }
-    else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+    } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
         return HEVC_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == HEVC_NAL_TYPE_PPS;
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
@@ -460,11 +446,9 @@ static bool isIdrFrameStart(PBUFFER_DESC buffer) {
 
     if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H264) {
         return H264_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == H264_NAL_TYPE_SPS;
-    }
-    else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+    } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
         return HEVC_NAL_TYPE(startSeq.data[startSeq.offset + startSeq.length]) == HEVC_NAL_TYPE_VPS;
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return false;
     }
@@ -478,9 +462,8 @@ static void reassembleFrame(int frameNumber, bool frameIsLTR) {
 
         // Use a stack allocation if we won't be queuing this
         if ((VideoCallbacks.capabilities & CAPABILITY_DIRECT_SUBMIT) == 0) {
-            qdu = (PQUEUED_DECODE_UNIT)malloc(sizeof(*qdu));
-        }
-        else {
+            qdu = (PQUEUED_DECODE_UNIT) malloc(sizeof(*qdu));
+        } else {
             qdu = &qduDS;
         }
 
@@ -500,14 +483,15 @@ static void reassembleFrame(int frameNumber, bool frameIsLTR) {
             //
             // If we start sending this state in the frame header, we can make it 100% accurate.
             qdu->decodeUnit.hdrActive = LiGetCurrentHostDisplayHdrMode();
-            qdu->decodeUnit.colorspace = (uint8_t)(qdu->decodeUnit.hdrActive ? COLORSPACE_REC_2020 : StreamConfig.colorSpace);
+            qdu->decodeUnit.colorspace = (uint8_t) (qdu->decodeUnit.hdrActive ? COLORSPACE_REC_2020
+                                                                              : StreamConfig.colorSpace);
 
             // Invoke the key frame callback if needed
-            if (nalChainHead->bufferType != BUFFER_TYPE_PICDATA || qdu->decodeUnit.frameType == FRAME_TYPE_IDR) {
+            if (nalChainHead->bufferType != BUFFER_TYPE_PICDATA ||
+                qdu->decodeUnit.frameType == FRAME_TYPE_IDR) {
                 qdu->decodeUnit.frameType = FRAME_TYPE_IDR;
                 notifyKeyFrameReceived();
-            }
-            else {
+            } else {
                 qdu->decodeUnit.frameType = FRAME_TYPE_PFRAME;
             }
 
@@ -536,8 +520,7 @@ static void reassembleFrame(int frameNumber, bool frameIsLTR) {
                     LiRequestIdrFrame();
                     return;
                 }
-            }
-            else {
+            } else {
                 // Submit the frame to the decoder
                 validateDecodeUnitForPlayback(&qdu->decodeUnit);
                 LiCompleteVideoFrame(qdu, VideoCallbacks.submitDecodeUnit(&qdu->decodeUnit));
@@ -558,7 +541,7 @@ static void reassembleFrame(int frameNumber, bool frameIsLTR) {
     }
 }
 
-static int getBufferFlags(char* data, int length) {
+static int getBufferFlags(char *data, int length) {
     BUFFER_DESC buffer;
     BUFFER_DESC candidate;
 
@@ -568,7 +551,7 @@ static int getBufferFlags(char* data, int length) {
     }
 
     buffer.data = data;
-    buffer.length = (unsigned int)length;
+    buffer.length = (unsigned int) length;
     buffer.offset = 0;
 
     if (!getAnnexBStartSequence(&buffer, &candidate)) {
@@ -586,8 +569,7 @@ static int getBufferFlags(char* data, int length) {
             default:
                 return BUFFER_TYPE_PICDATA;
         }
-    }
-    else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
+    } else if (NegotiatedVideoFormat & VIDEO_FORMAT_MASK_H265) {
         switch (HEVC_NAL_TYPE(candidate.data[candidate.offset + candidate.length])) {
             case HEVC_NAL_TYPE_SPS:
                 return BUFFER_TYPE_SPS;
@@ -601,8 +583,7 @@ static int getBufferFlags(char* data, int length) {
             default:
                 return BUFFER_TYPE_PICDATA;
         }
-    }
-    else {
+    } else {
         LC_ASSERT(false);
         return BUFFER_TYPE_PICDATA;
     }
@@ -610,13 +591,12 @@ static int getBufferFlags(char* data, int length) {
 
 // As an optimization, we can cast the existing packet buffer to a PLENTRY and avoid
 // a malloc() and a memcpy() of the packet data.
-static void queueFragment(PLENTRY_INTERNAL* existingEntry, char* data, int offset, int length) {
+static void queueFragment(PLENTRY_INTERNAL *existingEntry, char *data, int offset, int length) {
     PLENTRY_INTERNAL entry;
 
     if (existingEntry == NULL || *existingEntry == NULL) {
-        entry = (PLENTRY_INTERNAL)malloc(sizeof(*entry) + length);
-    }
-    else {
+        entry = (PLENTRY_INTERNAL) malloc(sizeof(*entry) + length);
+    } else {
         entry = *existingEntry;
     }
 
@@ -629,10 +609,9 @@ static void queueFragment(PLENTRY_INTERNAL* existingEntry, char* data, int offse
         if (existingEntry == NULL || *existingEntry == NULL) {
             entry->allocPtr = entry;
 
-            entry->entry.data = (char*)(entry + 1);
+            entry->entry.data = (char *) (entry + 1);
             memcpy(entry->entry.data, &data[offset], entry->entry.length);
-        }
-        else {
+        } else {
             entry->entry.data = &data[offset];
 
             // The caller should have already set this up for us
@@ -648,18 +627,17 @@ static void queueFragment(PLENTRY_INTERNAL* existingEntry, char* data, int offse
 
         if (nalChainTail == NULL) {
             LC_ASSERT(nalChainHead == NULL);
-            nalChainHead = nalChainTail = (PLENTRY)entry;
-        }
-        else {
+            nalChainHead = nalChainTail = (PLENTRY) entry;
+        } else {
             LC_ASSERT(nalChainHead != NULL);
-            nalChainTail->next = (PLENTRY)entry;
+            nalChainTail->next = (PLENTRY) entry;
             nalChainTail = nalChainTail->next;
         }
     }
 }
 
 // Process an RTP Payload using the slow path that handles multiple NALUs per packet
-static void processAvcHevcRtpPayloadSlow(PBUFFER_DESC currentPos, PLENTRY_INTERNAL* existingEntry) {
+static void processAvcHevcRtpPayloadSlow(PBUFFER_DESC currentPos, PLENTRY_INTERNAL *existingEntry) {
     // We should not have any NALUs when processing the first packet in an IDR frame
     LC_ASSERT(nalChainHead == NULL);
     LC_ASSERT(nalChainTail == NULL);
@@ -752,8 +730,9 @@ static bool isFirstPacket(uint8_t flags, uint8_t fecBlockNumber) {
 // Process an RTP Payload
 // The caller will free *existingEntry unless we NULL it
 static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
-                              uint64_t receiveTimeUs, uint64_t presentationTimeUs, uint32_t rtpTimestamp,
-                              PLENTRY_INTERNAL* existingEntry) {
+                              uint64_t receiveTimeUs, uint64_t presentationTimeUs,
+                              uint32_t rtpTimestamp,
+                              PLENTRY_INTERNAL *existingEntry) {
     BUFFER_DESC currentPos;
     uint32_t frameIndex;
     uint8_t flags;
@@ -767,7 +746,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
     videoPacket->streamPacketIndex >>= 8;
     videoPacket->streamPacketIndex &= 0xFFFFFF;
 
-    currentPos.data = (char*)(videoPacket + 1);
+    currentPos.data = (char *) (videoPacket + 1);
     currentPos.offset = 0;
     currentPos.length = length - sizeof(*videoPacket);
 
@@ -799,8 +778,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
         dropFrameState();
         if (waitingForIdrFrame) {
             LiRequestIdrFrame();
-        }
-        else {
+        } else {
             connectionDetectedFrameLoss(startFrameNumber, frameIndex);
         }
         return;
@@ -816,8 +794,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
         if (isBefore32(nextFrameNumber, frameIndex)) {
             if (nextFrameNumber + 1 == frameIndex) {
                 Limelog("Network dropped 1 frame (frame %d)\n", frameIndex - 1);
-            }
-            else {
+            } else {
                 Limelog("Network dropped %d frames (frames %d to %d)\n",
                         frameIndex - nextFrameNumber,
                         nextFrameNumber,
@@ -829,8 +806,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
             // Wait until next complete frame
             waitingForNextSuccessfulFrame = true;
             dropFrameState();
-        }
-        else {
+        } else {
             LC_ASSERT(nextFrameNumber == frameIndex);
         }
 
@@ -847,8 +823,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
 
         if (!presentationTimeUs && frameIndex > 0) {
             firstPacketPresentationTime = receiveTimeUs - syntheticPtsBaseUs;
-        }
-        else {
+        } else {
             firstPacketPresentationTime = presentationTimeUs;
         }
 
@@ -870,7 +845,8 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
                 case 2: // IDR frame
                     // For other codecs, we trust the frame header rather than parsing the bitstream
                     // to determine if a given frame is an IDR frame.
-                    if (!(NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_H264 | VIDEO_FORMAT_MASK_H265))) {
+                    if (!(NegotiatedVideoFormat &
+                          (VIDEO_FORMAT_MASK_H264 | VIDEO_FORMAT_MASK_H265))) {
                         waitingForIdrFrame = false;
                         waitingForNextSuccessfulFrame = false;
                         loggedWaiting = false;
@@ -895,8 +871,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
                     LC_ASSERT_VT(false);
                     break;
             }
-        }
-        else {
+        } else {
             // Hope for the best with older servers
             if (waitingForRefInvalFrame) {
                 connectionDetectedFrameLoss(startFrameNumber, frameIndex - 1);
@@ -909,16 +884,19 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
         LC_ASSERT_VT(currentPos.length >= 3);
         if (IS_SUNSHINE() && currentPos.length >= 3) {
             BYTE_BUFFER bb;
-            BbInitializeWrappedBuffer(&bb, currentPos.data, currentPos.offset + 1, 2, BYTE_ORDER_LITTLE);
+            BbInitializeWrappedBuffer(&bb, currentPos.data, currentPos.offset + 1, 2,
+                                      BYTE_ORDER_LITTLE);
             BbGet16(&bb, &frameHostProcessingLatency);
         }
 
         // Codecs like H.264 and HEVC handle the FEC trailing zero padding just fine, but other
         // codecs need the exact length encoded separately.
         LC_ASSERT_VT(currentPos.length >= 6);
-        if (!(NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_H264 | VIDEO_FORMAT_MASK_H265)) && currentPos.length >= 6) {
+        if (!(NegotiatedVideoFormat & (VIDEO_FORMAT_MASK_H264 | VIDEO_FORMAT_MASK_H265)) &&
+            currentPos.length >= 6) {
             BYTE_BUFFER bb;
-            BbInitializeWrappedBuffer(&bb, currentPos.data, currentPos.offset + 4, 2, BYTE_ORDER_LITTLE);
+            BbInitializeWrappedBuffer(&bb, currentPos.data, currentPos.offset + 4, 2,
+                                      BYTE_ORDER_LITTLE);
             BbGet16(&bb, &lastPacketPayloadLength);
         }
 
@@ -928,49 +906,40 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
             // 0x81 indicates a 44 byte header
             if (currentPos.data[0] == 0x01) {
                 frameHeaderSize = 8;
-            }
-            else {
-                LC_ASSERT_VT(currentPos.data[0] == (char)0x81);
+            } else {
+                LC_ASSERT_VT(currentPos.data[0] == (char) 0x81);
                 frameHeaderSize = 44;
             }
-        }
-        else if (APP_VERSION_AT_LEAST(7, 1, 446)) {
+        } else if (APP_VERSION_AT_LEAST(7, 1, 446)) {
             // [7.1.446, 7.1.450) uses 2 different header lengths based on the first byte:
             // 0x01 indicates an 8 byte header
             // 0x81 indicates a 41 byte header
             if (currentPos.data[0] == 0x01) {
                 frameHeaderSize = 8;
-            }
-            else {
-                LC_ASSERT_VT(currentPos.data[0] == (char)0x81);
+            } else {
+                LC_ASSERT_VT(currentPos.data[0] == (char) 0x81);
                 frameHeaderSize = 41;
             }
-        }
-        else if (APP_VERSION_AT_LEAST(7, 1, 415)) {
+        } else if (APP_VERSION_AT_LEAST(7, 1, 415)) {
             // [7.1.415, 7.1.446) uses 2 different header lengths based on the first byte:
             // 0x01 indicates an 8 byte header
             // 0x81 indicates a 24 byte header
             if (currentPos.data[0] == 0x01) {
                 frameHeaderSize = 8;
-            }
-            else {
-                LC_ASSERT_VT(currentPos.data[0] == (char)0x81);
+            } else {
+                LC_ASSERT_VT(currentPos.data[0] == (char) 0x81);
                 frameHeaderSize = 24;
             }
-        }
-        else if (APP_VERSION_AT_LEAST(7, 1, 350)) {
+        } else if (APP_VERSION_AT_LEAST(7, 1, 350)) {
             // [7.1.350, 7.1.415) should use the 8 byte header again
             frameHeaderSize = 8;
-        }
-        else if (APP_VERSION_AT_LEAST(7, 1, 320)) {
+        } else if (APP_VERSION_AT_LEAST(7, 1, 320)) {
             // [7.1.320, 7.1.350) should use the 12 byte frame header
             frameHeaderSize = 12;
-        }
-        else if (APP_VERSION_AT_LEAST(5, 0, 0)) {
+        } else if (APP_VERSION_AT_LEAST(5, 0, 0)) {
             // [5.x, 7.1.320) should use the 8 byte header
             frameHeaderSize = 8;
-        }
-        else {
+        } else {
             // Other versions don't have a frame header at all
             frameHeaderSize = 0;
         }
@@ -1007,8 +976,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
                 skipToNextNal(&currentPos);
             }
         }
-    }
-    else {
+    } else {
         // There is no frame header on later packets
         frameHeaderSize = 0;
     }
@@ -1017,8 +985,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
         if (firstPacket && isIdrFrameStart(&currentPos)) {
             // SPS and PPS prefix is padded between NALs, so we must decode it with the slow path
             processAvcHevcRtpPayloadSlow(&currentPos, existingEntry);
-        }
-        else {
+        } else {
             // Intel's H.264 Media Foundation encoder prepends a PPS to each P-frame.
             // Skip it to avoid confusing clients.
             if (firstPacket && isPictureParameterSetNal(&currentPos)) {
@@ -1034,8 +1001,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
 
             queueFragment(existingEntry, currentPos.data, currentPos.offset, currentPos.length);
         }
-    }
-    else {
+    } else {
         // We fixup the length of the last packet for other codecs since they may not be tolerant
         // of trailing zero padding like H.264/HEVC Annex B bitstream parsers are.
         if (lastPacket) {
@@ -1047,17 +1013,17 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
             LC_ASSERT_VT(lastPacketPayloadLength - frameHeaderSize <= currentPos.length);
 
             // If the payload length is valid, truncate the packet. If not, discard this frame.
-            if (lastPacketPayloadLength > frameHeaderSize && lastPacketPayloadLength - frameHeaderSize <= currentPos.length) {
+            if (lastPacketPayloadLength > frameHeaderSize &&
+                lastPacketPayloadLength - frameHeaderSize <= currentPos.length) {
                 currentPos.length = lastPacketPayloadLength - frameHeaderSize;
-            }
-            else {
+            } else {
                 if (lastPacketPayloadLength <= frameHeaderSize) {
                     Limelog("Invalid last payload length for header on frame %u: %u <= %u",
                             frameIndex, lastPacketPayloadLength, frameHeaderSize);
-                }
-                else {
+                } else {
                     Limelog("Invalid last payload length for packet size on frame %u: %u > %u",
-                            frameIndex, lastPacketPayloadLength - frameHeaderSize, currentPos.length);
+                            frameIndex, lastPacketPayloadLength - frameHeaderSize,
+                            currentPos.length);
                 }
 
                 // Skip to the next frame and tell the host we lost this one
@@ -1066,8 +1032,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
                 dropFrameState();
                 if (waitingForIdrFrame) {
                     LiRequestIdrFrame();
-                }
-                else {
+                } else {
                     connectionDetectedFrameLoss(startFrameNumber, frameIndex);
                 }
 
@@ -1100,8 +1065,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
                 if (waitingForNextSuccessfulFrame) {
                     LiRequestIdrFrame();
                 }
-            }
-            else {
+            } else {
                 // If we need an RFI frame first, then drop this frame
                 // and update the reference frame invalidation window.
                 if (!loggedWaiting) {
@@ -1131,8 +1095,7 @@ static void processRtpPayload(PNV_VIDEO_PACKET videoPacket, int length,
                 // and have to wait until we hit our consecutive drop limit to
                 // request a new one (potentially several seconds).
                 dropStatePending = false;
-            }
-            else {
+            } else {
                 dropFrameState();
                 return;
             }
@@ -1158,9 +1121,9 @@ void notifyFrameLost(unsigned int frameNumber, bool speculative) {
         LC_ASSERT(waitingForRefInvalFrame);
 
         if (speculative) {
-            Limelog("Sending speculative RFI request for predicted loss of frame %d\n", frameNumber);
-        }
-        else {
+            Limelog("Sending speculative RFI request for predicted loss of frame %d\n",
+                    frameNumber);
+        } else {
             Limelog("Sending RFI request for unrecoverable frame %d\n", frameNumber);
         }
 
@@ -1186,16 +1149,16 @@ void queueRtpPacket(PRTPV_QUEUE_ENTRY queueEntryPtr) {
     }
 
     // The packet length was validated by the RtpVideoQueue
-    LC_ASSERT(queueEntry.length >= dataOffset + (int)sizeof(NV_VIDEO_PACKET));
+    LC_ASSERT(queueEntry.length >= dataOffset + (int) sizeof(NV_VIDEO_PACKET));
 
     // Reuse the memory reserved for the RTPFEC_QUEUE_ENTRY to store the LENTRY_INTERNAL
     // now that we're in the depacketizer. We saved a copy of the real FEC queue entry
     // on the stack here so we can safely modify this memory in place.
     LC_ASSERT(sizeof(LENTRY_INTERNAL) <= sizeof(RTPV_QUEUE_ENTRY));
-    PLENTRY_INTERNAL existingEntry = (PLENTRY_INTERNAL)queueEntryPtr;
+    PLENTRY_INTERNAL existingEntry = (PLENTRY_INTERNAL) queueEntryPtr;
     existingEntry->allocPtr = queueEntry.packet;
 
-    processRtpPayload((PNV_VIDEO_PACKET)(((char*)queueEntry.packet) + dataOffset),
+    processRtpPayload((PNV_VIDEO_PACKET) (((char *) queueEntry.packet) + dataOffset),
                       queueEntry.length - dataOffset,
                       queueEntry.receiveTimeUs,
                       queueEntry.presentationTimeUs,
@@ -1211,4 +1174,5 @@ void queueRtpPacket(PRTPV_QUEUE_ENTRY queueEntryPtr) {
 int LiGetPendingVideoFrames(void) {
     return LbqGetItemCount(&decodeUnitQueue);
 }
+
 #pragma clang diagnostic pop

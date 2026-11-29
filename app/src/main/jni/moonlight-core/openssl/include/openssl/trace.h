@@ -102,7 +102,7 @@ int OSSL_trace_set_suffix(int category, const char *suffix);
  * The |category| number is given, as well as a |cmd| number, described below.
  */
 typedef size_t (*OSSL_trace_cb)(const char *buffer, size_t count,
-    int category, int cmd, void *data);
+                                int category, int cmd, void *data);
 /*
  * Possible |cmd| numbers.
  */
@@ -308,7 +308,7 @@ void OSSL_trace_end(int category, BIO *channel);
 
 #define OSSL_TRACE_STRING_MAX 80
 int OSSL_trace_string(BIO *out, int text, int full,
-    const unsigned char *data, size_t size);
+                      const unsigned char *data, size_t size);
 #define OSSL_TRACE_STRING(category, text, full, data, len) \
     OSSL_TRACE_BEGIN(category)                             \
     {                                                      \

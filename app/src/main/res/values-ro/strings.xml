@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Joaca</string>
@@ -11,16 +10,10 @@
 Dacă ați adăugat jocul manual, vă rugăm să verificați titlul și să actualizați baza de date.
 
 Dacă elementul selectat este o aplicație desktop, nu vor exista detalii de afișat.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Remorci</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC-ul a fost șters</string>
@@ -416,4 +409,5 @@ Utilizarea software-ului pentru desktop la distanță poate provoca, de asemenea
     <string name="clear_translations">Aceasta operațiune va șterge traducerile existente, va descărca noul model și va declanșa actualizarea bazei de date. Sigur doriți să ștergeți traducerile\?</string>
     <string name="clear_translations_title">Traduceri clare</string>
     <string name="old_translation">Modelul vechi de traducere a fost șters</string>
+    <string name="confirm">Bine</string>
 </resources>

@@ -103,7 +103,7 @@ import com.starlight.utils.LimeLog
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.Starlight.Companion.dataStore
-import com.starlight.utils.Starlight.Companion.quitGameJob
+import com.starlight.utils.quitGameJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -184,6 +184,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             val title by viewModel.dialogTitle.observeAsState("")
             val buttonLabel by viewModel.cancelButtonText.observeAsState("")
             val icon by viewModel.image.observeAsState(R.drawable.baseline_error_outline_24)
+            val tvState by viewModel.isTVScreen.observeAsState(false)
+            val resumedSession by viewModel.resumeSession.observeAsState(false)
             val coroutineScope = rememberCoroutineScope()
             val context = LocalContext.current
             val composeView = LocalView.current
@@ -237,7 +239,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                 viewModel.setIsStatsEnabled(currentConfig.statsEnabled)
                 viewModel.setHasDataBase(currentConfig.databaseEnabled)
 
-                if (!viewModel.getTVScreenState()) {
+                if (!tvState) {
 
                     viewModel.setIsNotDeepLink(true)
 
@@ -287,7 +289,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                         LoadingOverlay(isLoading = showLoader)
                                     }
 
-                                    MainNavigation()
+                                    MainNavigation(viewModel = viewModel)
                                 }
                             }
                         )
@@ -315,7 +317,9 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                         TvNavigation(
                                             app = AppComputerObject(viewModel.app),
                                             computer = tvHelper?.hostComputer!!,
-                                            managerBinder = tvHelper?.managerBinder!!
+                                            managerBinder = tvHelper?.managerBinder!!,
+                                            resumedSession = resumedSession,
+                                            viewModel = viewModel
                                         )
                                     }
                                 }
@@ -326,7 +330,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                     viewModel.setIsMainView(false)
                 }
 
-                if (viewModel.getTVScreenState()) {
+                if (tvState) {
                     when {
                         showDialog -> {
                             AlertDialog(
@@ -366,7 +370,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                 onNeutralRequest = {},
                                 dismiss = getString(R.string.cancel),
                                 neutral = "",
-                                dismissOnBackPress = false
+                                dismissOnBackPress = false,
+                                viewModel = viewModel
                             )
                         }
                     }
@@ -377,7 +382,9 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                 title = stringResource(R.string.conn_establishing_msg),
                                 message = stringResource(R.string.applist_connect_msg),
                                 icon = R.drawable.baseline_private_connectivity_24,
-                                onDismissRequest = { viewModel.setProgressDialog(false) })
+                                onDismissRequest = { viewModel.setProgressDialog(false) },
+                                viewModel = viewModel
+                            )
                         }
                     }
 
@@ -394,7 +401,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         }
     }
 
-   override fun onStop() {
+    override fun onStop() {
         super.onStop()
         if (viewModel.getTVScreenState()) {
             viewModel.setProgressDialog(false)
@@ -405,7 +412,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         }
     }
 
-   override fun onUserLeaveHint() {
+    override fun onUserLeaveHint() {
         super.onUserLeaveHint()
 
         if (viewModel.getScreenState() == "GameStreamingScreen" && !isInPictureInPictureMode) {
@@ -436,7 +443,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
         }
     }
-   
+
     override fun onDestroy() {
         super.onDestroy()
         viewModel.setIsMainView(false)
@@ -923,7 +930,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                 viewModel.setDialogTitle(resources.getString(R.string.title_details))
                 viewModel.setDialogMessage(data)
                 viewModel.setConfirmButtonLabel(
-                    resources.getString(android.R.string.ok)
+                    resources.getString(R.string.confirm)
                 )
                 viewModel.setCancelButtonLabel(
                     resources.getString(R.string.help)

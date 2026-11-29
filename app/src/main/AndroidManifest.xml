@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
-    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
     <queries>
         <!-- Allows the app to detect if Projectivy Launcher is running on the device -->
@@ -20,7 +20,8 @@
         <package android:name="com.google.android.tvlauncher" />
     </queries>
 
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID"
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
         tools:node="remove" />
 
     <uses-permission
@@ -59,7 +60,7 @@
     <!-- Disable legacy input emulation on ChromeOS -->
     <uses-feature
         android:name="android.hardware.type.pc"
-        android:required="false"/>
+        android:required="false" />
 
     <application
         android:label="@string/app_label"
@@ -114,7 +115,7 @@
         <!-- Disable Game Mode downscaling -->
         <meta-data
             android:name="com.android.graphics.intervention.wm.allowDownscale"
-            android:value="false"/>
+            android:value="false" />
 
         <!-- Game Mode configuration -->
         <meta-data
@@ -135,9 +136,11 @@
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false" />
-        <meta-data android:name="firebase_analytics_collection_enabled"
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
             android:value="false" />
-        <meta-data android:name="google_analytics_adid_collection_enabled"
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
 
         <!-- Main Launcher Activity -->
@@ -149,13 +152,15 @@
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:configChanges="keyboard|keyboardHidden|navigation|screenLayout|fontScale|screenSize|smallestScreenSize|layoutDirection|locale"
-            android:resizeableActivity="true" >
+            android:resizeableActivity="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+
             <meta-data
                 android:name="com.nvidia.immediateInput"
                 android:value="true" />

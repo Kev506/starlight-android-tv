@@ -17,10 +17,10 @@ import com.starlight.utils.Constants.FAVORITES_PREF
 import com.starlight.utils.Constants.SUN_FAVORITES_PREF
 import com.starlight.utils.LimeLog
 import com.starlight.utils.Starlight.Companion.applicationScope
-import com.starlight.utils.Starlight.Companion.isClassicAndroidTV
-import com.starlight.utils.Starlight.Companion.isGoogleTV
-import com.starlight.utils.Starlight.Companion.isProjectivyInstalled
-import com.starlight.utils.Starlight.Companion.isTvDevice
+import com.starlight.utils.isClassicAndroidTV
+import com.starlight.utils.isGoogleTV
+import com.starlight.utils.isProjectivyInstalled
+import com.starlight.utils.isTvDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

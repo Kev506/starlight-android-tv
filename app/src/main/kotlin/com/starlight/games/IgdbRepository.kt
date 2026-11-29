@@ -87,7 +87,10 @@ class IgdbRepository(
             if (validToken == null) {
 
                 if (!igdbConfig.clientId.isNullOrEmpty() && !igdbConfig.clientSecret.isNullOrEmpty()) {
-                    val newTokenObj = TwitchAuthRepository.fetchNewToken(igdbConfig.clientId, igdbConfig.clientSecret)
+                    val newTokenObj = TwitchAuthRepository.fetchNewToken(
+                        igdbConfig.clientId,
+                        igdbConfig.clientSecret
+                    )
                     if (newTokenObj != null) {
                         tokenManager.saveToken(newTokenObj.accessToken, newTokenObj.expiresIn)
                         validToken = newTokenObj.accessToken
@@ -108,13 +111,22 @@ class IgdbRepository(
         val language = prefs.language
 
         val values = ContentValues().apply {
-            put(GameDataBaseManager.GAME_DETAILS_COLUMN_NAME, activity.getString(R.string.No_Details_en))
+            put(
+                GameDataBaseManager.GAME_DETAILS_COLUMN_NAME,
+                activity.getString(R.string.No_Details_en)
+            )
             put(GameDataBaseManager.GAME_TABLE_ID, app.id)
             app.appName?.let {
-                put(GameDataBaseManager.GAME_NAME_COLUMN_NAME, capitalizeSentences(sanitizeAppNames(it)))
+                put(
+                    GameDataBaseManager.GAME_NAME_COLUMN_NAME,
+                    capitalizeSentences(sanitizeAppNames(it))
+                )
             }
             if (language != "default" && language != "en") {
-                put(GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME, activity.getString(R.string.No_Details))
+                put(
+                    GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME,
+                    activity.getString(R.string.No_Details)
+                )
             } else {
                 put(GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME, "")
             }
@@ -135,7 +147,10 @@ class IgdbRepository(
         val values = ContentValues().apply {
             put(GameDataBaseManager.GAME_TABLE_ID, app.id)
             app.appName?.let {
-                put(GameDataBaseManager.GAME_NAME_COLUMN_NAME, capitalizeSentences(sanitizeAppNames(it)))
+                put(
+                    GameDataBaseManager.GAME_NAME_COLUMN_NAME,
+                    capitalizeSentences(sanitizeAppNames(it))
+                )
             }
         }
 
@@ -158,18 +173,30 @@ class IgdbRepository(
                 mapIgdbGameToValues(igdbGame, values)
             } else {
                 warning("IGDB: No titles matched search textual query parameters: $searchNameQuery")
-                values.put(GameDataBaseManager.GAME_DETAILS_COLUMN_NAME, activity.getString(R.string.No_Details_en))
+                values.put(
+                    GameDataBaseManager.GAME_DETAILS_COLUMN_NAME,
+                    activity.getString(R.string.No_Details_en)
+                )
                 if (language != "default" && language != "en") {
-                    values.put(GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME, activity.getString(R.string.No_Details))
+                    values.put(
+                        GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME,
+                        activity.getString(R.string.No_Details)
+                    )
                 } else {
                     values.put(GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME, "")
                 }
             }
         } catch (e: Exception) {
             warning("IGDB: Request failed ${e.message}")
-            values.put(GameDataBaseManager.GAME_DETAILS_COLUMN_NAME, activity.getString(R.string.No_Details_en))
+            values.put(
+                GameDataBaseManager.GAME_DETAILS_COLUMN_NAME,
+                activity.getString(R.string.No_Details_en)
+            )
             if (language != "default" && language != "en") {
-                values.put(GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME, activity.getString(R.string.No_Details))
+                values.put(
+                    GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME,
+                    activity.getString(R.string.No_Details)
+                )
             } else {
                 values.put(GameDataBaseManager.GAME_TRANSTEXT_COLUMN_NAME, "")
             }
@@ -194,7 +221,10 @@ class IgdbRepository(
 
         game.totalRating?.let { rawRating ->
             if (rawRating > 0.0) {
-                values.put(GameDataBaseManager.GAME_META_NUMBER_COLUMN_NAME, ceil(rawRating).toInt().toString())
+                values.put(
+                    GameDataBaseManager.GAME_META_NUMBER_COLUMN_NAME,
+                    ceil(rawRating).toInt().toString()
+                )
             } else {
                 values.put(GameDataBaseManager.GAME_META_NUMBER_COLUMN_NAME, "")
             }
@@ -235,7 +265,10 @@ class IgdbRepository(
             ?.company?.name
 
         publisher?.let {
-            values.put(GameDataBaseManager.GAME_DEVELOPERS_COLUMN_NAME, "Publisher: ${capitalizeSentences(it)}")
+            values.put(
+                GameDataBaseManager.GAME_DEVELOPERS_COLUMN_NAME,
+                "Publisher: ${capitalizeSentences(it)}"
+            )
         }
     }
 
@@ -251,11 +284,13 @@ class IgdbRepository(
                     esrbRatingString = getEsrbRatingName(ratingValue)
                     info("IGDB: Success! Match Found. Category: $category | Value ID: $ratingValue -> Name: $esrbRatingString")
                 }
+
                 2 -> {
                     esrbRatingString = getEsrbRatingName(ratingValue)
                     info("IGDB: Success! Match Found. Category: $category | Value ID: $ratingValue -> Name: $esrbRatingString")
                     return@getEsrbRatingFromGame esrbRatingString
                 }
+
                 else -> {
                     info("IGDB: Skipping non-PEGI-ESRB node. Category type: $category")
                 }
@@ -300,12 +335,17 @@ class IgdbRepository(
             val trimmedOriginalName = video.videoName.trim()
 
             val descriptiveName = when {
-                trimmedOriginalName.equals("Trailer", ignoreCase = true) || trimmedOriginalName.isBlank() -> {
+                trimmedOriginalName.equals(
+                    "Trailer",
+                    ignoreCase = true
+                ) || trimmedOriginalName.isBlank() -> {
                     "${game.name} - Trailer"
                 }
+
                 trimmedOriginalName.startsWith(game.name, ignoreCase = true) -> {
                     trimmedOriginalName
                 }
+
                 else -> {
                     "${game.name} - $trimmedOriginalName"
                 }

@@ -1,5 +1,6 @@
 @file:Suppress(
-    "EmptyMethod")
+    "EmptyMethod"
+)
 
 package com.starlight.binding.input.capture
 

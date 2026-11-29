@@ -26,11 +26,13 @@ import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParserException
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.URL
 import java.nio.ByteBuffer
 import java.security.NoSuchAlgorithmException
 import java.security.SecureRandom
@@ -38,6 +40,7 @@ import java.security.cert.X509Certificate
 import java.util.concurrent.Semaphore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.net.ssl.HttpsURLConnection
 
 open class NvConnection(
 
@@ -113,7 +116,8 @@ open class NvConnection(
     // Detect the connection type
     private fun detectServerConnectionType(): StreamLocation {
 
-        val connMgr = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val connMgr =
+            appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val activeNetwork = connMgr.activeNetwork ?: return AUTO
         val netCaps = connMgr.getNetworkCapabilities(activeNetwork) ?: return AUTO
 
@@ -183,7 +187,8 @@ open class NvConnection(
         // Get computer details and GFE version
         val details = http.getComputerDetails(serverInfo)
         context.isNvidiaServerSoftware = details.nvidiaServer
-        context.serverGfeVersion = http.getGfeVersion(serverInfo) // May be missing for older servers
+        context.serverGfeVersion =
+            http.getGfeVersion(serverInfo) // May be missing for older servers
 
         // Check pairing status
         if (http.getPairState(serverInfo) != PairingManager.PairState.PAIRED) {
@@ -211,16 +216,19 @@ open class NvConnection(
                 context.connListener!!.onDisplayMessage(appContext.getString(R.string.your_host_pc_does_not_support_streaming_at_resolutions_above_4k))
                 return false
             }
+
             (requestedWidth > 4096 || requestedHeight > 4096) &&
                     context.streamConfig.getSupportedVideoFormats and StarBridge.VIDEO_FORMAT_MASK_H264.inv() == 0 -> {
                 context.connListener!!.onDisplayMessage(appContext.getString(R.string.your_streaming_device_must_support_hevc_or_av1_to_stream_at_resolutions_above_4k))
                 return false
             }
+
             requestedHeight >= 2160 && !http.supports4K(serverInfo) -> {
                 context.connListener!!.onDisplayTransientMessage(appContext.getString(R.string.you_must_update_geforce_experience_to_stream_in_4k_the_stream_will_be_1080p))
                 context.negotiatedWidth = 1920
                 context.negotiatedHeight = 1080
             }
+
             else -> {
                 context.negotiatedWidth = requestedWidth
                 context.negotiatedHeight = requestedHeight
@@ -234,6 +242,7 @@ open class NvConnection(
                 context.negotiatedPacketSize =
                     if (context.negotiatedRemoteStreaming == REMOTE) 1024 else context.streamConfig.getMaxPacketSize
             }
+
             else -> {
                 context.negotiatedRemoteStreaming = context.streamConfig.getRemote
                 context.negotiatedPacketSize = context.streamConfig.getMaxPacketSize
@@ -261,12 +270,12 @@ open class NvConnection(
         return if (currentGameId != 0) {
             try {
                 app.let {
-                    if (currentGameId == it?.id){
+                    if (currentGameId == it?.id) {
                         if (!http.launchApp(context, "resume", it.id!!, context.negotiatedHdr)) {
                             context.connListener!!.onDisplayMessage(appContext.getString(R.string.failed_to_resume_existing_session))
                             return false
                         }
-                    }else{
+                    } else {
                         return quitAndLaunch(http, context)
                     }
                 }
@@ -280,6 +289,7 @@ open class NvConnection(
                         )
                         return false
                     }
+
                     525 -> {
                         context.connListener!!.onDisplayMessage(
                             appContext.getString(R.string.the_application_is_minimized_resume_it_on_the_pc_manually_or) +
@@ -287,6 +297,7 @@ open class NvConnection(
                         )
                         return false
                     }
+
                     else -> throw e
                 }
             }
@@ -399,7 +410,12 @@ open class NvConnection(
     }
 
     @Synchronized
-    fun setupCoreHandling(videoDecoderRenderer: VideoDecoderRenderer, audioRenderer: AudioRenderer?, connectionListener: NvConnectionListener?, ib: ByteBuffer) {
+    fun setupCoreHandling(
+        videoDecoderRenderer: VideoDecoderRenderer,
+        audioRenderer: AudioRenderer?,
+        connectionListener: NvConnectionListener?,
+        ib: ByteBuffer
+    ) {
         StarBridge.setupBridge(videoDecoderRenderer, audioRenderer, connectionListener)
         val ret = StarBridge.startConnection(
             context.serverAddress!!.address,
@@ -522,7 +538,8 @@ open class NvConnection(
     fun sendPenEvent(
         eventType: Byte, toolType: Byte, penButtons: Byte, x: Float, y: Float,
         pressureOrDistance: Float, contactAreaMajor: Float, contactAreaMinor: Float,
-        rotation: Short, tilt: Byte): Int {
+        rotation: Short, tilt: Byte
+    ): Int {
         return if (!isMonkey) {
             StarBridge.sendPenEvent(
                 eventType, toolType, penButtons, x, y, pressureOrDistance,
@@ -535,7 +552,8 @@ open class NvConnection(
 
     fun sendControllerArrivalEvent(
         controllerNumber: Byte, activeGamepadMask: Short, type: Byte,
-        supportedButtonFlags: Int, capabilities: Short): Int {
+        supportedButtonFlags: Int, capabilities: Short
+    ): Int {
         return StarBridge.sendControllerArrivalEvent(
             controllerNumber,
             activeGamepadMask,
@@ -547,7 +565,8 @@ open class NvConnection(
 
     fun sendControllerTouchEvent(
         controllerNumber: Byte, eventType: Byte, pointerId: Int,
-        x: Float, y: Float, pressure: Float): Int {
+        x: Float, y: Float, pressure: Float
+    ): Int {
         return if (!isMonkey) {
             StarBridge.sendControllerTouchEvent(
                 controllerNumber,
@@ -564,7 +583,8 @@ open class NvConnection(
 
     fun sendControllerMotionEvent(
         controllerNumber: Byte, motionType: Byte,
-        x: Float, y: Float, z: Float): Int {
+        x: Float, y: Float, z: Float
+    ): Int {
         return if (!isMonkey) {
             StarBridge.sendControllerMotionEvent(controllerNumber, motionType, x, y, z)
         } else {
@@ -597,8 +617,42 @@ open class NvConnection(
 
         // Find the external address for MDNS
         @JvmStatic
-        fun findExternalAddressForMdns(stunHostname: String?, stunPort: Int): String? {
-            return StarBridge.findExternalAddressIP4(stunHostname, stunPort)
+        suspend fun findExternalAddressForMdns(stunHostname: String?, stunPort: Int): String? {
+            val address = StarBridge.findExternalAddressIP4(stunHostname, stunPort)
+            try {
+                return address ?: getExternalAddressForMdns()
+            } catch (e: Exception) {
+                severe("Failed to fetch public IP via stun or ipify: ${e.message}")
+            }
+            return null
+        }
+
+        // Fallback to ipify if stun above fails
+        @JvmStatic
+        suspend fun getExternalAddressForMdns(): String? = withContext(Dispatchers.IO) {
+            var connection: HttpsURLConnection? = null
+            try {
+                val url = URL("https://api.ipify.org")
+                connection = (url.openConnection() as HttpsURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    requestMethod = "GET"
+                }
+
+                if (connection.responseCode == 200) {
+                    connection.inputStream.bufferedReader().use { reader ->
+                        val ip = reader.readLine()?.trim()
+                        if (!ip.isNullOrEmpty()) {
+                            return@withContext ip
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                severe("Failed to fetch public IP via ipify: ${e.message}")
+            } finally {
+                connection?.disconnect()
+            }
+            return@withContext null
         }
 
         // Generate a unique key

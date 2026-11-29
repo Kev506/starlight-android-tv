@@ -12,6 +12,7 @@
 #pragma once
 
 #include <openssl/macros.h>
+
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 #define HEADER_RIPEMD_H
 #endif
@@ -19,6 +20,7 @@
 #include <openssl/opensslconf.h>
 
 #ifndef OPENSSL_NO_RMD160
+
 #include <openssl/e_os2.h>
 #include <stddef.h>
 
@@ -44,12 +46,12 @@ typedef struct RIPEMD160state_st {
 #ifndef OPENSSL_NO_DEPRECATED_3_0
 OSSL_DEPRECATEDIN_3_0 int RIPEMD160_Init(RIPEMD160_CTX *c);
 OSSL_DEPRECATEDIN_3_0 int RIPEMD160_Update(RIPEMD160_CTX *c, const void *data,
-    size_t len);
+                                           size_t len);
 OSSL_DEPRECATEDIN_3_0 int RIPEMD160_Final(unsigned char *md, RIPEMD160_CTX *c);
 OSSL_DEPRECATEDIN_3_0 unsigned char *RIPEMD160(const unsigned char *d, size_t n,
-    unsigned char *md);
+                                               unsigned char *md);
 OSSL_DEPRECATEDIN_3_0 void RIPEMD160_Transform(RIPEMD160_CTX *c,
-    const unsigned char *b);
+                                               const unsigned char *b);
 #endif
 
 #ifdef __cplusplus

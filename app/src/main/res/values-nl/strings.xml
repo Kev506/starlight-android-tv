@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    
-    
+
 
     <!--Game details-->
     <string name="play">Toneelstuk</string>
@@ -11,16 +10,10 @@
 Als u het spel handmatig hebt toegevoegd, controleer dan de titel en wis de databasegegevens.
 
 Als het geselecteerde item een desktopapplicatie is, worden er geen details weergegeven.</string>
-    
-    
-    
-    
-    
-    
+
+
     <string name="trailers">Trailers</string>
-    
-    
-    
+
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC verwijderd</string>
@@ -416,4 +409,5 @@ Het gebruik van externe desktopsoftware kan deze fout ook veroorzaken. Probeer u
     <string name="clear_translations">Hiermee worden bestaande vertalingen verwijderd, het nieuwe model gedownload en de database-update gestart. Weet u zeker dat u de vertalingen wilt verwijderen\?</string>
     <string name="clear_translations_title">Duidelijke vertalingen</string>
     <string name="old_translation">Oud vertaalmodel verwijderd</string>
+    <string name="confirm">OK</string>
 </resources>

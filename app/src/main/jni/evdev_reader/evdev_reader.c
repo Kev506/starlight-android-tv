@@ -77,7 +77,7 @@ static void outputEvdevData(char *data, int dataSize) {
     pthread_mutex_unlock(&SocketSendLock);
 }
 
-void* pollThreadFunc(void* context) {
+void *pollThreadFunc(void *context) {
     struct DeviceEntry *device = context;
     struct pollfd pollinfo;
     int pollres, ret;
@@ -101,8 +101,7 @@ void* pollThreadFunc(void* context) {
             pollinfo.events = POLLIN;
             pollinfo.revents = 0;
             pollres = poll(&pollinfo, 1, 250);
-        }
-        while (pollres == 0);
+        } while (pollres == 0);
 
         if (pollres > 0 && (pollinfo.revents & POLLIN)) {
             // We'll have data available now
@@ -111,23 +110,19 @@ void* pollThreadFunc(void* context) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "read() failed: %d", errno);
                 goto cleanup;
-            }
-            else if (ret == 0) {
+            } else if (ret == 0) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "read() graceful EOF");
                 goto cleanup;
-            }
-            else if (grabbing) {
+            } else if (grabbing) {
                 // Write out the data to our client
                 outputEvdevData(data, ret);
             }
-        }
-        else {
+        } else {
             if (pollres < 0) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "poll() failed: %d", errno);
-            }
-            else {
+            } else {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "Unexpected revents: %d", pollinfo.revents);
             }
@@ -137,7 +132,7 @@ void* pollThreadFunc(void* context) {
         }
     }
 
-cleanup:
+    cleanup:
     __android_log_print(ANDROID_LOG_INFO, "EvdevReader", "Closing /dev/input/%s", device->devName);
 
     // Remove the context from the linked list
@@ -149,8 +144,7 @@ cleanup:
 
         if (DeviceListHead == device) {
             DeviceListHead = device->next;
-        }
-        else {
+        } else {
             lastEntry = DeviceListHead;
             while (lastEntry->next != NULL) {
                 if (lastEntry->next == device) {
@@ -181,8 +175,8 @@ static int precheckDeviceForPolling(int fd) {
 
     // This is the same check that Android does in EventHub.cpp
     isMouse = hasRelAxis(fd, REL_X) &&
-           hasRelAxis(fd, REL_Y) &&
-           hasKey(fd, BTN_LEFT);
+              hasRelAxis(fd, REL_Y) &&
+              hasKey(fd, BTN_LEFT);
 
     // This is the same check that Android does in EventHub.cpp
     isKeyboard = hasKey(fd, KEY_Q);
@@ -193,7 +187,7 @@ static int precheckDeviceForPolling(int fd) {
     return (isMouse || isKeyboard) && !isGamepad;
 }
 
-static void startPollForDevice(char* deviceName) {
+static void startPollForDevice(char *deviceName) {
     struct DeviceEntry *currentEntry;
     char fullPath[256];
     int fd;
@@ -216,7 +210,8 @@ static void startPollForDevice(char* deviceName) {
     sprintf(fullPath, "/dev/input/%s", deviceName);
     fd = open(fullPath, O_RDWR);
     if (fd < 0) {
-        __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "Couldn't open %s: %d", fullPath, errno);
+        __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "Couldn't open %s: %d", fullPath,
+                            errno);
         goto unlock;
     }
 
@@ -250,7 +245,7 @@ static void startPollForDevice(char* deviceName) {
     currentEntry->next = DeviceListHead;
     DeviceListHead = currentEntry;
 
-unlock:
+    unlock:
     // Unlock and return
     pthread_mutex_unlock(&DeviceListLock);
 }
@@ -261,7 +256,8 @@ static int enumerateDevices(void) {
 
     inputDir = opendir("/dev/input");
     if (!inputDir) {
-        __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "Couldn't open /dev/input: %d", errno);
+        __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "Couldn't open /dev/input: %d",
+                            errno);
         return -1;
     }
 
@@ -299,14 +295,14 @@ static int connectSocket(int port) {
     saddr.sin_family = AF_INET;
     saddr.sin_port = htons(port);
     saddr.sin_addr.s_addr = inet_addr("127.0.0.1");
-    ret = connect(sock, (struct sockaddr*)&saddr, sizeof(saddr));
+    ret = connect(sock, (struct sockaddr *) &saddr, sizeof(saddr));
     if (ret < 0) {
         __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "connect() failed: %d", errno);
         return -1;
     }
 
     val = 1;
-    ret = setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char*)&val, sizeof(val));
+    ret = setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *) &val, sizeof(val));
     if (ret < 0) {
         __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "setsockopt() failed: %d", errno);
         // We can continue anyways
@@ -320,7 +316,7 @@ static int connectSocket(int port) {
 #define UNGRAB_REQ 1
 #define REGRAB_REQ 2
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
     int ret;
     int pollres;
     struct pollfd pollinfo;
@@ -358,8 +354,7 @@ int main(int argc, char* argv[]) {
                 // Timeout, re-enumerate devices
                 enumerateDevices();
             }
-        }
-        while (pollres == 0);
+        } while (pollres == 0);
 
         if (pollres > 0 && (pollinfo.revents & POLLIN)) {
             // We'll have data available now
@@ -392,16 +387,14 @@ int main(int argc, char* argv[]) {
                 pthread_mutex_unlock(&DeviceListLock);
 
                 __android_log_print(ANDROID_LOG_INFO, "EvdevReader", "New grab status is: %s",
-                    grabbing ? "enabled" : "disabled");
+                                    grabbing ? "enabled" : "disabled");
             }
-        }
-        else {
+        } else {
             // Terminate this thread
             if (pollres < 0) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "Socket recv poll() failed: %d", errno);
-            }
-            else {
+            } else {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "Socket poll unexpected revents: %d", pollinfo.revents);
             }
