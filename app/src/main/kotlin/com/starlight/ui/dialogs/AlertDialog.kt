@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -33,6 +34,12 @@ fun AlertDialog(
     viewModel: MainViewModel
 ) {
     viewModel.setShowDialog(true)
+
+     DisposableEffect(Unit) {
+        onDispose { 
+            viewModel.setShowDialog(false)
+        }
+    }
 
     ClassicAlertDialog(
         containerColor = Color(0xFF026D91),
