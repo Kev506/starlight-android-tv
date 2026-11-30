@@ -58,12 +58,12 @@
 #define FF_COMPLIANCE_VERY_STRICT   2 ///< Strictly conform to an older more strict version of the spec or reference software.
 #define FF_COMPLIANCE_STRICT        1 ///< Strictly conform to all the things in the spec no matter what consequences.
 #define FF_COMPLIANCE_NORMAL        0
-#define FF_COMPLIANCE_UNOFFICIAL   -1 ///< Allow unofficial extensions
-#define FF_COMPLIANCE_EXPERIMENTAL -2 ///< Allow nonstandardized experimental things.
+#define FF_COMPLIANCE_UNOFFICIAL   (-1) ///< Allow unofficial extensions
+#define FF_COMPLIANCE_EXPERIMENTAL (-2) ///< Allow nonstandardized experimental things.
 
 
-#define AV_PROFILE_UNKNOWN        -99
-#define AV_PROFILE_RESERVED      -100
+#define AV_PROFILE_UNKNOWN        (-99)
+#define AV_PROFILE_RESERVED      (-100)
 
 #define AV_PROFILE_AAC_MAIN         0
 #define AV_PROFILE_AAC_LOW          1
@@ -195,7 +195,7 @@
 #define AV_PROFILE_EVC_MAIN                 1
 
 
-#define AV_LEVEL_UNKNOWN                  -99
+#define AV_LEVEL_UNKNOWN                  (-99)
 
 enum AVFieldOrder {
     AV_FIELD_UNKNOWN,

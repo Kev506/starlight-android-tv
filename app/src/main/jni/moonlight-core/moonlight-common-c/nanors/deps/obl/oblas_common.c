@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
 #define _DEFAULT_SOURCE
 
 #include "oblas_common.h"
@@ -63,3 +65,5 @@ void obl_free(void *ptr) {
     free(ptr);
 #endif
 }
+
+#pragma clang diagnostic pop

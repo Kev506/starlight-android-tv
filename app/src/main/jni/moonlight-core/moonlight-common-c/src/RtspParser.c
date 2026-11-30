@@ -1,3 +1,6 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "cert-err34-c"
+#pragma ide diagnostic ignored "bugprone-branch-clone"
 #include "Platform.h"
 #include "Rtsp.h"
 
@@ -139,7 +142,7 @@ int parseRtspMessage(PRTSP_MESSAGE msg, char *rtspMessage, int length) {
         // Response field - we don't care about it here
         statusStr = NULL;
     }
-    if (strcmp(protocol, "RTSP/1.0")) {
+    if (strcmp(protocol, "RTSP/1.0") != 0) {
         exitCode = RTSP_ERROR_MALFORMED;
         goto ExitFailure;
     }
@@ -437,3 +440,5 @@ void freeMessage(PRTSP_MESSAGE msg) {
         free(msg->payload);
     }
 }
+
+#pragma clang diagnostic pop

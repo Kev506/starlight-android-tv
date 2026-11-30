@@ -177,12 +177,12 @@ int OPENSSL_strtoul(const char *str, char **endptr, int base, unsigned long *num
 
 int OPENSSL_buf2hexstr_ex(char *str, size_t str_n, size_t *strlength,
                           const unsigned char *buf, size_t buflen,
-                          const char sep);
+                          char sep);
 
 char *OPENSSL_buf2hexstr(const unsigned char *buf, long buflen);
 
 int OPENSSL_hexstr2buf_ex(unsigned char *buf, size_t buf_n, size_t *buflen,
-                          const char *str, const char sep);
+                          const char *str, char sep);
 
 unsigned char *OPENSSL_hexstr2buf(const char *str, long *buflen);
 

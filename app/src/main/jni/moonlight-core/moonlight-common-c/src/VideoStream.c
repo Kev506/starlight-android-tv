@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "cppcoreguidelines-narrowing-conversions"
 #include "Limelight-internal.h"
 
 #pragma clang diagnostic push
@@ -433,4 +435,5 @@ const RTP_VIDEO_STATS *LiGetRTPVideoStats(void) {
     return &rtpQueue.stats;
 }
 
+#pragma clang diagnostic pop
 #pragma clang diagnostic pop

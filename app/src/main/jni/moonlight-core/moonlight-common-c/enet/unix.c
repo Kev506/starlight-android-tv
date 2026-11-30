@@ -1,3 +1,7 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+#pragma ide diagnostic ignored "bugprone-branch-clone"
+#pragma ide diagnostic ignored "cppcoreguidelines-narrowing-conversions"
 /**
  @file  unix.c
  @brief ENet Unix system specific functions
@@ -947,3 +951,5 @@ enet_socket_wait(ENetSocket socket, enet_uint32 *condition, enet_uint32 timeout)
 }
 
 #endif
+
+#pragma clang diagnostic pop

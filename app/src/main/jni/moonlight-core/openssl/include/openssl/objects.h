@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
 /*
  * Copyright 1995-2024 The OpenSSL Project Authors. All Rights Reserved.
  *
@@ -107,7 +109,7 @@ const void *OBJ_bsearch_ex_(const void *key, const void *base, int num,
 #define DECLARE_OBJ_BSEARCH_CMP_FN(type1, type2, cmp) \
     _DECLARE_OBJ_BSEARCH_CMP_FN(static, type1, type2, cmp)
 #define DECLARE_OBJ_BSEARCH_GLOBAL_CMP_FN(type1, type2, nm) \
-    type2 *OBJ_bsearch_##nm(type1 *key, type2 const *base, int num)
+    (type2 *OBJ_bsearch_##nm(type1 *key, type2 const *base, int num))
 
 /*-
  * Unsolved problem: if a type is actually a pointer type, like
@@ -137,7 +139,7 @@ const void *OBJ_bsearch_ex_(const void *key, const void *base, int num,
  */
 
 #define IMPLEMENT_OBJ_BSEARCH_CMP_FN(type1, type2, nm)                     \
-    static int nm##_cmp_BSEARCH_CMP_FN(const void *a_, const void *b_)     \
+    (static int nm##_cmp_BSEARCH_CMP_FN(const void *a_, const void *b_)     \
     {                                                                      \
         type1 const *a = a_;                                               \
         type2 const *b = b_;                                               \
@@ -148,10 +150,10 @@ const void *OBJ_bsearch_ex_(const void *key, const void *base, int num,
         return (type2 *)OBJ_bsearch_(key, base, num, sizeof(type2),        \
             nm##_cmp_BSEARCH_CMP_FN);                                      \
     }                                                                      \
-    extern void dummy_prototype(void)
+    extern void dummy_prototype(void))
 
 #define IMPLEMENT_OBJ_BSEARCH_GLOBAL_CMP_FN(type1, type2, nm)          \
-    static int nm##_cmp_BSEARCH_CMP_FN(const void *a_, const void *b_) \
+    (static int nm##_cmp_BSEARCH_CMP_FN(const void *a_, const void *b_) \
     {                                                                  \
         type1 const *a = a_;                                           \
         type2 const *b = b_;                                           \
@@ -162,7 +164,7 @@ const void *OBJ_bsearch_ex_(const void *key, const void *base, int num,
         return (type2 *)OBJ_bsearch_(key, base, num, sizeof(type2),    \
             nm##_cmp_BSEARCH_CMP_FN);                                  \
     }                                                                  \
-    extern void dummy_prototype(void)
+    extern void dummy_prototype(void))
 
 #define OBJ_bsearch(type1, key, type2, base, num, cmp)                              \
     ((type2 *)OBJ_bsearch_(CHECKED_PTR_OF(type1, key), CHECKED_PTR_OF(type2, base), \
@@ -211,3 +213,5 @@ void OBJ_sigid_free(void);
 }
 #endif
 #endif
+
+#pragma clang diagnostic pop

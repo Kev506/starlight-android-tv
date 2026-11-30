@@ -232,7 +232,7 @@ void av_dict_free(AVDictionary **m);
  * @return                   >= 0 on success, negative on error
  */
 int av_dict_get_string(const AVDictionary *m, char **buffer,
-                       const char key_val_sep, const char pairs_sep);
+                       char key_val_sep, char pairs_sep);
 
 /**
  * @}

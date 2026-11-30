@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+/**
  @file compress.c
  @brief An adaptive order-2 PPM range coder
 */
@@ -256,7 +258,7 @@ enet_range_coder_compress(void *context, const ENetBuffer *inBuffers, size_t inB
     inBuffers++;
     inBufferCount--;
 
-    ENET_CONTEXT_CREATE (root, ENET_CONTEXT_ESCAPE_MINIMUM, ENET_CONTEXT_SYMBOL_MINIMUM);
+    ENET_CONTEXT_CREATE (root, ENET_CONTEXT_ESCAPE_MINIMUM, ENET_CONTEXT_SYMBOL_MINIMUM)
 
     for (;;) {
         ENetSymbol *subcontext, *symbol;
@@ -282,7 +284,7 @@ enet_range_coder_compress(void *context, const ENetBuffer *inBuffers, size_t inB
 #endif
              subcontext = &rangeCoder->symbols[subcontext->parent]) {
             ENET_CONTEXT_ENCODE (subcontext, symbol, value, under, count,
-                                 ENET_SUBCONTEXT_SYMBOL_DELTA, 0);
+                                 ENET_SUBCONTEXT_SYMBOL_DELTA, 0)
             *parent = symbol - rangeCoder->symbols;
             parent = &symbol->parent;
             total = subcontext->total;
@@ -291,23 +293,23 @@ enet_range_coder_compress(void *context, const ENetBuffer *inBuffers, size_t inB
               ENET_CONTEXT_ENCODE_EXCLUDE (childContext, value, under, total, 0);
 #endif
             if (count > 0) {
-                ENET_RANGE_CODER_ENCODE (subcontext->escapes + under, count, total);
+                ENET_RANGE_CODER_ENCODE (subcontext->escapes + under, count, total)
             } else {
                 if (subcontext->escapes > 0 &&
                     subcontext->escapes < total) ENET_RANGE_CODER_ENCODE (0, subcontext->escapes,
-                                                                          total);
+                                                                          total)
                 subcontext->escapes += ENET_SUBCONTEXT_ESCAPE_DELTA;
                 subcontext->total += ENET_SUBCONTEXT_ESCAPE_DELTA;
             }
             subcontext->total += ENET_SUBCONTEXT_SYMBOL_DELTA;
             if (count > 0xFF - 2 * ENET_SUBCONTEXT_SYMBOL_DELTA ||
                 subcontext->total > ENET_RANGE_CODER_BOTTOM - 0x100) ENET_CONTEXT_RESCALE (
-                    subcontext, 0);
+                    subcontext, 0)
             if (count > 0) goto nextInput;
         }
 
         ENET_CONTEXT_ENCODE (root, symbol, value, under, count, ENET_CONTEXT_SYMBOL_DELTA,
-                             ENET_CONTEXT_SYMBOL_MINIMUM);
+                             ENET_CONTEXT_SYMBOL_MINIMUM)
         *parent = symbol - rangeCoder->symbols;
         parent = &symbol->parent;
         total = root->total;
@@ -315,21 +317,21 @@ enet_range_coder_compress(void *context, const ENetBuffer *inBuffers, size_t inB
         if (childContext -> total > ENET_SUBCONTEXT_SYMBOL_DELTA + ENET_SUBCONTEXT_ESCAPE_DELTA)
           ENET_CONTEXT_ENCODE_EXCLUDE (childContext, value, under, total, ENET_CONTEXT_SYMBOL_MINIMUM);
 #endif
-        ENET_RANGE_CODER_ENCODE (root->escapes + under, count, total);
+        ENET_RANGE_CODER_ENCODE (root->escapes + under, count, total)
         root->total += ENET_CONTEXT_SYMBOL_DELTA;
         if (count > 0xFF - 2 * ENET_CONTEXT_SYMBOL_DELTA + ENET_CONTEXT_SYMBOL_MINIMUM ||
             root->total > ENET_RANGE_CODER_BOTTOM - 0x100) ENET_CONTEXT_RESCALE (root,
-                                                                                 ENET_CONTEXT_SYMBOL_MINIMUM);
+                                                                                 ENET_CONTEXT_SYMBOL_MINIMUM)
 
         nextInput:
         if (order >= ENET_SUBCONTEXT_ORDER)
             predicted = rangeCoder->symbols[predicted].parent;
         else
             order++;
-        ENET_RANGE_CODER_FREE_SYMBOLS;
+        ENET_RANGE_CODER_FREE_SYMBOLS
     }
 
-    ENET_RANGE_CODER_FLUSH;
+    ENET_RANGE_CODER_FLUSH
 
     return (size_t) (outData - outStart);
 }
@@ -506,9 +508,9 @@ enet_range_coder_decompress(void *context, const enet_uint8 *inData, size_t inLi
     if (rangeCoder == NULL || inLimit <= 0)
         return 0;
 
-    ENET_CONTEXT_CREATE (root, ENET_CONTEXT_ESCAPE_MINIMUM, ENET_CONTEXT_SYMBOL_MINIMUM);
+    ENET_CONTEXT_CREATE (root, ENET_CONTEXT_ESCAPE_MINIMUM, ENET_CONTEXT_SYMBOL_MINIMUM)
 
-    ENET_RANGE_CODER_SEED;
+    ENET_RANGE_CODER_SEED
 
     for (;;) {
         ENetSymbol *subcontext, *symbol, *patch;
@@ -535,7 +537,7 @@ enet_range_coder_decompress(void *context, const enet_uint8 *inData, size_t inLi
                 continue;
             code = ENET_RANGE_CODER_READ (total);
             if (code < subcontext->escapes) {
-                ENET_RANGE_CODER_DECODE (0, subcontext->escapes, total);
+                ENET_RANGE_CODER_DECODE (0, subcontext->escapes, total)
                 continue;
             }
             code -= subcontext->escapes;
@@ -549,14 +551,14 @@ enet_range_coder_decompress(void *context, const enet_uint8 *inData, size_t inLi
             {
                 ENET_CONTEXT_TRY_DECODE (subcontext, symbol, code, value, under, count,
                                          ENET_SUBCONTEXT_SYMBOL_DELTA, 0,
-                                         ENET_CONTEXT_NOT_EXCLUDED);
+                                         ENET_CONTEXT_NOT_EXCLUDED)
             }
             bottom = symbol - rangeCoder->symbols;
-            ENET_RANGE_CODER_DECODE (subcontext->escapes + under, count, total);
+            ENET_RANGE_CODER_DECODE (subcontext->escapes + under, count, total)
             subcontext->total += ENET_SUBCONTEXT_SYMBOL_DELTA;
             if (count > 0xFF - 2 * ENET_SUBCONTEXT_SYMBOL_DELTA ||
                 subcontext->total > ENET_RANGE_CODER_BOTTOM - 0x100) ENET_CONTEXT_RESCALE (
-                    subcontext, 0);
+                    subcontext, 0)
             goto patchContexts;
         }
 
@@ -567,7 +569,7 @@ enet_range_coder_decompress(void *context, const enet_uint8 *inData, size_t inLi
 #endif
         code = ENET_RANGE_CODER_READ (total);
         if (code < root->escapes) {
-            ENET_RANGE_CODER_DECODE (0, root->escapes, total);
+            ENET_RANGE_CODER_DECODE (0, root->escapes, total)
             break;
         }
         code -= root->escapes;
@@ -581,21 +583,21 @@ enet_range_coder_decompress(void *context, const enet_uint8 *inData, size_t inLi
         {
             ENET_CONTEXT_ROOT_DECODE (root, symbol, code, value, under, count,
                                       ENET_CONTEXT_SYMBOL_DELTA, ENET_CONTEXT_SYMBOL_MINIMUM,
-                                      ENET_CONTEXT_NOT_EXCLUDED);
+                                      ENET_CONTEXT_NOT_EXCLUDED)
         }
         bottom = symbol - rangeCoder->symbols;
-        ENET_RANGE_CODER_DECODE (root->escapes + under, count, total);
+        ENET_RANGE_CODER_DECODE (root->escapes + under, count, total)
         root->total += ENET_CONTEXT_SYMBOL_DELTA;
         if (count > 0xFF - 2 * ENET_CONTEXT_SYMBOL_DELTA + ENET_CONTEXT_SYMBOL_MINIMUM ||
             root->total > ENET_RANGE_CODER_BOTTOM - 0x100) ENET_CONTEXT_RESCALE (root,
-                                                                                 ENET_CONTEXT_SYMBOL_MINIMUM);
+                                                                                 ENET_CONTEXT_SYMBOL_MINIMUM)
 
         patchContexts:
         for (patch = &rangeCoder->symbols[predicted];
              patch != subcontext;
              patch = &rangeCoder->symbols[patch->parent]) {
             ENET_CONTEXT_ENCODE (patch, symbol, value, under, count, ENET_SUBCONTEXT_SYMBOL_DELTA,
-                                 0);
+                                 0)
             *parent = symbol - rangeCoder->symbols;
             parent = &symbol->parent;
             if (count <= 0) {
@@ -604,17 +606,17 @@ enet_range_coder_decompress(void *context, const enet_uint8 *inData, size_t inLi
             }
             patch->total += ENET_SUBCONTEXT_SYMBOL_DELTA;
             if (count > 0xFF - 2 * ENET_SUBCONTEXT_SYMBOL_DELTA ||
-                patch->total > ENET_RANGE_CODER_BOTTOM - 0x100) ENET_CONTEXT_RESCALE (patch, 0);
+                patch->total > ENET_RANGE_CODER_BOTTOM - 0x100) ENET_CONTEXT_RESCALE (patch, 0)
         }
         *parent = bottom;
 
-        ENET_RANGE_CODER_OUTPUT (value);
+        ENET_RANGE_CODER_OUTPUT (value)
 
         if (order >= ENET_SUBCONTEXT_ORDER)
             predicted = rangeCoder->symbols[predicted].parent;
         else
             order++;
-        ENET_RANGE_CODER_FREE_SYMBOLS;
+        ENET_RANGE_CODER_FREE_SYMBOLS
     }
 
     return (size_t) (outData - outStart);
@@ -645,3 +647,5 @@ enet_host_compress_with_range_coder(ENetHost *host) {
 /** @} */
     
      
+
+#pragma clang diagnostic pop

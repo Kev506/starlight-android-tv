@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+/**
  @file  types.h
  @brief type definitions for ENet
 */
@@ -11,3 +13,5 @@ typedef unsigned int enet_uint32;      /**< unsigned 32-bit type */
 
 #endif /* __ENET_TYPES_H__ */
 
+
+#pragma clang diagnostic pop

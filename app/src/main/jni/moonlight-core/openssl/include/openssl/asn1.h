@@ -59,11 +59,11 @@ extern "C" {
 #define V_ASN1_PRIMITIVE_TAG 0x1f
 #define V_ASN1_PRIMATIVE_TAG /*compat*/ V_ASN1_PRIMITIVE_TAG
 
-#define V_ASN1_APP_CHOOSE -2 /* let the recipient choose */
-#define V_ASN1_OTHER -3 /* used in ASN1_TYPE */
-#define V_ASN1_ANY -4 /* used in ASN1 template code */
+#define V_ASN1_APP_CHOOSE (-2) /* let the recipient choose */
+#define V_ASN1_OTHER (-3) /* used in ASN1_TYPE */
+#define V_ASN1_ANY (-4) /* used in ASN1 template code */
 
-#define V_ASN1_UNDEF -1
+#define V_ASN1_UNDEF (-1)
 /* ASN.1 tag values */
 #define V_ASN1_EOC 0
 #define V_ASN1_BOOLEAN 1
@@ -342,7 +342,7 @@ typedef struct ASN1_VALUE_st ASN1_VALUE;
 #define CHECKED_PPTR_OF(type, p) \
     ((void **)(1 ? p : (type **)0))
 
-#define TYPEDEF_D2I_OF(type) typedef type *d2i_of_##type(type **, const unsigned char **, long)
+#define TYPEDEF_D2I_OF(type) (typedef type *d2i_of_##type(type **, const unsigned char **, long))
 #define TYPEDEF_I2D_OF(type) typedef int i2d_of_##type(const type *, unsigned char **)
 #define TYPEDEF_D2I2D_OF(type) \
     TYPEDEF_D2I_OF(type);      \
@@ -571,16 +571,16 @@ typedef struct BIT_STRING_BITNAME_st {
 } BIT_STRING_BITNAME;
 
 #define B_ASN1_TIME \
-    B_ASN1_UTCTIME | B_ASN1_GENERALIZEDTIME
+    (B_ASN1_UTCTIME | B_ASN1_GENERALIZEDTIME)
 
 #define B_ASN1_PRINTABLE \
-    B_ASN1_NUMERICSTRING | B_ASN1_PRINTABLESTRING | B_ASN1_T61STRING | B_ASN1_IA5STRING | B_ASN1_BIT_STRING | B_ASN1_UNIVERSALSTRING | B_ASN1_BMPSTRING | B_ASN1_UTF8STRING | B_ASN1_SEQUENCE | B_ASN1_UNKNOWN
+    (B_ASN1_NUMERICSTRING | B_ASN1_PRINTABLESTRING | B_ASN1_T61STRING | B_ASN1_IA5STRING | B_ASN1_BIT_STRING | B_ASN1_UNIVERSALSTRING | B_ASN1_BMPSTRING | B_ASN1_UTF8STRING | B_ASN1_SEQUENCE | B_ASN1_UNKNOWN)
 
 #define B_ASN1_DIRECTORYSTRING \
-    B_ASN1_PRINTABLESTRING | B_ASN1_TELETEXSTRING | B_ASN1_BMPSTRING | B_ASN1_UNIVERSALSTRING | B_ASN1_UTF8STRING
+    (B_ASN1_PRINTABLESTRING | B_ASN1_TELETEXSTRING | B_ASN1_BMPSTRING | B_ASN1_UNIVERSALSTRING | B_ASN1_UTF8STRING)
 
 #define B_ASN1_DISPLAYTEXT \
-    B_ASN1_IA5STRING | B_ASN1_VISIBLESTRING | B_ASN1_BMPSTRING | B_ASN1_UTF8STRING
+    (B_ASN1_IA5STRING | B_ASN1_VISIBLESTRING | B_ASN1_BMPSTRING | B_ASN1_UTF8STRING)
 
 DECLARE_ASN1_ALLOC_FUNCTIONS_name(ASN1_TYPE, ASN1_TYPE)
 

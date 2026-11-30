@@ -1,5 +1,3 @@
-@file:Suppress("SameParameterValue")
-
 package com.starlight.activities
 
 import android.app.ActivityManager
@@ -152,7 +150,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                 viewModel.setTvHelper(tvHomeHelper)
                 viewModel.setTVScreenState(true)
 
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1 = Unit) {
                     this@MainView.bindService(
                         Intent(
                             this@MainView,

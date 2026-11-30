@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+/**
  @file  time.h
  @brief ENet time constants and macros
 */
@@ -16,3 +18,5 @@
 
 #endif /* __ENET_TIME_H__ */
 
+
+#pragma clang diagnostic pop

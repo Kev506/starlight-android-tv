@@ -18,6 +18,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
+#pragma clang diagnostic push
 #ifndef AVCODEC_AVCODEC_H
 #define AVCODEC_AVCODEC_H
 
@@ -1255,7 +1256,7 @@ typedef struct AVCodecContext {
      * - decoding: unused
      */
     int compression_level;
-#define FF_COMPRESSION_DEFAULT -1
+#define FF_COMPRESSION_DEFAULT (-1)
 
     float qcompress;  ///< amount of qscale change between easy & hard scenes (0.0-1.0)
     float qblur;      ///< amount of qscale smoothing over time (0.0-1.0)
@@ -1656,8 +1657,8 @@ typedef struct AVCodecContext {
 #if FF_API_FF_PROFILE_LEVEL
     /** @deprecated The following defines are deprecated; use AV_PROFILE_*
      * in defs.h instead. */
-#define FF_PROFILE_UNKNOWN -99
-#define FF_PROFILE_RESERVED -100
+#define FF_PROFILE_UNKNOWN (-99)
+#define FF_PROFILE_RESERVED (-100)
 
 #define FF_PROFILE_AAC_MAIN 0
 #define FF_PROFILE_AAC_LOW  1
@@ -1800,7 +1801,7 @@ typedef struct AVCodecContext {
 #if FF_API_FF_PROFILE_LEVEL
     /** @deprecated The following define is deprecated; use AV_LEVEL_UNKOWN
      * in defs.h instead. */
-#define FF_LEVEL_UNKNOWN -99
+#define FF_LEVEL_UNKNOWN (-99)
 #endif
 
     /**
@@ -1890,7 +1891,7 @@ typedef struct AVCodecContext {
      * - encoding: unused
      */
     int sub_charenc_mode;
-#define FF_SUB_CHARENC_MODE_DO_NOTHING  -1  ///< do nothing (demuxer outputs a stream supposed to be already in UTF-8, or the codec is bitmap for instance)
+#define FF_SUB_CHARENC_MODE_DO_NOTHING  (-1)  ///< do nothing (demuxer outputs a stream supposed to be already in UTF-8, or the codec is bitmap for instance)
 #define FF_SUB_CHARENC_MODE_AUTOMATIC    0  ///< libavcodec will select the mode itself
 #define FF_SUB_CHARENC_MODE_PRE_DECODER  1  ///< the AVPacket data needs to be recoded to UTF-8 before being fed to the decoder, requires iconv
 #define FF_SUB_CHARENC_MODE_IGNORE       2  ///< neither convert the subtitles, nor check them for valid UTF-8
@@ -3141,3 +3142,5 @@ int avcodec_is_open(AVCodecContext *s);
  */
 
 #endif /* AVCODEC_AVCODEC_H */
+
+#pragma clang diagnostic pop

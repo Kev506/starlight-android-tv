@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
 /**
  @file  enet.h
  @brief ENet public header file
@@ -645,3 +647,5 @@ extern size_t enet_protocol_command_size(enet_uint8);
 
 #endif /* __ENET_ENET_H__ */
 
+
+#pragma clang diagnostic pop

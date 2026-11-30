@@ -83,7 +83,7 @@ void BN_set_flags(BIGNUM *b, int n);
 int BN_get_flags(const BIGNUM *b, int n);
 
 /* Values for |top| in BN_rand() */
-#define BN_RAND_TOP_ANY -1
+#define BN_RAND_TOP_ANY (-1)
 #define BN_RAND_TOP_ONE 0
 #define BN_RAND_TOP_TWO 1
 
@@ -194,13 +194,13 @@ void *BN_GENCB_get_arg(BN_GENCB *cb);
 
 #define BN_num_bytes(a) ((BN_num_bits(a) + 7) / 8)
 
-int BN_abs_is_word(const BIGNUM *a, const BN_ULONG w);
+int BN_abs_is_word(const BIGNUM *a, BN_ULONG w);
 
 int BN_is_zero(const BIGNUM *a);
 
 int BN_is_one(const BIGNUM *a);
 
-int BN_is_word(const BIGNUM *a, const BN_ULONG w);
+int BN_is_word(const BIGNUM *a, BN_ULONG w);
 
 int BN_is_odd(const BIGNUM *a);
 

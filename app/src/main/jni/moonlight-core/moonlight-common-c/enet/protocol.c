@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-branch-clone"
+/**
  @file  protocol.c
  @brief ENet protocol functions
 */
@@ -1922,3 +1924,5 @@ enet_host_service(ENetHost *host, ENetEvent *event, enet_uint32 timeout) {
     return 0;
 }
 
+
+#pragma clang diagnostic pop

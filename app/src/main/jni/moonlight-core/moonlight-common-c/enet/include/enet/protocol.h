@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
 /**
  @file  protocol.h
  @brief ENet protocol
@@ -184,3 +186,5 @@ typedef union _ENetProtocol {
 
 #endif /* __ENET_PROTOCOL_H__ */
 
+
+#pragma clang diagnostic pop

@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "readability-non-const-parameter"
 #include "oblas_lite.h"
 #include <stdlib.h>
 #include <string.h>
@@ -507,3 +509,5 @@ void oblas_get_impl(struct oblas_impl *impl) {
 #pragma warning(pop)
 #endif
 }
+
+#pragma clang diagnostic pop

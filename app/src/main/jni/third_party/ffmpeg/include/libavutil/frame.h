@@ -1145,7 +1145,7 @@ int av_frame_side_data_clone(AVFrameSideData ***sd, int *nb_sd,
  *         is no side data with such type in this set.
  */
 const AVFrameSideData *av_frame_side_data_get_c(const AVFrameSideData *const *sd,
-                                                const int nb_sd,
+                                                int nb_sd,
                                                 enum AVFrameSideDataType type);
 
 /**

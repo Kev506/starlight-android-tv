@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+/**
  @file  list.h
  @brief ENet list management 
 */
@@ -41,3 +43,5 @@ extern size_t enet_list_size(ENetList *);
 
 #endif /* __ENET_LIST_H__ */
 
+
+#pragma clang diagnostic pop

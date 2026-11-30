@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+/**
  @file  callbacks.h
  @brief ENet callbacks
 */
@@ -25,3 +27,5 @@ extern void enet_free(void *);
 
 #endif /* __ENET_CALLBACKS_H__ */
 
+
+#pragma clang diagnostic pop

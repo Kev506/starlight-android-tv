@@ -1,7 +1,9 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "cppcoreguidelines-narrowing-conversions"
 #include "Limelight-internal.h"
 
 #pragma clang diagnostic push
-#pragma ide diagnostic ignored "OCUnusedGlobalDeclarationInspection"
+
 static SOCKET rtpSocket = INVALID_SOCKET;
 
 static LINKED_BLOCKING_QUEUE packetQueue;
@@ -481,4 +483,5 @@ const RTP_AUDIO_STATS *LiGetRTPAudioStats(void) {
     return &rtpAudioQueue.stats;
 }
 
+#pragma clang diagnostic pop
 #pragma clang diagnostic pop

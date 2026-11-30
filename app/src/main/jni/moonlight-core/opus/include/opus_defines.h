@@ -45,19 +45,19 @@ extern "C" {
 /** No error @hideinitializer*/
 #define OPUS_OK                0
 /** One or more invalid/out of range arguments @hideinitializer*/
-#define OPUS_BAD_ARG          -1
+#define OPUS_BAD_ARG          (-1)
 /** Not enough bytes allocated in the buffer @hideinitializer*/
-#define OPUS_BUFFER_TOO_SMALL -2
+#define OPUS_BUFFER_TOO_SMALL (-2)
 /** An internal error was detected @hideinitializer*/
-#define OPUS_INTERNAL_ERROR   -3
+#define OPUS_INTERNAL_ERROR   (-3)
 /** The compressed data passed is corrupted @hideinitializer*/
-#define OPUS_INVALID_PACKET   -4
+#define OPUS_INVALID_PACKET   (-4)
 /** Invalid/unsupported request number @hideinitializer*/
-#define OPUS_UNIMPLEMENTED    -5
+#define OPUS_UNIMPLEMENTED    (-5)
 /** An encoder or decoder structure is invalid or already freed @hideinitializer*/
-#define OPUS_INVALID_STATE    -6
+#define OPUS_INVALID_STATE    (-6)
 /** Memory allocation has failed @hideinitializer*/
-#define OPUS_ALLOC_FAIL       -7
+#define OPUS_ALLOC_FAIL       (-7)
 /**@}*/
 
 /** @cond OPUS_INTERNAL_DOC */
@@ -208,8 +208,8 @@ extern "C" {
   * @{
   */
 /* Values for the various encoder CTLs */
-#define OPUS_AUTO                           -1000 /**<Auto/default setting @hideinitializer*/
-#define OPUS_BITRATE_MAX                       -1 /**<Maximum bitrate @hideinitializer*/
+#define OPUS_AUTO                           (-1000) /**<Auto/default setting @hideinitializer*/
+#define OPUS_BITRATE_MAX                       (-1) /**<Maximum bitrate @hideinitializer*/
 
 /** Best for most VoIP/videoconference applications where listening quality and intelligibility matter most
  * @hideinitializer */

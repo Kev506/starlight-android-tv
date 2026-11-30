@@ -188,7 +188,7 @@ extern "C" {
 #if defined(UNUSEDRESULT_DEBUG)
 #define __owur __attribute__((__warn_unused_result__))
 #else
-#define __owur
+#define __owur // NOLINT(*-reserved-identifier)
 #endif
 
 /* Standard integer types */

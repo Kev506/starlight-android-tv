@@ -104,7 +104,7 @@
 #define EVP_PKEY_HSS_LMS NID_id_alg_hss_lms_hashsig
 
 /* Special indicator that the object is uniquely provider side */
-#define EVP_PKEY_KEYMGMT -1
+#define EVP_PKEY_KEYMGMT (-1)
 
 /* Easy to use macros for EVP_PKEY related selections */
 #define EVP_PKEY_KEY_PARAMETERS \

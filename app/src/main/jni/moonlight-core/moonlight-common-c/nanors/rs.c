@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
 #define _GNU_SOURCE
 
 #include <assert.h>
@@ -52,7 +54,7 @@ static void gemm(reed_solomon *rs, u8 *a, u8 **b, u8 **c, int n, int k, int m) {
 }
 
 static int
-invert_mat(reed_solomon *rs, u8 *src, u8 *wrk, u8 **dst, int V0, int K, int T, u8 *c, u8 *d) {
+invert_mat(reed_solomon *rs, const u8 *src, u8 *wrk, u8 **dst, int V0, int K, int T, const u8 *c, const u8 *d) {
     int V0b = V0, W = K - V0;
     u8 u = 0;
     for (int i = 0; i < W; i++) {
@@ -175,7 +177,7 @@ void reed_solomon_free(void *ptr) {
     obl_free(ptr);
 }
 
-int reed_solomon_decode(reed_solomon *rs, u8 **data, u8 *marks, int nr_shards, int bs) {
+int reed_solomon_decode(reed_solomon *rs, u8 **data, const u8 *marks, int nr_shards, int bs) {
     if (!rs || !data || !marks || nr_shards < rs->ts || bs <= 0)
         return -1;
 
@@ -217,3 +219,5 @@ int reed_solomon_encode(reed_solomon *rs, u8 **shards, int nr_shards, int bs) {
     gemm(rs, rs->p, shards, shards + rs->ds, rs->ps, rs->ds, bs);
     return 0;
 }
+
+#pragma clang diagnostic pop

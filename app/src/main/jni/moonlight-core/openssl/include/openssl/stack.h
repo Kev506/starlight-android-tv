@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
 /*
  * Copyright 1995-2026 The OpenSSL Project Authors. All Rights Reserved.
  *
@@ -121,3 +123,5 @@ int OPENSSL_sk_is_sorted(const OPENSSL_STACK *st);
 #endif
 
 #endif
+
+#pragma clang diagnostic pop

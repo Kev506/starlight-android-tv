@@ -1,4 +1,6 @@
-/** 
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "bugprone-reserved-identifier"
+/**
  @file  utility.h
  @brief ENet utility header
 */
@@ -11,3 +13,5 @@
 
 #endif /* __ENET_UTILITY_H__ */
 
+
+#pragma clang diagnostic pop
