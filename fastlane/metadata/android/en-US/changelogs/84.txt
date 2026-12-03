@@ -1,0 +1,2 @@
+- Minor bug fixes and improvements
+- Official Alpha Test release on Play Store

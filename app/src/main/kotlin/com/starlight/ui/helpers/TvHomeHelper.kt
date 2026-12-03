@@ -340,9 +340,7 @@ class TvHomeHelper(
 
         // Validate App ID (if provided)
         if (!appIdString.isNullOrEmpty()) {
-            try {
-                appIdString.toInt()
-            } catch (_: NumberFormatException) {
+            if (appIdString.toIntOrNull() == null) {
                 showErrorDialog(activity.getString(R.string.scut_invalid_app_id))
                 return false
             }

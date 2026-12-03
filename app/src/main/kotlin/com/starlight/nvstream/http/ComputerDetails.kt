@@ -77,7 +77,7 @@ data class ComputerDetails(
             require(port > 0) { "Invalid port: $port" }
 
             // If this was an escaped IPv6 address, remove the brackets
-            if (address!!.startsWith('[') && address!!.endsWith(']')) {
+            address = if (address!!.startsWith('[') && address!!.endsWith(']')) {
                 address!!.substring(1, address!!.length - 1)
             } else {
                 address
