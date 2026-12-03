@@ -32,16 +32,15 @@ class AppAdapter(
     fun updateHiddenApps(newHiddenAppIds: Set<Int>, hideImmediately: Boolean) {
         hiddenAppIds = newHiddenAppIds.toMutableSet()
 
-        if (hideImmediately) {
-            // Use a more functional approach with filter
+        val itemsToUpdate = if (hideImmediately) {
             viewModel.appItems.filter { !hiddenAppIds.contains(it.app?.id) || showHiddenApps }
                 .toMutableList()
         } else {
-            // Update isHidden state directly
             viewModel.appItems.forEach { it.isHidden = hiddenAppIds.contains(it.app?.id) }
+            viewModel.appItems
         }
 
-        updateItems(viewModel.appItems, hiddenAppIds)
+        updateItems(itemsToUpdate, hiddenAppIds)
     }
 
     // Update the items list
