@@ -79,8 +79,8 @@ android {
         minSdk = 29
         targetSdk = 37
 
-        versionName = ("14.7.5")
-        versionCode = 81
+        versionName = ("14.8.0")
+        versionCode = 82
         applicationId = ("com.github.kev506.starlight")
 
         externalNativeBuild {

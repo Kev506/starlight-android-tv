@@ -416,7 +416,9 @@ fun GameScreen(
                                     try {
                                         viewModel.getNavController()?.popBackStack()
                                         viewModel.setDialogValue(false)
-                                    } catch (_: Exception) {
+                                    } catch (e: Exception) {
+                                        warning("${e.message}")
+                                    } finally {
                                         activity.finish()
                                         viewModel.setDialogValue(false)
                                     }
