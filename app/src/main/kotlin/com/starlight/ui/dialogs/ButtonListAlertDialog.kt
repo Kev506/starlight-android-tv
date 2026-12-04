@@ -89,7 +89,7 @@ fun ButtonListAlertDialog(
         title = { Text(text = dialogTitle, color = Color.White, fontWeight = FontWeight.Bold) },
         text = {
             LazyColumn(state = listState, modifier = Modifier.selectableGroup()) {
-                items(options) { (name, value) ->
+                items(options) { [name, value] ->
                     val isSelected = (value == selectedOption)
                     Row(
                         Modifier

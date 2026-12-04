@@ -237,8 +237,8 @@ fun GameDetailsContent(
                 .background(Color.Black)
         ) {
 
-            val (loading, background, maskView, gameImage, playButton, gameTitle, rating) = createRefs()
-            val (yearIcon, igdbImg, gridDetails) = createRefs()
+            val [loading, background, maskView, gameImage, playButton, gameTitle, rating] = createRefs()
+            val [yearIcon, igdbImg, gridDetails] = createRefs()
 
             val activity = LocalActivity.current as? AppCompatActivity
             var focusState by remember { mutableStateOf(false) }

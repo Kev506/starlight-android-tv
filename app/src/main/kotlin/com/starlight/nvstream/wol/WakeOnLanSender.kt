@@ -53,7 +53,7 @@ object WakeOnLanSender {
         var sentWolPacket = false
 
         DatagramSocket(0).use { sock ->
-            for ((address1, port) in listOfNotNull(
+            for ((address, port) in listOfNotNull(
                 computer.localAddress,
                 computer.remoteAddress,
                 computer.manualAddress,
@@ -73,7 +73,7 @@ object WakeOnLanSender {
                 }
 
                 try {
-                    InetAddress.getAllByName(address1).forEach { resolvedAddress ->
+                    InetAddress.getAllByName(address).forEach { resolvedAddress ->
                         try {
                             sendPacketsForAddress(resolvedAddress, port, sock, payload)
                             sentWolPacket = true
@@ -86,7 +86,7 @@ object WakeOnLanSender {
                         }
                     }
                 } catch (e: IOException) {
-                    LimeLog.info("Failed to resolve address: $address1$e")
+                    LimeLog.info("Failed to resolve address: $address$e")
                 }
             }
         }

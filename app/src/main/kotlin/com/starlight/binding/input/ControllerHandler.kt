@@ -791,7 +791,7 @@ class ControllerHandler(
     // Helper function to send the battery packet
     @RequiresApi(api = Build.VERSION_CODES.S)
     private fun sendControllerBatteryPacket(context: InputDeviceContext) {
-        val (currentBatteryStatus, currentBatteryCapacity) = getBatteryStatusAndCapacity(context)
+        val [currentBatteryStatus, currentBatteryCapacity] = getBatteryStatusAndCapacity(context)
 
         // Early exit if battery status and capacity are not available
         if (currentBatteryStatus == null || currentBatteryCapacity == null) {
@@ -1451,7 +1451,7 @@ class ControllerHandler(
             return false
         }
 
-        val (xRange, yRange) = context.touchpadXRange to context.touchpadYRange
+        val [xRange, yRange] = context.touchpadXRange to context.touchpadYRange
         return !(xRange == null || yRange == null) && when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> handleMoveEvent(context, event, touchType)
             MotionEvent.ACTION_CANCEL -> handleCancelEvent(context)
@@ -1902,7 +1902,7 @@ class ControllerHandler(
             private val radToDegFactor = 57.29578f
 
             override fun onSensorChanged(sensorEvent: SensorEvent) {
-                if (sensorEvent.values.withIndex().any { (i, v) -> v != lastValues[i] }) {
+                if (sensorEvent.values.withIndex().any { [i, v] -> v != lastValues[i] }) {
                     // Update lastValues efficiently using copyInto.
                     sensorEvent.values.copyInto(lastValues)
 

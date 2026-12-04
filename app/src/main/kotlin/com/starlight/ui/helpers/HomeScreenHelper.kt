@@ -481,15 +481,8 @@ class HomeScreenHelper(
 
             var i = 0
             while (i < appViewListRowAdapter!!.size()) {
-                var foundExistingApp = false
                 val existingApp = appViewListRowAdapter!!.get(i)
-
-                for ((_, id) in appList) {
-                    if (existingApp.app?.id == id) {
-                        foundExistingApp = true
-                        break
-                    }
-                }
+                val foundExistingApp = appList.any { app -> existingApp.app?.id == app.id }
 
                 if (!foundExistingApp) {
                     if (viewModel.name != "Sunshine") {
