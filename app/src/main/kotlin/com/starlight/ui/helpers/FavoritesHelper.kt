@@ -360,15 +360,8 @@ class FavoritesHelper(
 
             var i = 0
             while (i < appViewListRowAdapter!!.size()) {
-                var foundExistingApp = false
                 val existingApp = appViewListRowAdapter!!.get(i)
-
-                appList.forEach { app ->
-                    if (existingApp.app?.id == app.id) {
-                        foundExistingApp = true
-                        return@forEach
-                    }
-                }
+                val foundExistingApp = appList.any { app -> existingApp.app?.id == app.id }
 
                 if (!foundExistingApp) {
                     if (viewModel.name != "Sunshine") {
