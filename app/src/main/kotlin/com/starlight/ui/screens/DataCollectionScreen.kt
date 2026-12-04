@@ -161,7 +161,7 @@ fun DataCollectionScreenContent(
                 .focusable()
         ) {
 
-            val (layoutReference, background, text) = createRefs()
+            val [layoutReference, background, text] = createRefs()
 
             val guidelineBaselineRef = createGuidelineFromTop(0.47f)
 

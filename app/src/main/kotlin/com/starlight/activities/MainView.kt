@@ -738,14 +738,14 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         val isSunshine = viewModel.name == "Sunshine"
         var isFavorite = false
         if (isSunshine) {
-            for ((_, id) in sunFavAppIds) {
-                if (selectedApp!!.app?.id == id) {
+            sunFavAppIds.forEach { app ->
+                if (selectedApp!!.app?.id == app.id) {
                     isFavorite = true
                 }
             }
         } else {
-            for ((_, id) in favAppIds) {
-                if (selectedApp!!.app?.id == id) {
+            favAppIds.forEach { app ->
+                if (selectedApp!!.app?.id == app.id) {
                     isFavorite = true
                 }
             }
@@ -786,14 +786,14 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         val isSunshine = viewModel.name == "Sunshine"
         var isFavorite = false
         if (isSunshine) {
-            for ((_, id) in sunFavAppIds) {
-                if (selectedApp.app?.id == id) {
+            sunFavAppIds.forEach { app ->
+                if (selectedApp.app?.id == app.id) {
                     isFavorite = true
                 }
             }
         } else {
-            for ((_, id) in favAppIds) {
-                if (selectedApp.app?.id == id) {
+            favAppIds.forEach { app ->
+                if (selectedApp.app?.id == app.id) {
                     isFavorite = true
                 }
             }

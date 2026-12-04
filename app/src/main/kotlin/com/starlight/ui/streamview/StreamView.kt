@@ -30,7 +30,7 @@ class StreamView @JvmOverloads constructor(
         val widthSize = MeasureSpec.getSize(widthMeasureSpec)
         val heightSize = MeasureSpec.getSize(heightMeasureSpec)
 
-        val (measuredWidth, measuredHeight) = if (widthSize > heightSize * desiredAspectRatio) {
+        val [measuredWidth, measuredHeight] = if (widthSize > heightSize * desiredAspectRatio) {
             heightSize to (heightSize * desiredAspectRatio).toInt()
         } else {
             widthSize to (widthSize / desiredAspectRatio).toInt()

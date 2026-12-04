@@ -155,7 +155,7 @@ fun AddComputerScreenContent(
                 .focusable(true)
         ) {
 
-            val (hostTextView, manuallyAddPcText, background) = createRefs()
+            val [hostTextView, manuallyAddPcText, background] = createRefs()
 
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)

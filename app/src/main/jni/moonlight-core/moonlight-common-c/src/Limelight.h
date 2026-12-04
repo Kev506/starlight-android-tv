@@ -213,7 +213,7 @@ typedef struct DECODE_UNIT {
 // See https://docs.microsoft.com/en-us/windows-hardware/drivers/audio/channel-mask for channelMask values
 // NOTE: Not all combinations are supported by GFE and/or this library.
 #define MAKE_AUDIO_CONFIGURATION(channelCount, channelMask) \
-    (((channelMask) << 16) | (channelCount << 8) | 0xCA)
+    (((channelMask) << 16) | ((channelCount) << 8) | 0xCA)
 
 // Helper macros for retreiving channel count and channel mask from the audio configuration
 #define CHANNEL_COUNT_FROM_AUDIO_CONFIGURATION(x) (((x) >> 8) & 0xFF)

@@ -484,10 +484,10 @@ class HomeScreenHelper(
                 var foundExistingApp = false
                 val existingApp = appViewListRowAdapter!!.get(i)
 
-                for ((_, id) in appList) {
-                    if (existingApp.app?.id == id) {
+                appList.forEach { app ->
+                    if (existingApp.app?.id == app.id) {
                         foundExistingApp = true
-                        break
+                        return@forEach
                     }
                 }
 

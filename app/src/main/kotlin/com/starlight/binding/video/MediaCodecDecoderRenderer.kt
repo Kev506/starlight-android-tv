@@ -687,7 +687,7 @@ class MediaCodecDecoderRenderer(
     // Initialize the decoder
     private fun initializeDecoder(throwOnCodecError: Boolean): Int {
 
-        val (mimeType, selectedDecoderInfo) = when {
+        val [mimeType, selectedDecoderInfo] = when {
             activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_H264 != 0 -> {
                 "video/avc" to avcDecoder.also {
                     if (it == null) {
@@ -1884,7 +1884,7 @@ class MediaCodecDecoderRenderer(
         }
 
         // Get the codec flags
-        val (codecFlags, timestampUs) = pair(frameType, enqueueTimeUs, decodeUnitLength)
+        val [codecFlags, timestampUs] = pair(frameType, enqueueTimeUs, decodeUnitLength)
 
         // Copy data from our buffer list into the input buffer
         nextInputBuffer!!.put(decodeUnitData, 0, decodeUnitLength)

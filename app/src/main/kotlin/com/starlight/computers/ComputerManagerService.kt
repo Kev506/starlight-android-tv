@@ -613,7 +613,7 @@ class ComputerManagerService : Service() {
         // This gives us more control over handling failures.
         for (deferred in deferredPolls) {
             try {
-                val (address, returnedDetails) = deferred.await()
+                val [address, returnedDetails] = deferred.await()
                 if (returnedDetails != null) {
                     // SUCCESS! We found a working address.
                     successfulResult = address to returnedDetails
@@ -636,7 +636,7 @@ class ComputerManagerService : Service() {
 
         // Process the final result.
         return if (successfulResult != null) {
-            val (activeAddress, polledDetails) = successfulResult
+            val [activeAddress, polledDetails] = successfulResult
             info(
                 "Parallel poll for ${details.name} SUCCEEDED at address: $activeAddress"
             )

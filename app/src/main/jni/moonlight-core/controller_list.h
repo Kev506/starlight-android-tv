@@ -17,7 +17,7 @@
      misrepresented as being the original software.
   3. This notice may not be removed or altered from any source distribution.
 */
-#define MAKE_CONTROLLER_ID(nVID, nPID)    (unsigned int)( (unsigned int)nVID << 16 | (unsigned int)nPID )
+#define MAKE_CONTROLLER_ID(nVID, nPID)    (unsigned int)( (unsigned int)(nVID) << 16 | (unsigned int)(nPID) )
 
 static const ControllerDescription_t arrControllers[] = {
         {MAKE_CONTROLLER_ID(0x0079,

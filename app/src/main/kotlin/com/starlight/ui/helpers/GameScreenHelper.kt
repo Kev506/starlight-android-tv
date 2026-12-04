@@ -1316,7 +1316,7 @@ class GameScreenHelper(
         val orientation = event.getOrientationOrDefault(pointerIndex)
 
         // Extract contact area based on event type.
-        val (contactAreaMajor, contactAreaMinor) = when (event.actionMasked) {
+        val [contactAreaMajor, contactAreaMinor] = when (event.actionMasked) {
             MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_EXIT ->
                 event.getToolMajor(pointerIndex) to event.getToolMinor(pointerIndex)
 
@@ -2178,8 +2178,8 @@ class GameScreenHelper(
                 val isSunshine = viewModel.pcName == "Sunshine"
                 val relevantFavAppIds =
                     if (isSunshine) ShortcutHelper.TvSunFavAppIds else ShortcutHelper.TvFavAppIds
-                for ((_, id) in relevantFavAppIds) {
-                    if (id == viewModel.appId?.toInt()) {
+                relevantFavAppIds.forEach { app ->
+                    if (app.id == viewModel.appId?.toInt()) {
                         withContext(Dispatchers.Main) {
                             shortcutHelper.reportGameAddedToHome(viewModel.computer, viewModel.app)
                         }

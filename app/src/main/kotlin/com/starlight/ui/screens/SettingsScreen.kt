@@ -276,14 +276,14 @@ fun SettingsScreen(viewModel: MainViewModel) {
     }
 
     val supportedResolutions = remember(maxSupportedResW) {
-        resolutionNames.zip(resolutionValuesArray).filter { (_, value) ->
+        resolutionNames.zip(resolutionValuesArray).filter { [_, value] ->
             val resWidth = value.split("x").firstOrNull()?.toIntOrNull() ?: 0
             resWidth <= maxSupportedResW
         }
     }
 
     val supportedFpsOptions = remember(maxSupportedFps, unlockFpsValue) {
-        fpsNames.zip(fpsValues).filter { (_, value) ->
+        fpsNames.zip(fpsValues).filter { [_, value] ->
             if (unlockFpsValue) true
             else {
                 val fps = value.toFloatOrNull() ?: 0f

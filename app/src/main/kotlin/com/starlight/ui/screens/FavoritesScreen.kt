@@ -189,7 +189,7 @@ fun FavoritesScreenContent(
                 .background(Color.Black)
         ) {
 
-            val (banner, gradHoriz, gradBottom, gradRight, title, clock, listContainer) = createRefs()
+            val [banner, gradHoriz, gradBottom, gradRight, title, clock, listContainer] = createRefs()
 
             val guidelineCenter = createGuidelineFromTop(0.5f)
             val guidelineStart = createGuidelineFromAbsoluteLeft(0.01f)

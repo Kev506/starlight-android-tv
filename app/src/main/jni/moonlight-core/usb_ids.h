@@ -261,7 +261,7 @@
 #define USB_USAGE_CONSUMER_AC_HOME            0x0223
 #define USB_USAGE_CONSUMER_AC_BACK            0x0224
 
-#define MAKE_USAGE(PAGE, USAGE) (((Uint32)PAGE) << 16 | USAGE)
+#define MAKE_USAGE(PAGE, USAGE) (((Uint32)(PAGE)) << 16 | (USAGE))
 
 /* Bluetooth SIG assigned Company Identifiers
    https://www.bluetooth.com/specifications/assigned-numbers/company-identifiers/ */
