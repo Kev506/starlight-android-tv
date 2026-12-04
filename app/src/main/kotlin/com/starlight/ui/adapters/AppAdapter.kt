@@ -32,11 +32,11 @@ class AppAdapter(
     fun updateHiddenApps(newHiddenAppIds: Set<Int>, hideImmediately: Boolean) {
         hiddenAppIds = newHiddenAppIds.toMutableSet()
 
-        val itemsToUpdate = if (hideImmediately) {
-            viewModel.appItems.filter { !hiddenAppIds.contains(it.app?.id) || showHiddenApps }
+        itemsToUpdate = if (hideImmediately) {
+            itemsToUpdate.filter { !hiddenAppIds.contains(it.app?.id) || showHiddenApps }
                 .toMutableList()
         } else {
-            viewModel.appItems.forEach { it.isHidden = hiddenAppIds.contains(it.app?.id) }
+            itemsToUpdate.forEach { it.isHidden = hiddenAppIds.contains(it.app?.id) }
             viewModel.appItems
         }
 
@@ -134,6 +134,7 @@ class AppAdapter(
     }
 
     companion object {
+        var itemsToUpdate = mutableListOf<AppComputerObject>()
         var hiddenAppIds: MutableSet<Int> = ConcurrentHashMap.newKeySet()
         var loader: CachedAppAssetLoader? = null
         val sunFavAppIds: MutableList<NvApp> = mutableListOf()
