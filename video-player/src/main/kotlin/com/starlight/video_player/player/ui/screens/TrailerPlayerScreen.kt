@@ -165,6 +165,17 @@ fun YouTubePlayerScreen(
                             youTubePlayer.loadVideo(videoId = videoId, startSeconds = 0f)
                         }
 
+                        override fun onStateChange(
+                            youTubePlayer: YouTubePlayer,
+                            state: com.starlight.video_player.player.PlayerConstants.PlayerState
+                        ) {
+                            when (state) {
+                                com.starlight.video_player.player.PlayerConstants.PlayerState.PLAYING -> isPlaying = true
+                                com.starlight.video_player.player.PlayerConstants.PlayerState.PAUSED,
+                                com.starlight.video_player.player.PlayerConstants.PlayerState.ENDED -> isPlaying = false
+                                else -> Unit
+                            }
+                        }
                         override fun onCurrentSecond(
                             youTubePlayer: YouTubePlayer,
                             second: Float
