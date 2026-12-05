@@ -1,0 +1,2 @@
+- Added Video Player module to the repo.
+- Minor bug fixes and improvements.

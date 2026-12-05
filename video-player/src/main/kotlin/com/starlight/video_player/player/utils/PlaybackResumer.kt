@@ -1,0 +1,67 @@
+package com.starlight.video_player.player.utils
+
+import com.starlight.video_player.player.PlayerConstants
+import com.starlight.video_player.player.YouTubePlayer
+import com.starlight.video_player.player.listeners.AbstractYouTubePlayerListener
+
+/**
+ * Class responsible for resuming the playback state in case of network problems.
+ * eg: player is playing -> network goes out -> player stops -> network comes back -> player resumes playback automatically.
+ */
+internal class PlaybackResumer : AbstractYouTubePlayerListener() {
+
+    private var canLoad = false
+    private var isPlaying = false
+    private var error: PlayerConstants.PlayerError? = null
+
+    private var currentVideoId: String? = null
+    private var currentVideoQuality: String? = null
+    private var currentSecond: Float = 0f
+
+    fun resume(youTubePlayer: YouTubePlayer) {
+        val videoId = currentVideoId ?: return
+        if (isPlaying && error == PlayerConstants.PlayerError.HTML_5_PLAYER) {
+            youTubePlayer.loadOrCueVideo(canLoad, videoId, currentSecond)
+        } else if (!isPlaying && error == PlayerConstants.PlayerError.HTML_5_PLAYER) {
+            youTubePlayer.cueVideo(videoId, currentSecond)
+        }
+
+        error = null
+    }
+
+    override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
+        when (state) {
+            PlayerConstants.PlayerState.ENDED, PlayerConstants.PlayerState.PAUSED -> isPlaying =
+                false
+
+            PlayerConstants.PlayerState.PLAYING -> isPlaying = true
+            else -> {}
+        }
+    }
+
+    override fun onError(youTubePlayer: YouTubePlayer, error: PlayerConstants.PlayerError) {
+        if (error == PlayerConstants.PlayerError.HTML_5_PLAYER) {
+            this.error = error
+        }
+    }
+
+    override fun onCurrentSecond(youTubePlayer: YouTubePlayer, second: Float) {
+        currentSecond = second
+    }
+
+    override fun onVideoId(youTubePlayer: YouTubePlayer, videoId: String) {
+        currentVideoId = videoId
+    }
+
+    override fun onVideoQuality(youTubePlayer: YouTubePlayer, quality: String) {
+        currentVideoQuality = quality
+    }
+
+    fun onLifecycleResume() {
+        canLoad = true
+    }
+
+    fun onLifecycleStop() {
+        canLoad = false
+    }
+}

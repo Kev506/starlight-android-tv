@@ -6,7 +6,7 @@ import com.starlight.nvstream.http.PairingManager.PairState
 import com.starlight.utils.ComputerObject
 import java.util.Locale
 
-class PcAdapter(var viewModel: MainViewModel) {
+class PcAdapter(private val viewModel: MainViewModel) {
 
     init {
         viewModel.computerObjects.clear()
