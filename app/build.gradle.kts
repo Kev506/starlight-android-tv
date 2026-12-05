@@ -222,5 +222,5 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
     implementation("com.squareup.okhttp3:logging-interceptor")
-    implementation("io.github.kev506:compose-custom-youtube-player:2.0.7")
+    implementation("io.github.kev506:compose-custom-youtube-player:2.0.8")
 }
