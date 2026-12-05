@@ -40,6 +40,7 @@ class YouTubePlayerView private constructor(
 
     constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
             this(context, attrs, defStyleAttr, null)
+
     constructor(context: Context) : this(context, null, 0)
     constructor(context: Context, attrs: AttributeSet? = null) : this(context, attrs, 0)
     constructor(context: Context, enableAutomaticInitialization: Boolean) :
@@ -80,7 +81,10 @@ class YouTubePlayerView private constructor(
 
         enableAutomaticInitialization =
             automaticInitialization
-                ?: typedArray.getBoolean(R.styleable.YouTubePlayerView_enableAutomaticInitialization, true)
+                ?: typedArray.getBoolean(
+                    R.styleable.YouTubePlayerView_enableAutomaticInitialization,
+                    true
+                )
         val autoPlay = typedArray.getBoolean(R.styleable.YouTubePlayerView_autoPlay, false)
         val handleNetworkEvents =
             typedArray.getBoolean(R.styleable.YouTubePlayerView_handleNetworkEvents, true)
