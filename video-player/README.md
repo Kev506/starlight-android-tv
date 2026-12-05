@@ -24,7 +24,7 @@ Add the dependency to your app-level `build.gradle.kts` file:
 
 ```kotlin
 dependencies {
-    implementation("io.github.kev506:compose-custom-youtube-player:2.0.7")
+    implementation("io.github.kev506:compose-custom-youtube-player:2.0.8")
 }
 ```
 
