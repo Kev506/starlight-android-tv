@@ -68,6 +68,14 @@ fun YouTubePlayerScreen(
     var interactionTrigger by remember { mutableIntStateOf(0) }
     val youTubePlayerView = remember { YouTubePlayerView(context, enableAutomaticInitialization = false) }
 
+    LaunchedEffect(playerRef, areCaptionsVisible, language) {
+        playerRef?.setCaptionsState(disabled = areCaptionsVisible, lang = language)
+    }
+
+    LaunchedEffect(playerRef, videoId) {
+        playerRef?.loadVideo(videoId = videoId, startSeconds = 0f)
+    }
+
     LaunchedEffect(key1 = interactionTrigger) {
         if (showControls) {
             delay(2500.milliseconds)
@@ -155,12 +163,6 @@ fun YouTubePlayerScreen(
                         override fun onReady(youTubePlayer: YouTubePlayer) {
                             playerRef = youTubePlayer
                             youTubePlayer.setPlaybackQuality(quality = "hd1080")
-                            // Enforce captions state and language based on app settings
-                            youTubePlayer.setCaptionsState(
-                                disabled = areCaptionsVisible,
-                                lang = language
-                            )
-                            youTubePlayer.loadVideo(videoId = videoId, startSeconds = 0f)
                         }
 
                         override fun onStateChange(
