@@ -31,14 +31,19 @@ private val matchParent
         LayoutParams.MATCH_PARENT
     )
 
-class YouTubePlayerView(
+class YouTubePlayerView private constructor(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    attrs: AttributeSet?,
+    defStyleAttr: Int,
+    automaticInitialization: Boolean?
 ) : SixteenByNineFrameLayout(context, attrs, defStyleAttr), LifecycleEventObserver {
 
+    constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
+            this(context, attrs, defStyleAttr, null)
     constructor(context: Context) : this(context, null, 0)
     constructor(context: Context, attrs: AttributeSet? = null) : this(context, attrs, 0)
+    constructor(context: Context, enableAutomaticInitialization: Boolean) :
+            this(context, null, 0, enableAutomaticInitialization)
 
     private val fullscreenListeners = mutableListOf<FullscreenListener>()
 
@@ -74,7 +79,8 @@ class YouTubePlayerView(
             context.theme.obtainStyledAttributes(attrs, R.styleable.YouTubePlayerView, 0, 0)
 
         enableAutomaticInitialization =
-            typedArray.getBoolean(R.styleable.YouTubePlayerView_enableAutomaticInitialization, true)
+            automaticInitialization
+                ?: typedArray.getBoolean(R.styleable.YouTubePlayerView_enableAutomaticInitialization, true)
         val autoPlay = typedArray.getBoolean(R.styleable.YouTubePlayerView_autoPlay, false)
         val handleNetworkEvents =
             typedArray.getBoolean(R.styleable.YouTubePlayerView_handleNetworkEvents, true)

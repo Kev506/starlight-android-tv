@@ -66,7 +66,7 @@ fun YouTubePlayerScreen(
     var totalDuration by remember { mutableFloatStateOf(0f) }
     var showControls by remember { mutableStateOf(true) }
     var interactionTrigger by remember { mutableIntStateOf(0) }
-    val youTubePlayerView = remember { YouTubePlayerView(context) }
+    val youTubePlayerView = remember { YouTubePlayerView(context, enableAutomaticInitialization = false) }
 
     LaunchedEffect(key1 = interactionTrigger) {
         if (showControls) {
@@ -140,8 +140,6 @@ fun YouTubePlayerScreen(
             factory = { context ->
                 youTubePlayerView.apply {
                     lifecycleOwner.lifecycle.addObserver(observer = this)
-
-                    enableAutomaticInitialization = false
 
                     val options = IFramePlayerOptions.Builder(context = context)
                         .controls(0) // Hide controls, we have our own seekbar
