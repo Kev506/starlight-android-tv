@@ -21,15 +21,17 @@ abstract class MdnsDiscoveryAgent(protected var listener: MdnsDiscoveryListener?
     protected fun reportNewComputer(
         name: String,
         port: Int,
-        v4Addresses: Array<Inet4Address?>,
-        v6Addresses: Array<Inet6Address?>
+        v4Addresses: Array<Inet4Address?>?,
+        v6Addresses: Array<Inet6Address?>?
     ) {
-        info("mDNS: $name has ${v4Addresses.size} IPv4 addresses")
-        info("mDNS: $name has ${v6Addresses.size} IPv6 addresses")
-        val bestV6Address = getBestIpv6Address(v6Addresses)
+        val safeV4 = v4Addresses ?: emptyArray()
+        val safeV6 = v6Addresses ?: emptyArray()
+        info("mDNS: $name has ${safeV4.size} IPv4 addresses")
+        info("mDNS: $name has ${safeV6.size} IPv6 addresses")
+        val bestV6Address = getBestIpv6Address(safeV6)
 
         // Add a computer object for each IPv4 address reported by the PC
-        for (v4Address in v4Addresses) {
+        for (v4Address in safeV4) {
             val computer = MdnsComputer(name, v4Address, bestV6Address, port)
             // Use scope withLock only when modifying the set
             applicationScope.launch {
@@ -42,8 +44,8 @@ abstract class MdnsDiscoveryAgent(protected var listener: MdnsDiscoveryListener?
         }
 
         // If there were no IPv4 addresses, use IPv6 for registration
-        if (v4Addresses.isEmpty()) {
-            val localV6Address = getLocalAddress(v6Addresses)
+        if (safeV4.isEmpty()) {
+            val localV6Address = getLocalAddress(safeV6)
             if (localV6Address != null || bestV6Address != null) {
                 val computer = MdnsComputer(name, localV6Address, bestV6Address, port)
                 applicationScope.launch {
@@ -59,9 +61,7 @@ abstract class MdnsDiscoveryAgent(protected var listener: MdnsDiscoveryListener?
 
     suspend fun getDiscoveredComputers(): List<MdnsComputer> {
         // Return a copy to prevent external modifications
-        mutex.withLock { ArrayList(discoveredComputers) }
-
-        return emptyList()
+        return mutex.withLock { ArrayList(discoveredComputers) }
     }
 
     companion object {

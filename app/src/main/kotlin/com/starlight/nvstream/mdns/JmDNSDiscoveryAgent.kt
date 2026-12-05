@@ -63,7 +63,13 @@ class JmDNSDiscoveryAgent(context: Context, listener: MdnsDiscoveryListener) : M
 
     @Throws(UnsupportedEncodingException::class)
     private fun handleServiceInfo(info: ServiceInfo) {
-        reportNewComputer(info.name, info.port, info.inet4Addresses, info.inet6Addresses)
+        val name = info.name ?: return
+        reportNewComputer(
+            name,
+            info.port,
+            info.inet4Addresses ?: emptyArray(),
+            info.inet6Addresses ?: emptyArray()
+        )
     }
 
     override fun startDiscovery(discoveryIntervalMs: Int) {
