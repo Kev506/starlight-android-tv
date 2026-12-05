@@ -181,8 +181,9 @@ fun YouTubePlayerScreen(
                     }, playerOptions = options)
                 }
             },
-            onRelease = { _ ->
-                youTubePlayerView.release()
+            onRelease = { view ->
+                lifecycleOwner.lifecycle.removeObserver(view)
+                view.release()
             }
         )
 
