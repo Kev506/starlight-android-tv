@@ -79,8 +79,8 @@ android {
         minSdk = 29
         targetSdk = 37
 
-        versionName = ("14.8.3")
-        versionCode = 85
+        versionName = ("14.8.4")
+        versionCode = 86
         applicationId = ("com.github.kev506.starlight")
 
         externalNativeBuild {
@@ -222,5 +222,5 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
     implementation("com.squareup.okhttp3:logging-interceptor")
-    implementation("io.github.kev506:compose-custom-youtube-player:2.0.5")
+    implementation("io.github.kev506:compose-custom-youtube-player:2.0.7")
 }

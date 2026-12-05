@@ -1,0 +1,273 @@
+@file:Suppress("unused")
+
+package com.starlight.video_player.player.views
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams
+import android.widget.FrameLayout
+import androidx.annotation.LayoutRes
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import com.starlight.video_player.R
+import com.starlight.video_player.player.YouTubePlayer
+import com.starlight.video_player.player.listeners.AbstractYouTubePlayerListener
+import com.starlight.video_player.player.listeners.FullscreenListener
+import com.starlight.video_player.player.listeners.YouTubePlayerCallback
+import com.starlight.video_player.player.listeners.YouTubePlayerListener
+import com.starlight.video_player.player.options.IFramePlayerOptions
+import com.starlight.video_player.player.utils.loadOrCueVideo
+
+private const val AUTO_INIT_ERROR =
+    "YouTubePlayerView: If you want to initialize this view manually, " +
+            "you need to set 'enableAutomaticInitialization' to false."
+
+private val matchParent
+    get() = FrameLayout.LayoutParams(
+        LayoutParams.MATCH_PARENT,
+        LayoutParams.MATCH_PARENT
+    )
+
+class YouTubePlayerView private constructor(
+    context: Context,
+    attrs: AttributeSet?,
+    defStyleAttr: Int,
+    automaticInitialization: Boolean?
+) : SixteenByNineFrameLayout(context, attrs, defStyleAttr), LifecycleEventObserver {
+
+    constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
+            this(context, attrs, defStyleAttr, null)
+    constructor(context: Context) : this(context, null, 0)
+    constructor(context: Context, attrs: AttributeSet? = null) : this(context, attrs, 0)
+    constructor(context: Context, enableAutomaticInitialization: Boolean) :
+            this(context, null, 0, enableAutomaticInitialization)
+
+    private val fullscreenListeners = mutableListOf<FullscreenListener>()
+
+    /**
+     * A single [FullscreenListener] that is always added to the WebView,
+     * responsible for calling all optional listeners added from clients of the library.
+     */
+    private val webViewFullscreenListener = object : FullscreenListener {
+        override fun onEnterFullscreen(fullscreenView: View, exitFullscreen: () -> Unit) {
+            if (fullscreenListeners.isEmpty()) {
+                throw IllegalStateException("To enter fullscreen you need to first register a FullscreenListener.")
+            }
+            fullscreenListeners.forEach { it.onEnterFullscreen(fullscreenView, exitFullscreen) }
+        }
+
+        override fun onExitFullscreen() {
+            if (fullscreenListeners.isEmpty()) {
+                throw IllegalStateException("To enter fullscreen you need to first register a FullscreenListener.")
+            }
+            fullscreenListeners.forEach { it.onExitFullscreen() }
+        }
+    }
+
+    private val legacyTubePlayerView = LegacyYouTubePlayerView(context, webViewFullscreenListener)
+
+    // this is a publicly accessible API
+    var enableAutomaticInitialization: Boolean
+
+    init {
+        addView(legacyTubePlayerView, matchParent)
+
+        val typedArray =
+            context.theme.obtainStyledAttributes(attrs, R.styleable.YouTubePlayerView, 0, 0)
+
+        enableAutomaticInitialization =
+            automaticInitialization
+                ?: typedArray.getBoolean(R.styleable.YouTubePlayerView_enableAutomaticInitialization, true)
+        val autoPlay = typedArray.getBoolean(R.styleable.YouTubePlayerView_autoPlay, false)
+        val handleNetworkEvents =
+            typedArray.getBoolean(R.styleable.YouTubePlayerView_handleNetworkEvents, true)
+        val videoId = typedArray.getString(R.styleable.YouTubePlayerView_videoId)
+
+        typedArray.recycle()
+
+        if (autoPlay && videoId == null) {
+            throw IllegalStateException("YouTubePlayerView: videoId is not set but autoPlay is set to true. This combination is not allowed.")
+        }
+
+        val youTubePlayerListener = object : AbstractYouTubePlayerListener() {
+            override fun onReady(youTubePlayer: YouTubePlayer) {
+                videoId?.let {
+                    youTubePlayer.loadOrCueVideo(
+                        legacyTubePlayerView.canPlay && autoPlay,
+                        videoId,
+                        0f
+                    )
+                }
+
+                youTubePlayer.removeListener(this)
+            }
+        }
+
+        if (enableAutomaticInitialization) {
+            legacyTubePlayerView.initialize(
+                youTubePlayerListener,
+                handleNetworkEvents,
+                true,
+                IFramePlayerOptions.getDefault(context),
+                videoId
+            )
+        }
+    }
+
+    /**
+     * Initialize the player. You must call this method before using the player manually.
+     *
+     * @param youTubePlayerListener listener for player events
+     * @param handleNetworkEvents if set to true a broadcast receiver will be registered and network events handled automatically.
+     * @param playerOptions customizable options for the embedded video player.
+     * @param videoId optional, used to load an initial video right after initialization.
+     * @param handleFocusableEvents if set to true (default), focus is granted to the WebView. If false, focus will not be granted.
+     */
+    @JvmOverloads
+    fun initialize(
+        youTubePlayerListener: YouTubePlayerListener,
+        handleNetworkEvents: Boolean = true,
+        playerOptions: IFramePlayerOptions = IFramePlayerOptions.getDefault(context),
+        videoId: String? = null,
+        handleFocusableEvents: Boolean = true
+    ) {
+        if (enableAutomaticInitialization) {
+            throw IllegalStateException(AUTO_INIT_ERROR)
+        } else {
+            legacyTubePlayerView.initialize(
+                youTubePlayerListener,
+                handleNetworkEvents,
+                handleFocusableEvents,
+                playerOptions,
+                videoId
+            )
+        }
+    }
+
+    /**
+     * Initialize the player with options (convenience overload).
+     *
+     * @see YouTubePlayerView.initialize
+     */
+    fun initialize(
+        youTubePlayerListener: YouTubePlayerListener,
+        playerOptions: IFramePlayerOptions
+    ) = initialize(
+        youTubePlayerListener = youTubePlayerListener,
+        handleNetworkEvents = true,
+        playerOptions = playerOptions
+    )
+
+    /**
+     * Initialize the player without WebView being focused. You must call this method before using the player.
+     *
+     * @param youTubePlayerListener listener for player events
+     * @param handleNetworkEvents if set to true a broadcast receiver will be registered and network events handled automatically.
+     * @param playerOptions customizable options for the embedded video player.
+     */
+    @JvmOverloads
+    fun initializeWithoutFocus(
+        youTubePlayerListener: YouTubePlayerListener,
+        handleNetworkEvents: Boolean = true,
+        playerOptions: IFramePlayerOptions = IFramePlayerOptions.getDefault(context)
+    ) {
+        initialize(
+            youTubePlayerListener = youTubePlayerListener,
+            handleNetworkEvents = handleNetworkEvents,
+            playerOptions = playerOptions,
+            videoId = null,
+            handleFocusableEvents = false
+        )
+    }
+
+    /**
+     * @param youTubePlayerCallback A callback that will be called when the YouTubePlayer is ready.
+     * If the player is ready when the function is called, the callback will return immediately.
+     * This function is called only once.
+     */
+    fun getYouTubePlayerWhenReady(youTubePlayerCallback: YouTubePlayerCallback) =
+        legacyTubePlayerView.getYouTubePlayerWhenReady(youTubePlayerCallback)
+
+    /**
+     * Use this method to add your own custom UI to the player.
+     *
+     * You will be responsible to manage the custom Ui from your application.
+     *
+     * WARNING: if yoy intend to publish your app on the PlayStore, using a custom UI might break YouTube terms of service.
+     *
+     * @param layoutId the ID of the layout defining the custom Ui.
+     * @return The inflated View
+     */
+    fun inflateCustomPlayerUi(@LayoutRes layoutId: Int) =
+        legacyTubePlayerView.inflateCustomPlayerUi(layoutId)
+
+    fun setCustomPlayerUi(view: View) = legacyTubePlayerView.setCustomPlayerUi(view)
+
+    /**
+     * Don't use this method if you want to publish your app on the PlayStore. Background playback is against YouTube terms of service.
+     */
+    fun enableBackgroundPlayback(enable: Boolean) =
+        legacyTubePlayerView.enableBackgroundPlayback(enable)
+
+    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+        when (event) {
+            Lifecycle.Event.ON_RESUME -> onResume()
+            Lifecycle.Event.ON_STOP -> onStop()
+            Lifecycle.Event.ON_DESTROY -> release()
+            Lifecycle.Event.ON_CREATE, Lifecycle.Event.ON_START, Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_ANY -> {}
+        }
+    }
+
+    /**
+     * Call this method before destroying the host Fragment/Activity, or register this View as an observer of its host lifecycle
+     */
+    fun release() = legacyTubePlayerView.release()
+
+    private fun onResume() = legacyTubePlayerView.onResume()
+
+    private fun onStop() = legacyTubePlayerView.onStop()
+
+    fun addYouTubePlayerListener(youTubePlayerListener: YouTubePlayerListener) =
+        legacyTubePlayerView.webViewYouTubePlayer.addListener(youTubePlayerListener)
+
+    fun removeYouTubePlayerListener(youTubePlayerListener: YouTubePlayerListener) =
+        legacyTubePlayerView.webViewYouTubePlayer.removeListener(youTubePlayerListener)
+
+    fun addFullscreenListener(fullscreenListener: FullscreenListener) =
+        fullscreenListeners.add(fullscreenListener)
+
+    fun removeFullscreenListener(fullscreenListener: FullscreenListener) =
+        fullscreenListeners.remove(fullscreenListener)
+
+    /**
+     * Convenience method to set the [YouTubePlayerView] width and height to match parent.
+     */
+    fun matchParent() {
+        setLayoutParams(
+            targetWidth = ViewGroup.LayoutParams.MATCH_PARENT,
+            targetHeight = ViewGroup.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    /**
+     * Convenience method to set the [YouTubePlayerView] width to match parent and
+     * height to wrap content.
+     */
+    fun wrapContent() {
+        setLayoutParams(
+            targetWidth = ViewGroup.LayoutParams.MATCH_PARENT,
+            targetHeight = ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    @Suppress("SameParameterValue")
+    private fun setLayoutParams(targetWidth: Int, targetHeight: Int) {
+        layoutParams = layoutParams.apply {
+            width = targetWidth
+            height = targetHeight
+        }
+    }
+}
