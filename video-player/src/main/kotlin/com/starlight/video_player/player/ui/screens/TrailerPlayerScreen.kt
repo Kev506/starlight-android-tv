@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.tv.material3.Text
+import com.starlight.video_player.player.PlayerConstants
 import com.starlight.video_player.player.YouTubePlayer
 import com.starlight.video_player.player.listeners.AbstractYouTubePlayerListener
 import com.starlight.video_player.player.options.IFramePlayerOptions
@@ -66,7 +67,8 @@ fun YouTubePlayerScreen(
     var totalDuration by remember { mutableFloatStateOf(0f) }
     var showControls by remember { mutableStateOf(true) }
     var interactionTrigger by remember { mutableIntStateOf(0) }
-    val youTubePlayerView = remember { YouTubePlayerView(context, enableAutomaticInitialization = false) }
+    val youTubePlayerView =
+        remember { YouTubePlayerView(context, enableAutomaticInitialization = false) }
 
     LaunchedEffect(playerRef, areCaptionsVisible, language) {
         playerRef?.setCaptionsState(disabled = areCaptionsVisible, lang = language)
@@ -167,15 +169,17 @@ fun YouTubePlayerScreen(
 
                         override fun onStateChange(
                             youTubePlayer: YouTubePlayer,
-                            state: com.starlight.video_player.player.PlayerConstants.PlayerState
+                            state: PlayerConstants.PlayerState
                         ) {
                             when (state) {
-                                com.starlight.video_player.player.PlayerConstants.PlayerState.PLAYING -> isPlaying = true
-                                com.starlight.video_player.player.PlayerConstants.PlayerState.PAUSED,
-                                com.starlight.video_player.player.PlayerConstants.PlayerState.ENDED -> isPlaying = false
+                                PlayerConstants.PlayerState.PLAYING -> isPlaying = true
+                                PlayerConstants.PlayerState.PAUSED,
+                                PlayerConstants.PlayerState.ENDED -> isPlaying = false
+
                                 else -> Unit
                             }
                         }
+
                         override fun onCurrentSecond(
                             youTubePlayer: YouTubePlayer,
                             second: Float
