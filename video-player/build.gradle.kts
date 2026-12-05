@@ -52,7 +52,7 @@ android {
 
 val libraryGroupId = "io.github.kev506"
 val libraryArtifactId = "compose-custom-youtube-player"
-val libraryVersion = "2.0.7"
+val libraryVersion = "2.0.8"
 val userName = providers.gradleProperty("mavenCentralUsername")
 val password = providers.gradleProperty("mavenCentralPassword")
 val developerName = providers.gradleProperty("name")
