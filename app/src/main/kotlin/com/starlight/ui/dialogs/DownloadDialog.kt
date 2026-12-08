@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,7 +87,6 @@ fun DownloadDialog(
 
     val activity = LocalActivity.current as AppCompatActivity
     val progressValue by viewModel.downloadProgress.collectAsState()
-    val databaseCleared by viewModel.isDatabaseCleared.observeAsState(false)
     val context = LocalContext.current
 
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -109,8 +107,7 @@ fun DownloadDialog(
                 activity = activity,
                 translator = translator,
                 viewModel = viewModel,
-                language = targetLang,
-                isDatabaseCleared = databaseCleared
+                language = targetLang
             )
         }
 
@@ -215,8 +212,7 @@ private suspend fun downloadModel(
     activity: AppCompatActivity,
     translator: Translator?,
     viewModel: MainViewModel,
-    language: String,
-    isDatabaseCleared: Boolean
+    language: String
 ) {
     if (language == "default" || language == "en") {
         viewModel.setLoaderValue(false)
@@ -271,7 +267,7 @@ private suspend fun downloadModel(
                     val bundle = Bundle()
                     bundle.putBoolean(
                         "DATABASE_CLEARED",
-                        isDatabaseCleared
+                        true
                     )
                     putExtra("appBundle", bundle)
                 }.addFlags(
