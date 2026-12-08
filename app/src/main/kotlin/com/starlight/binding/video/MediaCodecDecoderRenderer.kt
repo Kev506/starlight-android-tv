@@ -851,6 +851,9 @@ class MediaCodecDecoderRenderer(
 
     // Perform the codec recovery
     private fun performCodecRecovery() {
+        synchronized(recoveryStateLock) {
+            framesOutSinceRecovery = 0
+        }
         nextInputBuffer = null
         nextInputBufferIndex = -1
         outputBufferQueue.clear()
@@ -865,7 +868,6 @@ class MediaCodecDecoderRenderer(
             val attempts = synchronized(recoveryStateLock) {
                 if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
                     codecRecoveryAttempts++
-                    framesOutSinceRecovery = 0
                     codecRecoveryAttempts
                 } else null
             }
