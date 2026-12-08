@@ -28,7 +28,7 @@ import com.starlight.utils.Constants.BASE_IMAGE_URL
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.LimeLog.warning
-import com.starlight.utils.NativeKeyLoader
+import com.starlight.nvstream.jni.NativeKeyLoader
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.normalizeLanguageCode
 import kotlinx.coroutines.Dispatchers

@@ -83,11 +83,13 @@ fun LoadingOverlay(
 fun Modifier.handleKeyEvent(
     viewModel: MainViewModel,
     parent: AppCompatActivity,
-    isSideMenuOpen: Boolean
+    isSideMenuOpen: Boolean,
+    canGoBack: Boolean,
+    isFavs: Boolean
 ): Modifier = this.onKeyEvent { event ->
 
     if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
-        val screenState = viewModel.getScreenState()
+        val screenState = viewModel.screen.value
         when (event.nativeKeyEvent.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 when (parent) {
@@ -157,15 +159,15 @@ fun Modifier.handleKeyEvent(
                             "HelpScreen" -> {
                                 viewModel.setIsMenuRequired(true)
 
-                                viewModel.getNavController()!!
+                                viewModel.navController.value!!
                                     .popBackStack()
 
                                 if (viewModel.isMainView.value == true) {
-                                    if (viewModel.getIsVideoScreen()) {
+                                    if (viewModel.isVideoScreen.value == true) {
                                         viewModel.setScreenState("VideoScreen")
                                         viewModel.setItemSelected(3)
                                     } else {
-                                        viewModel.setItemSelected(if (viewModel.isFavs) 1 else 0)
+                                        viewModel.setItemSelected(if (isFavs) 1 else 0)
                                     }
                                 } else {
                                     viewModel.setScreenState("ComputerScreen")
@@ -174,14 +176,14 @@ fun Modifier.handleKeyEvent(
                             }
 
                             "SettingsScreen" -> {
-                                viewModel.getNavController()?.popBackStack()
+                                viewModel.navController.value?.popBackStack()
 
                                 if (viewModel.isMainView.value == true) {
-                                    if (viewModel.getIsVideoScreen()) {
+                                    if (viewModel.isVideoScreen.value == true) {
                                         viewModel.setScreenState("VideoScreen")
                                         viewModel.setItemSelected(3)
                                     } else {
-                                        viewModel.setItemSelected(if (viewModel.isFavs) 1 else 0)
+                                        viewModel.setItemSelected(if (isFavs) 1 else 0)
                                     }
                                 } else {
                                     viewModel.setScreenState("ComputerScreen")
@@ -190,7 +192,7 @@ fun Modifier.handleKeyEvent(
                             }
 
                             "MainSettingsScreen" -> {
-                                viewModel.getNavController()!!.popBackStack()
+                                viewModel.navController.value!!.popBackStack()
 
                                 if (viewModel.isMainView.value == true) {
                                     viewModel.setItemSelected(5)
@@ -201,14 +203,14 @@ fun Modifier.handleKeyEvent(
                             }
 
                             "DetailsScreen" -> {
-                                viewModel.getNavController()?.popBackStack()
+                                viewModel.navController.value?.popBackStack()
                                 viewModel.setIsMenuRequired(true)
                                 viewModel.setDetailsScreenState(false)
-                                viewModel.setItemSelected(if (viewModel.isFavs) 1 else 0)
+                                viewModel.setItemSelected(if (isFavs) 1 else 0)
                             }
 
                             "TrailerScreen" -> {
-                                viewModel.getNavController()?.popBackStack()
+                                viewModel.navController.value?.popBackStack()
 
                                 if (viewModel.isDetailsScreen.value == false) viewModel.setIsMenuRequired(
                                     true
@@ -217,8 +219,8 @@ fun Modifier.handleKeyEvent(
                             }
 
                             "DataCollectionScreen" -> {
-                                if (viewModel.canGoBack) {
-                                    viewModel.getNavController()
+                                if (canGoBack) {
+                                    viewModel.navController.value
                                         ?.popBackStack()
                                 } else {
                                     Toast.makeText(
@@ -230,7 +232,7 @@ fun Modifier.handleKeyEvent(
                             }
 
                             "AddComputerScreen" -> {
-                                viewModel.getNavController()?.popBackStack()
+                                viewModel.navController.value?.popBackStack()
                                 viewModel.setItemSelected(0)
                             }
                         }
@@ -363,11 +365,11 @@ fun Modifier.handleMainBackEvent(
     scrollState: LazyGridState,
     coroutineScope: CoroutineScope,
     index: Int,
-    focusRequester: Array<FocusRequester>
+    focusRequester: Array<FocusRequester>,
 ): Modifier = this.onKeyEvent { event ->
     if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
 
-        val screenState = viewModel.getScreenState()
+        val screenState = viewModel.screen.value
         when (event.nativeKeyEvent.keyCode) {
             KeyEvent.KEYCODE_BACK -> {
                 when (parent) {
@@ -496,11 +498,12 @@ fun Modifier.handleMainMenuBackEvent(
     viewModel: MainViewModel,
     parent: AppCompatActivity,
     isSideMenuOpen: Boolean,
-    coroutineScope: CoroutineScope
+    coroutineScope: CoroutineScope,
+    isFavs: Boolean
 ): Modifier = this.onKeyEvent { event ->
     if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
 
-        val screenState = viewModel.getScreenState()
+        val screenState = viewModel.screen.value
 
         when (event.nativeKeyEvent.keyCode) {
             KeyEvent.KEYCODE_BACK -> {
@@ -510,10 +513,10 @@ fun Modifier.handleMainMenuBackEvent(
                             "FavoritesScreen" -> {
                                 when {
                                     isSideMenuOpen -> {
-                                        viewModel.getNavController()!!.popBackStack()
+                                        viewModel.navController.value!!.popBackStack()
                                         viewModel.setItemSelected(0)
 
-                                        viewModel.isFavs = false
+                                        viewModel.setisFavs(false)
                                         viewModel.setIsSideMenuOpen(false)
                                         viewModel.setBackInProgress(false)
 
@@ -539,15 +542,15 @@ fun Modifier.handleMainMenuBackEvent(
                                             }
                                         }
 
-                                        if (viewModel.getLanguageChanged()) {
+                                        if (viewModel.languageChanged.value == true) {
                                             viewModel.setLanguageChanged(false)
-                                            viewModel.getNavController()!!.popBackStack()
+                                            viewModel.navController.value!!.popBackStack()
                                             viewModel.setScreenState("ComputerScreen")
                                             viewModel.setIsMainView(false)
                                             viewModel.setBackInProgress(false)
                                             viewModel.setItemSelected(0)
                                         } else {
-                                            viewModel.getNavController()!!.popBackStack()
+                                            viewModel.navController.value!!.popBackStack()
                                             viewModel.setScreenState("ComputerScreen")
                                             viewModel.setIsMainView(false)
                                             viewModel.setBackInProgress(false)
@@ -560,8 +563,8 @@ fun Modifier.handleMainMenuBackEvent(
                             "VideoScreen" -> {
                                 when {
                                     isSideMenuOpen -> {
-                                        viewModel.getNavController()!!.popBackStack()
-                                        if (!viewModel.isFavs) {
+                                        viewModel.navController.value!!.popBackStack()
+                                        if (!isFavs) {
                                             viewModel.setScreenState("MainScreen")
                                             viewModel.setItemSelected(0)
                                         } else {
@@ -604,7 +607,7 @@ fun Modifier.handleMainNavigation(
     focusRequester: Array<FocusRequester>
 ): Modifier = this.onPreviewKeyEvent { event ->
 
-    val screenState = viewModel.getScreenState()
+    val screenState = viewModel.screen.value
     val mainCells = 7
     val videoCells = 4
 

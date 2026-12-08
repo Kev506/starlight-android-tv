@@ -174,7 +174,8 @@ class XboxOneController(
             0x20d6,  // PowerA
             0x24c6,  // PowerA
             0x2dc8,  // 8BitDo
-            0x3537, // GameSir
+            0x2f24,  // GameSir
+            0x3537, // GameSir newer models
             0x2e24
         )
 

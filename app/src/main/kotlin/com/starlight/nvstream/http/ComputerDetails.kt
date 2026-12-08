@@ -43,7 +43,7 @@ data class ComputerDetails(
     var ipv6Address: AddressTuple? = null,
     var macAddress: String? = null,
     var serverCert: X509Certificate? = null,
-    @IgnoredOnParcel // <-- ADD THIS ANNOTATION
+    @IgnoredOnParcel
     var data: ComputerDetails? = null,
 
     var activeAddress: AddressTuple? = null,

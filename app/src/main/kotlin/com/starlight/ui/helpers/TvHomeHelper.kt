@@ -31,8 +31,8 @@ import java.util.UUID
  */
 
 class TvHomeHelper(
-    var viewModel: MainViewModel,
-    var activity: AppCompatActivity
+    private val viewModel: MainViewModel,
+    private val activity: AppCompatActivity
 ) {
 
     private val intentStack = ArrayList<Intent>()
@@ -55,7 +55,9 @@ class TvHomeHelper(
                     localBinder.waitForReady()
 
                     // Get the binder uniqueId
-                    viewModel.uniqueIdString = localBinder.uniqueId
+                    withContext(Dispatchers.Main) {
+                        viewModel.setUniqueIdString(localBinder.uniqueId)
+                    }
 
                     // Now make the binder visible
                     managerBinder = localBinder
@@ -83,17 +85,17 @@ class TvHomeHelper(
 
     init {
         tvChannelHelper = TvChannelHelper(activity)
-        viewModel.isFavs = true
+        viewModel.setisFavs(true)
 
-        if (validateInput(viewModel.uuidString, viewModel.appId)) {
-            if (!viewModel.appId.isNullOrEmpty()) {
-                viewModel.app =
+        if (validateInput(viewModel.uuidString.value, viewModel.appId.value)) {
+            if (!viewModel.appId.value.isNullOrEmpty()) {
+                viewModel.setApp(
                     NvApp(
-                        viewModel.appName!!,
-                        viewModel.appId!!.toInt(),
-                        viewModel.isHdrSupported,
+                        viewModel.appName.value ?: "",
+                        viewModel.appId.value?.toInt(),
+                        viewModel.isHdrSupported.value,
                         true
-                    )
+                    ))
             }
             viewModel.setProgressDialog(true)
         }
@@ -101,7 +103,7 @@ class TvHomeHelper(
 
     // Helper function to handle computer details
     private suspend fun handleComputerDetails(details: ComputerDetails) {
-        if (!details.uuid.equals(viewModel.uuidString, ignoreCase = true)) {
+        if (!details.uuid.equals(viewModel.uuidString.value, ignoreCase = true)) {
             return
         }
 
@@ -224,7 +226,7 @@ class TvHomeHelper(
         managerBinder: ComputerManagerService.ComputerManagerBinder?
     ) {
         if (details.pairState == PairingManager.PairState.PAIRED) {
-            if (viewModel.app != null) {
+            if (viewModel.app.value != null) {
                 applicationScope.launch(Dispatchers.Main) {
                     handleAppLaunch(details, managerBinder)
                 }
@@ -245,13 +247,13 @@ class TvHomeHelper(
 
         var programId: WatchNextProgram? = null
 
-        if (details.runningGameId == 0 || details.runningGameId == (viewModel.app
+        if (details.runningGameId == 0 || details.runningGameId == (viewModel.app.value
                 ?: return@withContext).id
         ) {
             withContext(Dispatchers.IO) {
                 programId = tvChannelHelper?.getWatchNextPrograms(
                     activity,
-                    "" + viewModel.app!!.id
+                    "" + viewModel.app.value?.id
                 )
             }
             if (programId?.id != null) {
@@ -263,7 +265,7 @@ class TvHomeHelper(
                 viewModel.setResumeSession(false)
             }
 
-            if (viewModel.getResumedSession()) {
+            if (viewModel.resumeSession.value == true) {
                 Toast.makeText(
                     activity,
                     activity.getString(R.string.resuming_session),
@@ -272,7 +274,7 @@ class TvHomeHelper(
             }
 
             ServerHelper.createGameData(
-                viewModel.app ?: return@withContext,
+                viewModel.app.value ?: return@withContext,
                 details,
                 managerBinder!!,
                 viewModel
@@ -300,7 +302,7 @@ class TvHomeHelper(
 
     // Helper function to handle computer
     private suspend fun handleComputer(localBinder: ComputerManagerService.ComputerManagerBinder): ComputerDetails? {
-        val computer = localBinder.getComputer(viewModel.uuidString!!)
+        val computer = localBinder.getComputer(viewModel.uuidString.value ?: "")
         if (computer == null) {
             applicationScope.launch(Dispatchers.Main) {
                 viewModel.setDialogValue(true)

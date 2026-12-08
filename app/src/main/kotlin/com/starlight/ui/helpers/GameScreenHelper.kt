@@ -108,8 +108,8 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 
 class GameScreenHelper(
-    var viewModel: MainViewModel,
-    var activity: AppCompatActivity,
+    private val viewModel: MainViewModel,
+    private val activity: AppCompatActivity,
     var dataStoreConfiguration: DataStoreConfiguration,
     appId: String,
     appName: String,
@@ -121,7 +121,7 @@ class GameScreenHelper(
     uniqueIdString: String,
     cert: ByteArray?,
     app: NvApp,
-    var shortcutHelper: ShortcutHelper
+    private val shortcutHelper: ShortcutHelper
 ) :
     View.OnGenericMotionListener, View.OnTouchListener,
     NvConnectionListener, GameGestures,
@@ -184,16 +184,16 @@ class GameScreenHelper(
         }
 
     init {
-        viewModel.appId = appId
-        viewModel.computer = computer
-        viewModel.managerBinder = binder
-        viewModel.uuidString = uuid
-        viewModel.appName = appName
-        viewModel.isHdrSupported = isHdrSupported
-        viewModel.pcName = pcName
-        viewModel.uniqueIdString = uniqueIdString
-        viewModel.cert = cert
-        viewModel.app = app
+        viewModel.setAppId(appId)
+        viewModel.setComputer(computer)
+        viewModel.setManagerBinder(binder)
+        viewModel.setUuidString(uuid)
+        viewModel.setAppName(appName)
+        viewModel.setIsHdrSupported(isHdrSupported)
+        viewModel.setPcName(pcName)
+        viewModel.setUniqueIdString(uniqueIdString)
+        viewModel.setCert(cert)
+        viewModel.setApp(app)
     }
 
     //Added dialog in case of inadvertent back press, the app can also be quit from this
@@ -248,18 +248,20 @@ class GameScreenHelper(
         }
 
         // Initialize the app
-        viewModel.app = NvApp(
-            viewModel.appName ?: "",
-            viewModel.appId?.toInt() ?: StreamingConfiguration.INVALID_APP_ID,
-            viewModel.isHdrSupported,
-            true
-        )
+        if (!viewModel.appId.value.isNullOrEmpty()) {
+            viewModel.setApp(NvApp(
+                viewModel.appName.value ?: "",
+                viewModel.appId.value?.toInt() ?: StreamingConfiguration.INVALID_APP_ID,
+                viewModel.isHdrSupported.value,
+                true
+            ))
+        }
 
         // Initialize the server certificate
-        val serverCert = getServerCertificate(viewModel.cert)
+        val serverCert = getServerCertificate(viewModel.cert.value)
 
         // Check if the app ID is valid
-        viewModel.appId?.toIntOrNull()?.let { checkAppId(it) }
+        viewModel.appId.value?.toIntOrNull()?.let { checkAppId(it) }
 
         // Initialize the MediaCodec helper before creating the decoder
         MediaCodecHelper.initialize(activity, dataStoreConfiguration.renderer)
@@ -289,15 +291,15 @@ class GameScreenHelper(
         }
 
         // Initialize the connection
-        val currentApp = viewModel.app ?: return
+        val currentApp = viewModel.app.value ?: return
         initializeConnection(
             supportedVideoFormats,
             gamepadMask,
             displayRefreshRate,
-            viewModel.computer?.activeAddress?.address,
-            viewModel.computer?.activeAddress?.port ?: NvHTTP.DEFAULT_HTTP_PORT,
-            viewModel.computer?.httpsPort ?: 0,
-            viewModel.uniqueIdString ?: "",
+            viewModel.computer.value?.activeAddress?.address,
+            viewModel.computer.value?.activeAddress?.port ?: NvHTTP.DEFAULT_HTTP_PORT,
+            viewModel.computer.value?.httpsPort ?: 0,
+            viewModel.uniqueIdString.value ?: "",
             currentApp,
             serverCert
         )
@@ -520,7 +522,7 @@ class GameScreenHelper(
     // Helper function to check app ID
     private fun checkAppId(appId: Int) {
         if (appId == StreamingConfiguration.INVALID_APP_ID) {
-            viewModel.getNavController()?.popBackStack()
+            viewModel.navController.value?.popBackStack()
             return
         }
     }
@@ -696,10 +698,10 @@ class GameScreenHelper(
 
         // Simplified title/subtitle logic
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val title = viewModel.appName ?: viewModel.pcName
+            val title = viewModel.appName.value ?: viewModel.pcName.value
             builder.setTitle(title)
-            if (title == viewModel.appName && viewModel.pcName != null) {
-                builder.setSubtitle(viewModel.pcName)
+            if (title == viewModel.appName.value && viewModel.pcName.value != null) {
+                builder.setSubtitle(viewModel.pcName.value)
             }
         }
 
@@ -1090,7 +1092,7 @@ class GameScreenHelper(
                 toggleGrabJob = setInputGrabState(!grabbedInput)
             }
 
-            KeyEvent.KEYCODE_Q -> viewModel.getNavController()?.popBackStack()
+            KeyEvent.KEYCODE_Q -> viewModel.navController.value?.popBackStack()
             KeyEvent.KEYCODE_C -> {
                 if (!grabbedInput) {
                     inputCaptureProvider?.enableCapture()
@@ -2052,7 +2054,7 @@ class GameScreenHelper(
 
         if (errorCode == StarBridge.ML_ERROR_GRACEFUL_TERMINATION) {
             info("User terminated connection")
-            viewModel.getNavController()?.popBackStack()
+            viewModel.navController.value?.popBackStack()
         } else {
             LimeLog.severe("Connection terminated: $errorCode")
             stopConnection()
@@ -2171,17 +2173,17 @@ class GameScreenHelper(
 
         // Offload background tasks to a coroutine for better performance
         applicationScope.launch(Dispatchers.IO) {
-            shortcutHelper.getFavorites(viewModel.pcName!!)
+            shortcutHelper.getFavorites(viewModel.pcName.value ?: "")
 
             // Confirm if app is favorite to update the shortcut
-            viewModel.app?.let {
-                val isSunshine = viewModel.pcName == "Sunshine"
+            viewModel.app.value.let {
+                val isSunshine = viewModel.pcName.value == "Sunshine"
                 val relevantFavAppIds =
                     if (isSunshine) ShortcutHelper.TvSunFavAppIds else ShortcutHelper.TvFavAppIds
                 relevantFavAppIds.forEach { app ->
-                    if (app.id == viewModel.appId?.toInt()) {
+                    if (app.id == viewModel.appId.value?.toInt()) {
                         withContext(Dispatchers.Main) {
-                            shortcutHelper.reportGameAddedToHome(viewModel.computer, viewModel.app)
+                            shortcutHelper.reportGameAddedToHome(viewModel.computer.value, viewModel.app.value)
                         }
                     }
                 }
@@ -2355,8 +2357,8 @@ class GameScreenHelper(
     fun quitGame() {
         quitGameJob = applicationScope.launch(Dispatchers.Main) {
             shortcutHelper.quitGame(
-                activity, this@GameScreenHelper, viewModel.computer!!, viewModel.app!!,
-                viewModel.managerBinder!!, viewModel
+                activity, this@GameScreenHelper, viewModel.computer.value!!, viewModel.app.value,
+                viewModel.managerBinder.value, viewModel
             )
         }
     }

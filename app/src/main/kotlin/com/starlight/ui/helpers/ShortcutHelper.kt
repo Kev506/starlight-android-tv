@@ -15,9 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-class ShortcutHelper(private val context: AppCompatActivity) {
+class ShortcutHelper(private val activity: AppCompatActivity) {
 
-    private val tvChannelHelper: TvChannelHelper = TvChannelHelper(context)
+    private val tvChannelHelper: TvChannelHelper = TvChannelHelper(activity)
 
     // Get the favorites
     suspend fun getFavorites(name: String) {
@@ -39,7 +39,7 @@ class ShortcutHelper(private val context: AppCompatActivity) {
     }
 
     suspend fun getArrayList(key: String): MutableList<NvApp>? {
-        return PreferenceKeys.getArrayList(stringPreferencesKey(key), context)
+        return PreferenceKeys.getArrayList(stringPreferencesKey(key), activity)
     }
 
     // Helper function to report game added to home
@@ -61,15 +61,15 @@ class ShortcutHelper(private val context: AppCompatActivity) {
             tvChannelHelper.addGameToWatchNext(computer, app)
         }
         gameScreenHelper.stopConnection()
-        if (viewModel.getTVScreenState()) {
+        if (viewModel.isTVScreen.value == true) {
             activity.finish()
         } else {
-            if (viewModel.isFavs) {
+            if (viewModel.isFavs.value == true) {
                 viewModel.setScreenState("FavoritesScreen")
-                viewModel.getNavController()?.popBackStack()
+                viewModel.navController.value?.popBackStack()
             } else {
                 viewModel.setScreenState("MainScreen")
-                viewModel.getNavController()?.popBackStack()
+                viewModel.navController.value?.popBackStack()
             }
         }
     }
@@ -119,19 +119,19 @@ class ShortcutHelper(private val context: AppCompatActivity) {
         viewModel.setPerfOverlay(false)
 
         return applicationScope.launch(Dispatchers.Main) {
-            if (viewModel.getIsStopped()) {
+            if (viewModel.isStopped.value == true) {
                 ServerHelper.isAppRunning = false
                 ServerHelper.doQuit(
                     activity, computer!!, app!!,
                     managerBinder!!, quitJob(app), viewModel
                 )
-                if (!viewModel.getTVScreenState()) {
-                    if (viewModel.isFavs) {
+                if (viewModel.isTVScreen.value == false) {
+                    if (viewModel.isFavs.value == true) {
                         viewModel.setScreenState("FavoritesScreen")
-                        viewModel.getNavController()?.popBackStack()
+                        viewModel.navController.value?.popBackStack()
                     } else {
                         viewModel.setScreenState("MainScreen")
-                        viewModel.getNavController()?.popBackStack()
+                        viewModel.navController.value?.popBackStack()
                     }
                 }
             }

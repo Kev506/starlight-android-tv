@@ -73,6 +73,7 @@ fun AppDrawer(
     val isMainView by viewModel.isMainView.observeAsState(false)
     val isMenuRequired by viewModel.isMenuRequired.observeAsState(true)
     val isBackInProgress by viewModel.isBackInProgress.observeAsState(false)
+    val isFavs by viewModel.isFavs.observeAsState(false)
     val coroutineScope = rememberCoroutineScope()
     var focusedIndex by remember { mutableIntStateOf(-1) }
 
@@ -140,7 +141,8 @@ fun AppDrawer(
                             viewModel = viewModel,
                             parent = activity,
                             isSideMenuOpen = isSideMenuOpen,
-                            coroutineScope = coroutineScope
+                            coroutineScope = coroutineScope,
+                            isFavs = isFavs
                         )
                         .padding(12.dp)
                         .focusProperties {
@@ -175,14 +177,14 @@ fun AppDrawer(
                             selected = isCurrentlyFocused,
                             onClick = {
                                 navItem.route?.let {
-                                    viewModel.getNavController()?.navigate(it) {
+                                    viewModel.navController.value?.navigate(it) {
                                         launchSingleTop = true
                                         restoreState = true
                                     }
                                 }
                                 when (navItem.title) {
                                     R.string.help -> {
-                                        viewModel.url = SETUP_GUIDE_URL
+                                        viewModel.setUrl(SETUP_GUIDE_URL)
                                         viewModel.setIsMenuRequired(false)
                                     }
 
@@ -272,7 +274,7 @@ fun AppHeaderImage(
                         append(stringResource(R.string.pc2))
                         append(" ")
                         if (isMainView) {
-                            append(viewModel.name)
+                            append(viewModel.name.value)
                         }
                     },
                     textAlign = TextAlign.Center,

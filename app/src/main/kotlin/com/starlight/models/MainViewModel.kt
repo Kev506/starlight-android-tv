@@ -1,11 +1,8 @@
 package com.starlight.models
 
-import android.os.Bundle
 import androidx.compose.runtime.mutableStateListOf
-import androidx.core.os.BundleCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavHostController
 import com.starlight.computers.ComputerManagerService.ComputerManagerBinder
@@ -21,25 +18,11 @@ import com.starlight.ui.helpers.OptionsHelper.TvItem
 import com.starlight.ui.helpers.TvHomeHelper
 import com.starlight.utils.AppComputerObject
 import com.starlight.utils.ComputerObject
-import com.starlight.utils.Constants.APPID
-import com.starlight.utils.Constants.APPNAME
-import com.starlight.utils.Constants.CAN_GO_BACK
-import com.starlight.utils.Constants.COMPUTER_CHANGED
-import com.starlight.utils.Constants.DATABASE_CLEARED
-import com.starlight.utils.Constants.IS_FAVS
-import com.starlight.utils.Constants.IS_HDR_SUPPORTED
-import com.starlight.utils.Constants.NAME
-import com.starlight.utils.Constants.PAIR_STATE
-import com.starlight.utils.Constants.PCNAME
-import com.starlight.utils.Constants.SHOW_HIDDEN_APPS
-import com.starlight.utils.Constants.UNIQUEID
-import com.starlight.utils.Constants.URL
-import com.starlight.utils.Constants.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 // Helper class for managing state and live data in the ViewModel
-class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
+class MainViewModel : ViewModel() {
 
     var sessionStartTime: Long = 0L
 
@@ -351,6 +334,78 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
     val hasDataBase: LiveData<Boolean>
         field = MutableLiveData(false)
 
+    // LiveData for database cleared
+    val isDatabaseCleared: LiveData<Boolean>
+        field = MutableLiveData(false)
+
+    // LiveData for computer changed
+    val computerChanged: LiveData<Boolean>
+        field = MutableLiveData(false)
+
+    // LiveData for can go back
+    val canGoBack: LiveData<Boolean>
+        field = MutableLiveData(true)
+
+    // LiveData for is favs
+    val isFavs: LiveData<Boolean>
+        field = MutableLiveData(false)
+
+    // LiveData for pair state
+    val pairState: LiveData<Boolean>
+        field = MutableLiveData(false)
+
+    // LiveData for show hidden apps
+    val showHiddenApps: LiveData<Boolean>
+        field = MutableLiveData(false)
+
+    // LiveData for is hdr supported
+    val isHdrSupported: LiveData<Boolean>
+        field = MutableLiveData(false)
+
+    // LiveData for unique id string
+    val uniqueIdString: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for uuid string
+    val uuidString: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for url
+    val url: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for pc name
+    val pcName: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for app name
+    val appName: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for name
+    val name: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for app id
+    val appId: LiveData<String>
+        field = MutableLiveData("")
+
+    // LiveData for app
+    val app: LiveData<NvApp>
+        field = MutableLiveData<NvApp>()
+
+    // LiveData for x509 cert
+    val cert: LiveData<ByteArray>
+        field = MutableLiveData<ByteArray>()
+
+    // LiveData for computer manager binder
+    val managerBinder: LiveData<ComputerManagerBinder>
+        field = MutableLiveData<ComputerManagerBinder>()
+
+    // LiveData for computer details
+    val computer: LiveData<ComputerDetails>
+        field = MutableLiveData<ComputerDetails>()
+
     // Items list for the OptionsScreen
     val items = mutableStateListOf<TvItem>()
     val tvItems: List<TvItem> = items
@@ -373,161 +428,80 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
     val computerItems = mutableStateListOf<ComputerObject>()
     val computers: List<ComputerObject> = computerItems
 
-    // Create a bundle for parcelable or serializable objects
-    var bundle = Bundle()
-
-    // Save string & boolean values
-    var uniqueIdString: String? = null
-        set(value) {
-            field = value
-            state[UNIQUEID] = value
-        }
-    var pcName: String? = null
-        set(value) {
-            field = value
-            state[PCNAME] = value
-        }
-    var appName: String? = null
-        set(value) {
-            field = value
-            state[APPNAME] = value
-        }
-    var appId: String? = null
-        set(value) {
-            field = value
-            state[APPID] = value
-        }
-    var uuidString: String? = null
-        set(value) {
-            field = value
-            state[UUID] = value
-        }
-    var name: String? = null
-        set(value) {
-            field = value
-            state[NAME] = value
-        }
-    var showHiddenApps: Boolean = false
-        set(value) {
-            field = value
-            state[SHOW_HIDDEN_APPS.toString()] = value
-        }
-    var pairState: Boolean = false
-        set(value) {
-            field = value
-            state[PAIR_STATE.toString()] = value
-        }
-    var url: String? = null
-        set(value) {
-            field = value
-            state[URL] = value
-        }
-    var isHdrSupported: Boolean = false
-        set(value) {
-            field = value
-            state[IS_HDR_SUPPORTED.toString()] = value
-        }
-    var computerChanged: Boolean = false
-        set(value) {
-            field = value
-            state[COMPUTER_CHANGED.toString()] = value
-        }
-    var isFavs: Boolean = false
-        set(value) {
-            field = value
-            state[IS_FAVS.toString()] = value
-        }
-    var canGoBack: Boolean = false
-        set(value) {
-            field = value
-            state[CAN_GO_BACK.toString()] = value
-        }
-    var isDatabaseCleared: Boolean = false
-        set(value) {
-            field = value
-            state[DATABASE_CLEARED.toString()] = value
-        }
-
-    var app: NvApp? = null
-        set(value) {
-            field = value
-            bundle.putParcelable("app", value)
-            state["appBundle"] = bundle
-        }
-    var computer: ComputerDetails? = null
-        set(value) {
-            field = value
-            bundle.putParcelable("computer", value)
-            state["computerBundle"] = bundle
-        }
-    var managerBinder: ComputerManagerBinder? = null
-        set(value) {
-            field = value
-            bundle.putBinder("binder", value)
-            state["binderBundle"] = bundle
-        }
-    var cert: ByteArray? = null
-        set(value) {
-            field = value
-            bundle.putByteArray("cert", value)
-            state["certBundle"] = bundle
-        }
-
-    // Initialize view model
-
-    init {
-
-        // Get string & boolean values
-        uuidString = state.get<String>(UUID)
-        appId = state.get<String>(APPID)
-        name = state.get<String>(NAME)
-        appName = state.get<String>(APPNAME)
-        pcName = state.get<String>(PCNAME)
-        uniqueIdString = state.get<String>(UNIQUEID)
-        showHiddenApps = state.get<Boolean>(SHOW_HIDDEN_APPS.toString()) == true
-        pairState = state.get<Boolean>(PAIR_STATE.toString()) == true
-        isHdrSupported = state.get<Boolean>(IS_HDR_SUPPORTED.toString()) == true
-        computerChanged = state.get<Boolean>(COMPUTER_CHANGED.toString()) == true
-        isFavs = state.get<Boolean>(IS_FAVS.toString()) == true
-        canGoBack = state.get<Boolean>(CAN_GO_BACK.toString()) == true
-        isDatabaseCleared = state.get<Boolean>(DATABASE_CLEARED.toString()) == true
-        url = state.get<String>(URL)
-
-        // Get Parcelable, ByteArray, Integer or Serializable objects
-        val savedBundle2 = state.get<Bundle>("computerBundle")
-        computer = savedBundle2?.let {
-            BundleCompat.getParcelable(
-                it,
-                "computer",
-                ComputerDetails::class.java
-            )
-        }
-        val savedBundle3 = state.get<Bundle>("binderBundle")
-        managerBinder = savedBundle3?.let {
-            it.getBinder("binder") as ComputerManagerBinder?
-        }
-        val savedBundle5 = state.get<Bundle>("certBundle")
-        cert = savedBundle5?.let {
-            it.getByteArray(
-                it.getString("cert"),
-            )
-        }
-        val savedBundle7 = state.get<Bundle>("appBundle")
-        app = savedBundle7?.let {
-            BundleCompat.getParcelable(
-                it,
-                "app",
-                NvApp::class.java
-            )
-        }
+    fun setComputer(computer: ComputerDetails?) {
+        this.computer.value = computer
     }
 
-    fun setLanguageChanged(languageChanged: Boolean) {
-        this.languageChanged.value = languageChanged
+    fun setManagerBinder(value: ComputerManagerBinder) {
+        this.managerBinder.value = value
     }
 
-    fun getLanguageChanged(): Boolean {
-        return languageChanged.value ?: false
+    fun setCert(value: ByteArray?) {
+        this.cert.value = value
+    }
+
+    fun setApp(value: NvApp) {
+        this.app.value = value
+    }
+
+    fun setAppId(value: String) {
+        this.appId.value = value
+    }
+
+    fun setName(value: String) {
+        this.name.value = value
+    }
+
+    fun setAppName(value: String) {
+        this.appName.value = value
+    }
+
+    fun setPcName(value: String) {
+        this.pcName.value = value
+    }
+
+    fun setUrl(value: String) {
+        this.url.value = value
+    }
+
+    fun setUuidString(value: String) {
+        this.uuidString.value = value
+    }
+
+    fun setUniqueIdString(value: String) {
+        this.uniqueIdString.value = value
+    }
+
+    fun setIsHdrSupported(value: Boolean) {
+        this.isHdrSupported.value = value
+    }
+
+    fun setShowHiddenApps(value: Boolean) {
+        this.showHiddenApps.value = value
+    }
+
+    fun setPairState(value: Boolean) {
+        this.pairState.value = value
+    }
+
+    fun setisFavs(value: Boolean) {
+        this.isFavs.value = value
+    }
+
+    fun setCanGoBack(value: Boolean) {
+        this.canGoBack.value = value
+    }
+
+    fun setComputerChanged(value: Boolean) {
+        computerChanged.value = value
+    }
+
+    fun setIsDatabaseCleared(value: Boolean) {
+        isDatabaseCleared.value = value
+    }
+
+    fun setLanguageChanged(value: Boolean) {
+        languageChanged.value = value
     }
 
     fun setReloaded(reloaded: Boolean) {
@@ -536,10 +510,6 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
 
     fun setAppRunning(isAppRunning: Boolean) {
         this.isAppRunning.value = isAppRunning
-    }
-
-    fun getIsStopped(): Boolean {
-        return isStopped.value ?: false
     }
 
     fun setIsStopped(isStopped: Boolean) {
@@ -554,10 +524,6 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
         this.isOptionsScreen.value = isOptionsScreen
     }
 
-    fun getScreenState(): String {
-        return screen.value ?: ""
-    }
-
     fun setScreenState(screen: String) {
         this.screen.value = screen
     }
@@ -566,16 +532,8 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
         this.isTVScreen.value = isTVScreen
     }
 
-    fun getTVScreenState(): Boolean {
-        return isTVScreen.value ?: false
-    }
-
     fun setNavController(controller: NavHostController) {
         navController.value = controller
-    }
-
-    fun getNavController(): NavHostController? {
-        return navController.value
     }
 
     fun updateNoPcFound(noPcFound: Boolean) {
@@ -718,10 +676,6 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
         selectedPc.value = computer
     }
 
-    fun getSelectedPc(): ComputerDetails {
-        return selectedPc.value ?: ComputerDetails()
-    }
-
     fun setLastRunningAppId(appId: Int) {
         lastRunningAppId.value = appId
     }
@@ -786,16 +740,8 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
         hasFavorites.value = value
     }
 
-    fun getHasFavorites(): Boolean {
-        return hasFavorites.value ?: false
-    }
-
     fun setIsStatsEnabled(value: Boolean) {
         isStatsEnabled.value = value
-    }
-
-    fun getIsStatsEnabled(): Boolean {
-        return isStatsEnabled.value ?: false
     }
 
     fun setHasDataBase(value: Boolean) {
@@ -804,10 +750,6 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
 
     fun setStatsRequired(value: Boolean) {
         statsRequired.value = value
-    }
-
-    fun getStatsRequired(): Boolean {
-        return statsRequired.value ?: false
     }
 
     fun setVideoId(value: String?) {
@@ -830,10 +772,6 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
         resumeSession.value = value
     }
 
-    fun getResumedSession(): Boolean {
-        return resumeSession.value ?: false
-    }
-
     fun setIsNotDeepLink(value: Boolean) {
         isNotDeepLink.value = value
     }
@@ -846,16 +784,8 @@ class MainViewModel(private val state: SavedStateHandle) : ViewModel() {
         isVideoScreen.value = value
     }
 
-    fun getIsVideoScreen(): Boolean {
-        return isVideoScreen.value ?: false
-    }
-
     fun setIsComputerScreen(value: Boolean) {
         isComputerScreen.value = value
-    }
-
-    fun getIsComputerScreen(): Boolean {
-        return isComputerScreen.value ?: false
     }
 
     fun setShowDialog(value: Boolean) {

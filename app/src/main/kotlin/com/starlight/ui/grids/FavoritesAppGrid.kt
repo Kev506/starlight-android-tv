@@ -110,6 +110,9 @@ fun FavoritesAppGrid(
 ) {
 
     val activity = LocalActivity.current as? AppCompatActivity ?: return
+    val pairState by viewModel.pairState.observeAsState(false)
+    val hiddenApps by viewModel.showHiddenApps.observeAsState(false)
+    val name by viewModel.name.observeAsState("")
 
     val gameViewModel = viewModel<GameViewModel> {
         val repository = GameData(
@@ -124,16 +127,14 @@ fun FavoritesAppGrid(
     val favsScreenHelper = remember {
         FavoritesHelper(
             viewModel = viewModel,
-            uiContext = activity,
-            name = viewModel.name!!,
+            activity = activity,
+            name = name,
             gameViewModel = gameViewModel,
             uuid = uuid,
-            pair = viewModel.pairState,
-            hidden = viewModel.showHiddenApps
+            pair = pairState,
+            hidden = hiddenApps
         )
     }
-
-    favsScreenHelper.uiContext = activity
     viewModel.setFavsHelper(favsScreenHelper)
 
     DisposableEffect(lifecycleOwner) {

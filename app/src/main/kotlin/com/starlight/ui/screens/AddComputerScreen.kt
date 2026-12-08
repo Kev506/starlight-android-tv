@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +40,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -81,16 +81,13 @@ fun AddComputerScreen(
 ) {
     val activity = LocalActivity.current as AppCompatActivity
     val lifecycleOwner = LocalLifecycleOwner.current
-    val resources = LocalResources.current
 
     val composeData = remember {
         AddComputerHelper(
-            uiContext = activity,
-            resources = resources,
+            activity = activity,
             viewModel = viewModel
         )
     }
-    composeData.uiContext = activity
 
     DisposableEffect(lifecycleOwner) {
         val bound = activity.bindService(
@@ -131,6 +128,8 @@ fun AddComputerScreenContent(
     val dialogText = viewModel.dialogMessage.observeAsState("")
     val openAlertDialog = viewModel.openAlertDialog.observeAsState(false)
     val showLoader = viewModel.showLoaderState.observeAsState(false)
+    val canGoBack by viewModel.canGoBack.observeAsState(true)
+    val isFavs by viewModel.isFavs.observeAsState(false)
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(showLoader.value) {
@@ -150,7 +149,9 @@ fun AddComputerScreenContent(
                 .handleKeyEvent(
                     viewModel = viewModel,
                     parent = LocalActivity.current as AppCompatActivity,
-                    isSideMenuOpen = false
+                    isSideMenuOpen = false,
+                    canGoBack = canGoBack,
+                    isFavs = isFavs
                 )
                 .focusable(true)
         ) {
@@ -319,8 +320,8 @@ fun AddComputerScreenContent(
                         img.value?.let { it1 ->
                             AlertDialog(
                                 onDismissRequest = {
-                                    viewModel.url = TROUBLESHOOTING_URL
-                                    viewModel.getNavController()?.navigate(Screens.HelpScreen.route)
+                                    viewModel.setUrl(TROUBLESHOOTING_URL)
+                                    viewModel.navController.value?.navigate(Screens.HelpScreen.route)
                                     viewModel.setDialogValue(false)
                                 },
                                 onConfirmation = {

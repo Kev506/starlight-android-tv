@@ -87,16 +87,16 @@ object ServerHelper {
         binder: ComputerManagerService.ComputerManagerBinder,
         viewModel: MainViewModel
     ) {
-        viewModel.managerBinder = binder
-        viewModel.computer = computer
-        viewModel.uniqueIdString = binder.uniqueId
-        viewModel.uuidString = computer.uuid
-        viewModel.appId = app.id.toString()
-        viewModel.appName = app.appName
-        viewModel.isHdrSupported = app.isHdrSupported!!
-        viewModel.app = app
-        viewModel.pcName = computer.name
-        viewModel.cert = computer.serverCert?.encoded
+        viewModel.setManagerBinder(binder)
+        viewModel.setComputer(computer)
+        viewModel.setUniqueIdString(binder.uniqueId)
+        viewModel.setUuidString(computer.uuid ?: "")
+        viewModel.setAppId(app.id.toString())
+        viewModel.setAppName(app.appName ?: "")
+        viewModel.setIsHdrSupported(app.isHdrSupported!!)
+        viewModel.setApp(app)
+        viewModel.setPcName(computer.name ?: "")
+        viewModel.setCert(computer.serverCert?.encoded)
         viewModel.setIsMenuRequired(false)
     }
 
@@ -106,27 +106,27 @@ object ServerHelper {
         binder: ComputerManagerService.ComputerManagerBinder,
         viewModel: MainViewModel
     ) {
-        viewModel.managerBinder = binder
-        viewModel.computer = computer
-        viewModel.uniqueIdString = binder.uniqueId
-        viewModel.uuidString = computer.uuid
-        viewModel.appId = app.id.toString()
-        viewModel.appName = app.appName
-        viewModel.isHdrSupported = app.isHdrSupported!!
-        viewModel.app = app
-        viewModel.pcName = computer.name
-        viewModel.cert = computer.serverCert?.encoded
+        viewModel.setManagerBinder(binder)
+        viewModel.setComputer(computer)
+        viewModel.setUniqueIdString(binder.uniqueId)
+        viewModel.setUuidString(computer.uuid ?: "")
+        viewModel.setAppId(app.id.toString())
+        viewModel.setAppName(app.appName ?: "")
+        viewModel.setIsHdrSupported(app.isHdrSupported!!)
+        viewModel.setApp(app)
+        viewModel.setPcName(computer.name ?: "")
+        viewModel.setCert(computer.serverCert?.encoded)
         viewModel.setIsMenuRequired(false)
 
-        if (viewModel.getTVScreenState() && !viewModel.getResumedSession()) {
-            viewModel.getNavController()?.navigate(Screens.GameStreamingScreen.route) {
+        if (viewModel.isTVScreen.value == true && viewModel.resumeSession.value == false) {
+            viewModel.navController.value?.navigate(Screens.GameStreamingScreen.route) {
                 popUpTo(Screens.DetailsScreen.route) {
                     inclusive = true
                 }
                 launchSingleTop = true
             }
         } else {
-            viewModel.getNavController()?.navigate(Screens.GameStreamingScreen.route) {
+            viewModel.navController.value?.navigate(Screens.GameStreamingScreen.route) {
                 popUpTo(Screens.MainScreen.route) {
                     inclusive = false
                     saveState = true
@@ -198,7 +198,7 @@ object ServerHelper {
             withContext(Dispatchers.Main) {
                 Toast.makeText(parent, message, Toast.LENGTH_LONG).show()
 
-                if (viewModel.getTVScreenState()) {
+                if (viewModel.isTVScreen.value == true) {
                     parent.finish()
                 }
             }

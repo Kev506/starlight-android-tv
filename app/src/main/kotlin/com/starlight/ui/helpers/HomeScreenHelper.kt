@@ -55,9 +55,9 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 
 class HomeScreenHelper(
-    var viewModel: MainViewModel,
-    var gameViewModel: GameViewModel,
-    var uiContext: AppCompatActivity,
+    private val viewModel: MainViewModel,
+    private val gameViewModel: GameViewModel,
+    private val activity: AppCompatActivity,
     uuid: String,
     name: String,
     pair: Boolean,
@@ -84,17 +84,20 @@ class HomeScreenHelper(
 
                     localBinder.waitForReady()
 
-                    viewModel.computer = localBinder.getComputer(viewModel.uuidString!!)
-                    viewModel.uniqueIdString = localBinder.uniqueId
+                    withContext(Dispatchers.Main) {
+                        viewModel.setComputer(
+                            localBinder.getComputer(viewModel.uuidString.value ?: ""))
+                        viewModel.setUniqueIdString(localBinder.uniqueId)
+                    }
 
                     appViewListRowAdapter = try {
                         AppAdapter(
-                            viewModel.computer!!, localBinder.uniqueId,
-                            viewModel.showHiddenApps, uiContext, viewModel = viewModel
+                            viewModel.computer.value!!, localBinder.uniqueId,
+                            viewModel.showHiddenApps.value == true, activity, viewModel = viewModel
                         )
                     } catch (e: Exception) {
                         e.printStackTrace()
-                        uiContext.finish()
+                        activity.finish()
                         return@launch
                     }
                     appViewListRowAdapter?.updateHiddenApps(hiddenAppIds, true)
@@ -128,17 +131,17 @@ class HomeScreenHelper(
                 return@ComputerManagerListener
             }
 
-            if (!details.uuid.equals(viewModel.uuidString, ignoreCase = true)) {
+            if (!details.uuid.equals(viewModel.uuidString.value, ignoreCase = true)) {
                 return@ComputerManagerListener
             }
             if (details.state == ComputerDetails.State.OFFLINE) {
                 applicationScope.launch(Dispatchers.Main) {
                     Toast.makeText(
-                        uiContext,
-                        uiContext.resources.getText(R.string.lost_connection),
+                        activity,
+                        activity.resources.getText(R.string.lost_connection),
                         Toast.LENGTH_SHORT
                     ).show()
-                    uiContext.finish()
+                    activity.finish()
                 }
                 return@ComputerManagerListener
             }
@@ -151,11 +154,11 @@ class HomeScreenHelper(
                     )
 
                     Toast.makeText(
-                        uiContext,
-                        uiContext.resources.getText(R.string.scut_not_paired),
+                        activity,
+                        activity.resources.getText(R.string.scut_not_paired),
                         Toast.LENGTH_SHORT
                     ).show()
-                    uiContext.finish()
+                    activity.finish()
                 }
                 return@ComputerManagerListener
             }
@@ -185,7 +188,7 @@ class HomeScreenHelper(
             }
         })
         if (poller == null) {
-            poller = managerBinder!!.createAppListPoller(viewModel.computer!!)
+            poller = managerBinder!!.createAppListPoller(viewModel.computer.value!!)
         }
         poller?.start()
     }
@@ -200,24 +203,24 @@ class HomeScreenHelper(
         withContext(Dispatchers.Main) {
             viewModel.triggerReload()
             Toast.makeText(
-                uiContext,
-                uiContext.getString(R.string.app_list_updated), Toast.LENGTH_SHORT
+                activity,
+                activity.getString(R.string.app_list_updated), Toast.LENGTH_SHORT
             ).show()
         }
         updated = false
     }
 
     init {
-        viewModel.uuidString = uuid
-        viewModel.name = name
-        viewModel.pairState = pair
-        viewModel.showHiddenApps = hidden
+        viewModel.setUuidString(uuid)
+        viewModel.setName(name)
+        viewModel.setPairState(pair)
+        viewModel.setShowHiddenApps(hidden)
 
-        shortcutHelper = ShortcutHelper(uiContext)
+        shortcutHelper = ShortcutHelper(activity)
 
         applicationScope.launch {
             val hiddenAppsPrefs =
-                PreferenceKeys.getHiddenAppsSetSync(viewModel.uuidString, HashSet(), uiContext)
+                PreferenceKeys.getHiddenAppsSetSync(viewModel.uuidString.value, HashSet(), activity)
             hiddenAppIds.clear()
             hiddenAppsPrefs.forEach { hiddenAppIdStr ->
                 hiddenAppIdStr.toIntOrNull()?.let { id ->
@@ -229,10 +232,10 @@ class HomeScreenHelper(
 
     // Handle the game check
     fun handleGameCheck() {
-        viewModel.selectedApp.observe(uiContext) { selectedApp ->
+        viewModel.selectedApp.observe(activity) { selectedApp ->
             try {
                 selectedApp?.let {
-                    if (doesDatabaseExist(uiContext)) {
+                    if (doesDatabaseExist(activity)) {
                         gameViewModel.loadGame(it)
                     } else {
                         gameViewModel.loadGame(it)
@@ -252,19 +255,19 @@ class HomeScreenHelper(
     ) {
         val hiddenAppIdStringSet = hiddenAppIds.map { it.toString() }.toMutableSet()
 
-        putHiddenAppsSet(viewModel.uuidString!!, hiddenAppIdStringSet)
+        putHiddenAppsSet(viewModel.uuidString.value ?: "", hiddenAppIdStringSet)
 
         appViewListRowAdapter?.updateItems(viewModel.allApps.toMutableList(), hiddenAppIds)
 
         if (hideNow && isShown) {
-            (uiContext as? HomeScreenCallBack)?.reloadMainViewScreen()
+            (activity as? HomeScreenCallBack)?.reloadMainViewScreen()
         } else {
             selectedApp?.let { it.isHidden = hiddenAppIds.contains(it.app?.id) }
         }
     }
 
     suspend fun putHiddenAppsSet(uuid: String, hiddenAppsSet: Set<String>) {
-        PreferenceKeys.putHiddenAppsSetSync(uuid, hiddenAppsSet, uiContext)
+        PreferenceKeys.putHiddenAppsSetSync(uuid, hiddenAppsSet, activity)
     }
 
     suspend fun handleHideApp(app: AppComputerObject, isChecked: Boolean): Boolean {
@@ -285,10 +288,10 @@ class HomeScreenHelper(
     private fun populateAppGridWithCache() {
         try {
             // Try to load from cache
-            lastRawApplist = viewModel.uuidString?.let {
+            lastRawApplist = viewModel.uuidString.value.let {
                 CacheHelper
-                    .openCacheFileForInput(uiContext.cacheDir, "applist", it)
-            }?.let {
+                    .openCacheFileForInput(activity.cacheDir, "applist", it ?: "")
+            }.let {
                 CacheHelper.readInputStreamToString(
                     it
                 )
@@ -305,16 +308,16 @@ class HomeScreenHelper(
                         // We'll need to load from the network
                         info("Loading applist from the network")
 
-                        (uiContext as? HomeScreenCallBack)?.updateViewLoading(true)
+                        (activity as? HomeScreenCallBack)?.updateViewLoading(true)
                         Toast.makeText(
-                            uiContext,
-                            uiContext.resources.getString(R.string.applist_refresh_msg),
+                            activity,
+                            activity.resources.getString(R.string.applist_refresh_msg),
                             Toast.LENGTH_LONG
                         ).show()
 
                         applicationScope.launch {
                             delay(2500.milliseconds)
-                            (uiContext as? HomeScreenCallBack)?.updateViewLoading(false)
+                            (activity as? HomeScreenCallBack)?.updateViewLoading(false)
                         }
                         e.printStackTrace()
                     }
@@ -362,18 +365,18 @@ class HomeScreenHelper(
     //Check if Database needs additions
     private fun updateDatabase(appList: List<NvApp>) {
 
-        uiContext.let { view ->
+        activity.let { view ->
             if (doesDatabaseExist(view)) {
                 val dbHandler =
                     GameDataBaseManager.getInstance(view) ?: return
                 if (!dbHandler.isDatabaseEmpty()) {
                     val gameRepo = IgdbRepository(
                         view,
-                        viewModel.computer!!,
-                        viewModel.uuidString!!
+                        viewModel.computer.value!!,
+                        viewModel.uuidString.value ?: ""
                     )
                     applicationScope.launch {
-                        val prefs = PreferenceKeys.fromPreferences(uiContext)
+                        val prefs = PreferenceKeys.fromPreferences(activity)
 
                         val isMissingTranslation = appList.filter { app ->
                             val existing = dbHandler.getAppData(app.id.toString())
@@ -395,7 +398,7 @@ class HomeScreenHelper(
                                         viewModel.videos.addAll(
                                             getGameVideos(
                                                 AppComputerObject(app),
-                                                uiContext
+                                                activity
                                             )
                                         )
                                     }
@@ -418,7 +421,7 @@ class HomeScreenHelper(
 
     // Translate the game details
     private suspend fun translateDetails(app: AppComputerObject, prefs: DataStoreConfiguration) {
-        val dbHandler = GameDataBaseManager.getInstance(uiContext) ?: return
+        val dbHandler = GameDataBaseManager.getInstance(activity) ?: return
         val appData = dbHandler.getAppData(app.app?.id.toString())
         val language = prefs.language
         val isModelDownloaded = prefs.mlDownloaded
@@ -426,8 +429,7 @@ class HomeScreenHelper(
         if (language == "default" || language == "en" || !isModelDownloaded) return
 
         TranslatorHelper(
-            uiContext.resources,
-            uiContext
+            activity
         ).translateAndSaveAppDescription(
             app.app?.id.toString(),
             appData.description,
@@ -446,9 +448,9 @@ class HomeScreenHelper(
     private fun updateUiWithAppList(appList: List<NvApp>) {
 
         applicationScope.launch {
-            if (doesDatabaseExist(uiContext.applicationContext)) {
+            if (doesDatabaseExist(activity.applicationContext)) {
                 val dbHandler =
-                    GameDataBaseManager.getInstance(uiContext.applicationContext)
+                    GameDataBaseManager.getInstance(activity.applicationContext)
                 if (dbHandler != null && !dbHandler.isDatabaseEmpty()) {
                     updateDatabase(appList)
                 }
@@ -458,7 +460,7 @@ class HomeScreenHelper(
         applicationScope.launch(Dispatchers.Main) {
             for (app in appList) {
 
-                viewModel.videos.addAll(getGameVideos(AppComputerObject(app), uiContext))
+                viewModel.videos.addAll(getGameVideos(AppComputerObject(app), activity))
 
                 var foundExistingApp = false
 
@@ -485,13 +487,13 @@ class HomeScreenHelper(
                 val foundExistingApp = appList.any { app -> existingApp.app?.id == app.id }
 
                 if (!foundExistingApp) {
-                    if (viewModel.name != "Sunshine") {
+                    if (viewModel.name.value != "Sunshine") {
                         try {
                             val ifRemoved = favAppIds.removeIf { it == existingApp.app }
                             if (ifRemoved) {
                                 existingApp.app?.let {
                                     shortcutHelper.disableAppShortcut(
-                                        viewModel.computer!!,
+                                        viewModel.computer.value!!,
                                         it
                                     )
                                 }
@@ -499,7 +501,7 @@ class HomeScreenHelper(
                                     if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
                                         deleteArrayList(FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
-                                            (uiContext as? HomeScreenCallBack)?.hideFavoritesButton()
+                                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
                                         }
                                     }
                                 }
@@ -513,7 +515,7 @@ class HomeScreenHelper(
                             if (ifRemoved) {
                                 existingApp.app?.let {
                                     shortcutHelper.disableAppShortcut(
-                                        viewModel.computer!!,
+                                        viewModel.computer.value!!,
                                         it
                                     )
                                 }
@@ -521,7 +523,7 @@ class HomeScreenHelper(
                                     if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
                                         deleteArrayList(SUN_FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
-                                            (uiContext as? HomeScreenCallBack)?.hideFavoritesButton()
+                                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
                                         }
                                     }
                                 }
@@ -558,9 +560,9 @@ class HomeScreenHelper(
 
     // Helper method to delete removed games from the database
     private fun deleteRemovedGames(appList: List<NvApp>) {
-        if (doesDatabaseExist(uiContext)) {
+        if (doesDatabaseExist(activity)) {
             val dbHandler =
-                GameDataBaseManager.getInstance(uiContext) ?: return
+                GameDataBaseManager.getInstance(activity) ?: return
 
             if (!dbHandler.isDatabaseEmpty()) {
                 val gameList = dbHandler.queryAllGames()
@@ -580,7 +582,7 @@ class HomeScreenHelper(
             suspendGridUpdates = false
             poller?.pollNow()
 
-            viewModel.lastRunningAppId.observe(uiContext) { appId ->
+            viewModel.lastRunningAppId.observe(activity) { appId ->
                 if (appId != 0) {
                     shortcutHelper.removeWatchNextShortcutById(appId)
                     viewModel.setLastRunningAppId(0)
@@ -602,7 +604,7 @@ class HomeScreenHelper(
         computer: ComputerDetails?,
         uuid: String?
     ): Boolean {
-        (uiContext as? HomeScreenCallBack)?.loadAppDetails(
+        (activity as? HomeScreenCallBack)?.loadAppDetails(
             app!!,
             uuid!!,
             computer!!,
@@ -617,20 +619,20 @@ class HomeScreenHelper(
         val isAllowedGTV = isTvDevice() || isGoogleTV() && isProjectivyInstalled()
         val isNormalATV = isTvDevice() && isClassicAndroidTV()
 
-        if (viewModel.name != "Sunshine") {
+        if (viewModel.name.value != "Sunshine") {
             if (isChecked) {
                 app?.app?.let {
                     try {
                         favAppIds.removeIf { it.id == app.app!!.id }
                         if (!isAllowedGTV && !isNormalATV) {
                             Toast.makeText(
-                                uiContext,
-                                app.app?.appName + " " + uiContext.getString(R.string.app_removed_from_favorites),
+                                activity,
+                                app.app?.appName + " " + activity.getString(R.string.app_removed_from_favorites),
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
                             shortcutHelper.disableAppShortcut(
-                                viewModel.computer!!,
+                                viewModel.computer.value!!,
                                 app.app!!
                             )
                         }
@@ -643,7 +645,7 @@ class HomeScreenHelper(
                     if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
                         deleteArrayList(FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
-                            (uiContext as? HomeScreenCallBack)?.hideFavoritesButton()
+                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
                         }
                     }
                 }
@@ -652,20 +654,20 @@ class HomeScreenHelper(
                     favAppIds.add(it)
                     if (!isAllowedGTV && !isNormalATV) {
                         Toast.makeText(
-                            uiContext,
-                            app.app?.appName + " " + uiContext.getString(R.string.app_added_to_favorites),
+                            activity,
+                            app.app?.appName + " " + activity.getString(R.string.app_added_to_favorites),
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
                         applicationScope.launch(Dispatchers.Main) {
-                            shortcutHelper.reportGameAddedToHome(viewModel.computer, app.app)
+                            shortcutHelper.reportGameAddedToHome(viewModel.computer.value, app.app)
                         }
                     }
                 }
                 applicationScope.launch {
                     saveArrayList(FAVORITES_PREF, favAppIds)
                 }
-                (uiContext as? HomeScreenCallBack)?.showFavoritesButton()
+                (activity as? HomeScreenCallBack)?.showFavoritesButton()
             }
         } else {
             if (isChecked) {
@@ -674,13 +676,13 @@ class HomeScreenHelper(
                         sunFavAppIds.removeIf { it.id == app.app!!.id }
                         if (!isAllowedGTV && !isNormalATV) {
                             Toast.makeText(
-                                uiContext,
-                                app.app?.appName + " " + uiContext.getString(R.string.app_removed_from_favorites),
+                                activity,
+                                app.app?.appName + " " + activity.getString(R.string.app_removed_from_favorites),
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
                             shortcutHelper.disableAppShortcut(
-                                viewModel.computer!!,
+                                viewModel.computer.value!!,
                                 app.app!!
                             )
                         }
@@ -693,7 +695,7 @@ class HomeScreenHelper(
                     if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
                         deleteArrayList(SUN_FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
-                            (uiContext as? HomeScreenCallBack)?.hideFavoritesButton()
+                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
                         }
                     }
                 }
@@ -702,45 +704,45 @@ class HomeScreenHelper(
                     sunFavAppIds.add(it)
                     if (!isAllowedGTV && !isNormalATV) {
                         Toast.makeText(
-                            uiContext,
-                            app.app?.appName + " " + uiContext.getString(R.string.app_added_to_favorites),
+                            activity,
+                            app.app?.appName + " " + activity.getString(R.string.app_added_to_favorites),
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
                         applicationScope.launch(Dispatchers.Main) {
-                            shortcutHelper.reportGameAddedToHome(viewModel.computer, app.app)
+                            shortcutHelper.reportGameAddedToHome(viewModel.computer.value, app.app)
                         }
                     }
                 }
                 applicationScope.launch {
                     saveArrayList(SUN_FAVORITES_PREF, sunFavAppIds)
                 }
-                (uiContext as? HomeScreenCallBack)?.showFavoritesButton()
+                (activity as? HomeScreenCallBack)?.showFavoritesButton()
             }
         }
     }
 
     suspend fun getArrayList(key: String): MutableList<NvApp>? {
-        return PreferenceKeys.getArrayList(stringPreferencesKey(key), uiContext)
+        return PreferenceKeys.getArrayList(stringPreferencesKey(key), activity)
     }
 
     suspend fun saveArrayList(key: String, appIds: MutableList<NvApp>) {
-        PreferenceKeys.saveArrayList(stringPreferencesKey(key), appIds, uiContext)
+        PreferenceKeys.saveArrayList(stringPreferencesKey(key), appIds, activity)
     }
 
     suspend fun deleteArrayList(key: String) {
-        PreferenceKeys.deleteArrayList(stringPreferencesKey(key), uiContext)
+        PreferenceKeys.deleteArrayList(stringPreferencesKey(key), activity)
     }
 
     fun refreshAppList(): Boolean {
-        viewModel.showHiddenApps = true
-        (uiContext as? HomeScreenCallBack)?.reloadMainViewScreen(viewModel.showHiddenApps)
+        viewModel.setShowHiddenApps(true)
+        (activity as? HomeScreenCallBack)?.reloadMainViewScreen(viewModel.showHiddenApps.value == true)
         return true
     }
 
     // Get the cover art from the database
     suspend fun getGameImage(app: NvApp): Any? = withContext(Dispatchers.IO) {
-        val dbHandler = GameDataBaseManager.getInstance(uiContext.applicationContext)
+        val dbHandler = GameDataBaseManager.getInstance(activity.applicationContext)
         val appData = dbHandler?.getAppData(app.id.toString())
 
         val image = if (appData?.coverArt != null) {

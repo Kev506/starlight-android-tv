@@ -23,7 +23,7 @@
 # Explicit entries for your critical JNI handlers to ensure R8 handles their package structures cleanly
 -keep class com.starlight.nvstream.jni.** { *; }
 -keep class com.starlight.binding.audio.NativeAc3Encoder { native <methods>; }
--keep class com.starlight.utils.NativeKeyLoader { native <methods>; }
+-keep class com.starlight.nvstream.jni.NativeKeyLoader { native <methods>; }
 
 # ==============================================================================
 # 3. CRITICAL DATA MODELS & SERIALIZATION (GSON)

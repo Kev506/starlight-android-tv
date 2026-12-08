@@ -438,8 +438,8 @@ fun SettingsScreen(viewModel: MainViewModel) {
                             )
                         },
                         onClick = {
-                            viewModel.url = PRIVACY_URL
-                            viewModel.getNavController()?.navigate(Screens.HelpScreen.route)
+                            viewModel.setUrl(PRIVACY_URL)
+                            viewModel.navController.value?.navigate(Screens.HelpScreen.route)
                         },
                         selected = false,
                         scale = ListItemDefaults.scale(
@@ -2279,8 +2279,8 @@ fun SettingsScreen(viewModel: MainViewModel) {
                             AlertDialog(
                                 onDismissRequest = {
                                     if (isHelp.value) {
-                                        viewModel.url = TROUBLESHOOTING_URL
-                                        viewModel.getNavController()
+                                        viewModel.setUrl(TROUBLESHOOTING_URL)
+                                        viewModel.navController.value
                                             ?.navigate(Screens.HelpScreen.route)
                                         openAlertDialog.value = false
                                         isHelp.value = false

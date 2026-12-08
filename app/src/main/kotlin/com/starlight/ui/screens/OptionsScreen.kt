@@ -119,6 +119,7 @@ fun OptionsScreenContent(
     val confirmButtonLabel by viewModel.confirmButtonText.observeAsState("")
     val icon by viewModel.image.observeAsState(null)
     val isCancelRequired by viewModel.isCancelRequired.observeAsState(false)
+    val databaseCleared by viewModel.isDatabaseCleared.observeAsState(false)
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
     val resources = LocalResources.current
@@ -202,7 +203,7 @@ fun OptionsScreenContent(
                                 onClick = {
                                     when (item.imageResourceId) {
                                         R.drawable.ic_settings -> {
-                                            viewModel.getNavController()
+                                            viewModel.navController.value
                                                 ?.navigate(Screens.MainSettingsScreen.route) {
                                                     launchSingleTop = true
                                                 }
@@ -212,20 +213,20 @@ fun OptionsScreenContent(
 
                                             // Save the current route, we need to avoid the focus trap on back
                                             val currentRoute =
-                                                viewModel.getNavController()?.currentDestination?.route
+                                                viewModel.navController.value?.currentDestination?.route
                                             if (currentRoute != null) {
                                                 viewModel.setRoute(currentRoute)
                                             }
 
-                                            viewModel.url = SETUP_GUIDE_URL
-                                            viewModel.getNavController()
+                                            viewModel.setUrl(SETUP_GUIDE_URL)
+                                            viewModel.navController.value
                                                 ?.navigate(Screens.HelpScreen.route) {
                                                     launchSingleTop = true
                                                 }
                                         }
 
                                         R.drawable.baseline_exit_to_app_24 -> {
-                                            viewModel.getNavController()
+                                            viewModel.navController.value
                                                 ?.navigate(Screens.Exit.route)
                                         }
 
@@ -392,13 +393,13 @@ fun OptionsScreenContent(
                                             false
                                     }
 
-                                    viewModel.isDatabaseCleared = true
+                                    viewModel.setIsDatabaseCleared(true)
                                     val intent =
                                         Intent(activity, MainView::class.java).apply {
                                             val bundle = Bundle()
                                             bundle.putBoolean(
                                                 "DATABASE_CLEARED",
-                                                viewModel.isDatabaseCleared
+                                                databaseCleared
                                             )
                                             putExtra("appBundle", bundle)
                                         }.addFlags(

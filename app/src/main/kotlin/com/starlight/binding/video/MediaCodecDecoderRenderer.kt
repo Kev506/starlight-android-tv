@@ -28,6 +28,7 @@ import com.starlight.nvstream.jni.StarBridge.CAPABILITY_SLICES_PER_FRAME
 import com.starlight.nvstream.jni.StarBridge.getEstimatedRttInfo
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.preferences.FormatOption
+import com.starlight.utils.Constants.CR_STABLE_FRAMES_TO_RESET
 import com.starlight.utils.Constants.FRAME_PACING_BALANCED
 import com.starlight.utils.Constants.FRAME_PACING_CAP_FPS
 import com.starlight.utils.Constants.FRAME_PACING_MAX_SMOOTHNESS
@@ -70,8 +71,7 @@ class MediaCodecDecoderRenderer(
     Boolean, private val glRenderer: String,
     private val perfListener: PerfOverlayListener,
     private val viewModel: MainViewModel
-) :
-    VideoDecoderRenderer, Choreographer.FrameCallback {
+) : VideoDecoderRenderer, Choreographer.FrameCallback {
 
     private val avcDecoder: MediaCodecInfo?
     private val hevcDecoder: MediaCodecInfo?
@@ -129,6 +129,7 @@ class MediaCodecDecoderRenderer(
     private var initialExceptionTimestamp: Long = 0
     private var codecRecoveryThreadQuiescedFlags = 0
     private var codecRecoveryAttempts = 0
+    private var framesOutSinceRecovery = 0
     private var lastTimestampUs: Long = 0
     private var lastFrameNumber = 0
     private var refreshRate = 0
@@ -862,6 +863,7 @@ class MediaCodecDecoderRenderer(
 
             if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
                 codecRecoveryAttempts++
+                framesOutSinceRecovery = 0
                 info("Codec recovery attempt: $codecRecoveryAttempts")
             }
         } catch (e: Exception) {
@@ -1203,6 +1205,21 @@ class MediaCodecDecoderRenderer(
         val presentationTimeUs = info.presentationTimeUs
         numFramesOut++
 
+        if (codecRecoveryAttempts > 0) {
+            framesOutSinceRecovery++
+            if (framesOutSinceRecovery >= CR_STABLE_FRAMES_TO_RESET) {
+                lock.withLock {
+                    if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE && codecRecoveryAttempts > 0) {
+                        info("Codec recovery stabilized after $framesOutSinceRecovery frames; resetting recovery attempt counter")
+                        codecRecoveryAttempts = 0
+                        framesOutSinceRecovery = 0
+                        initialException = null
+                        initialExceptionTimestamp = 0
+                    }
+                }
+            }
+        }
+
         if (prefs.framePacing != FRAME_PACING_BALANCED) {
             handleNonBalancedFramePacing(outIndex, info)
         } else {
@@ -1235,6 +1252,7 @@ class MediaCodecDecoderRenderer(
     private fun handleNonBalancedFramePacing(lastIndex: Int, info: MediaCodec.BufferInfo) {
         var finalIndex = lastIndex
         var outIndex: Int
+
         while (videoDecoder!!.dequeueOutputBuffer(info, 0).also { outIndex = it } >= 0) {
             videoDecoder!!.releaseOutputBuffer(finalIndex, false)
             numFramesOut++
@@ -1549,7 +1567,7 @@ class MediaCodecDecoderRenderer(
 
         val currentTime = SystemClock.uptimeMillis()
         if (currentTime >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
-            if (prefs.enablePerfOverlay or viewModel.getStatsRequired()) {
+            if (prefs.enablePerfOverlay or (viewModel.statsRequired.value == true)) {
 
                 // Calculate aggregated stats
                 val lastTwo = VideoStats()
@@ -1559,48 +1577,40 @@ class MediaCodecDecoderRenderer(
                 val decodeTimeMs = lastTwo.decoderTimeMs.toFloat() / lastTwo.totalFramesReceived
                 val rttInfo = getEstimatedRttInfo()
 
-                val perfString = """
-                ${
+                val perfString = listOfNotNull(
                     context.getString(
                         R.string.perf_overlay_streamdetails,
                         "$initialWidth x $initialHeight",
                         fps.totalFps
-                    )
-                }
-                ${context.getString(R.string.perf_overlay_decoder, getDecoderName())}
-                ${context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps)}
-                ${context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps)}
-                ${
+                    ),
+                    context.getString(R.string.perf_overlay_decoder, getDecoderName()),
+                    context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps),
+                    context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps),
                     context.getString(
                         R.string.perf_overlay_netdrops,
                         lastTwo.framesLost.toFloat() / lastTwo.totalFrames * 100
-                    )
-                }
-                ${
+                    ),
                     context.getString(
                         R.string.perf_overlay_netlatency,
                         (rttInfo shr 32).toInt(),
                         rttInfo.toInt()
-                    )
-                }
-                ${
-                    if (lastTwo.framesWithHostProcessingLatency > 0) context.getString(
-                        R.string.perf_overlay_hostprocessinglatency,
-                        lastTwo.minHostProcessingLatency.code.toFloat() / 10,
-                        lastTwo.maxHostProcessingLatency.code.toFloat() / 10,
-                        lastTwo.totalHostProcessingLatency.toFloat() / 10 / lastTwo.framesWithHostProcessingLatency
-                    ) else ""
-                }
-                ${context.getString(R.string.perf_overlay_dectime, decodeTimeMs)}
-                ${
+                    ),
+                    if (lastTwo.framesWithHostProcessingLatency > 0) {
+                        context.getString(
+                            R.string.perf_overlay_hostprocessinglatency,
+                            lastTwo.minHostProcessingLatency.code.toFloat() / 10,
+                            lastTwo.maxHostProcessingLatency.code.toFloat() / 10,
+                            lastTwo.totalHostProcessingLatency.toFloat() / 10 / lastTwo.framesWithHostProcessingLatency
+                        )
+                    } else null,
+                    context.getString(R.string.perf_overlay_dectime, decodeTimeMs),
                     if (prefs.videoSr) {
                         context.getString(
                             R.string.perf_overlay_video_enhancement,
                             VIDEO_SR_UPSCALE_RATIO
                         )
-                    } else ""
-                }
-            """.trimIndent()
+                    } else null
+                ).joinToString("\n")
 
                 perfListener.onPerfUpdate(perfString)
             }

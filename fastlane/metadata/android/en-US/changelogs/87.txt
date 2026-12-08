@@ -1,0 +1,6 @@
+- Fixed bug-prone code in JmDNSDiscoveryAgent.kt
+- Code reformat and cleanup
+- Refactored MainViewModel to use only Live Data
+- Add CR_STABLE_FRAMES_TO_RESET = 60 threshold in MediaCodecDecoderRenderer, once framesOutSinceRecovery reaches 60 output frames after recovery, codecRecoveryAttempts (along with initialException and initialExceptionTimestamp) are reset.
+- Added GameSir newer model driver 0x3537
+- Fixed random characters appearing on stats overlay

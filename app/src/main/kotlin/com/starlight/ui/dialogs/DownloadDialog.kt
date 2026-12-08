@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +88,7 @@ fun DownloadDialog(
 
     val activity = LocalActivity.current as AppCompatActivity
     val progressValue by viewModel.downloadProgress.collectAsState()
+    val databaseCleared by viewModel.isDatabaseCleared.observeAsState(false)
     val context = LocalContext.current
 
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -107,7 +109,8 @@ fun DownloadDialog(
                 activity = activity,
                 translator = translator,
                 viewModel = viewModel,
-                language = targetLang
+                language = targetLang,
+                isDatabaseCleared = databaseCleared
             )
         }
 
@@ -212,7 +215,8 @@ private suspend fun downloadModel(
     activity: AppCompatActivity,
     translator: Translator?,
     viewModel: MainViewModel,
-    language: String
+    language: String,
+    isDatabaseCleared: Boolean
 ) {
     if (language == "default" || language == "en") {
         viewModel.setLoaderValue(false)
@@ -248,7 +252,7 @@ private suspend fun downloadModel(
             ).show()
         }
 
-        if (viewModel.computer?.pairState == PairingManager.PairState.PAIRED) {
+        if (viewModel.computer.value?.pairState == PairingManager.PairState.PAIRED) {
             val dbManager =
                 GameDataBaseManager.getInstance(activity)
             dbManager?.deleteGameData(
@@ -261,13 +265,13 @@ private suspend fun downloadModel(
                     false
             }
 
-            viewModel.isDatabaseCleared = true
+            viewModel.setIsDatabaseCleared(true)
             val intent =
                 Intent(activity, MainView::class.java).apply {
                     val bundle = Bundle()
                     bundle.putBoolean(
                         "DATABASE_CLEARED",
-                        viewModel.isDatabaseCleared
+                        isDatabaseCleared
                     )
                     putExtra("appBundle", bundle)
                 }.addFlags(

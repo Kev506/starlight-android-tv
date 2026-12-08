@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -101,7 +100,6 @@ fun GameDetailsScreen(
 ) {
     val activity = LocalActivity.current as? AppCompatActivity ?: return
     val context = LocalContext.current
-    val resources = LocalResources.current
 
     val gameViewModel = viewModel<GameViewModel> {
         val repository = GameData(
@@ -113,12 +111,12 @@ fun GameDetailsScreen(
 
     val composeData = remember {
         TranslatorHelper(
-            resources = resources,
-            uiContext = activity
+            activity = activity
         )
     }
 
     var gameState by remember { mutableStateOf(GameDetailsState(isLoading = true)) }
+    val isFavs by viewModel.isFavs.observeAsState(false)
     val gameData by gameViewModel.gameDetails.observeAsState()
 
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -139,7 +137,7 @@ fun GameDetailsScreen(
                 gameState = gameState.copy(
                     description = desc,
                     backgroundUrl = uri.toString(),
-                    isTVScreen = viewModel.getTVScreenState(),
+                    isTVScreen = viewModel.isTVScreen.value ?: false,
                     isLoading = false
                 )
             }
@@ -165,10 +163,10 @@ fun GameDetailsScreen(
                     ratingValue = data.esrb_rating,
                     ratingText = data.metacritic,
                     backgroundUrl = if (data.background_image != null) data.background_image else uri.toString(),
-                    isFavorite = viewModel.isFavs,
+                    isFavorite = isFavs,
                     coverUrl = data.coverArt,
                     fallbackCoverArt = data.fallbackCoverArt,
-                    isTVScreen = viewModel.getTVScreenState(),
+                    isTVScreen = viewModel.isTVScreen.value ?: false,
                     video = data.video,
                     slug = data.slug,
                     isLoading = false
@@ -204,7 +202,7 @@ fun GameDetailsContent(
     val coroutineScope = rememberCoroutineScope()
 
     val detailsLoader =
-        remember { DetailsLoaderHelper(computer!!, viewModel.uniqueIdString!!, context) }
+        remember { DetailsLoaderHelper(computer!!, viewModel.uniqueIdString.value ?: "", context) }
 
     DisposableEffect(lifecycleOwner) {
         onDispose {
@@ -591,20 +589,20 @@ fun GameDetailsContent(
                         when {
                             detailsLoader.getGameTrailer(app!!.app, context).isNotEmpty() -> {
                                 viewModel.setVideoId(state.video)
-                                viewModel.getNavController()!!
-                                    .navigate(Screens.TrailerPlayerScreen.route)
+                                viewModel.navController.value
+                                    ?.navigate(Screens.TrailerPlayerScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
 
                             detailsLoader.getGameSlug(app.app, context).isNotEmpty() -> {
-                                viewModel.url = "${IGDB_URL}games/${state.slug}"
-                                viewModel.getNavController()!!.navigate(Screens.HelpScreen.route)
+                                viewModel.setUrl("${IGDB_URL}games/${state.slug}")
+                                viewModel.navController.value?.navigate(Screens.HelpScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
 
                             else -> {
-                                viewModel.url = IGDB_URL
-                                viewModel.getNavController()!!.navigate(Screens.HelpScreen.route)
+                                viewModel.setUrl(IGDB_URL)
+                                viewModel.navController.value?.navigate(Screens.HelpScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
                         }

@@ -355,13 +355,13 @@ class NvHTTP(
         path: String, query: String? = null
     ): String {
         return try {
-            val resp = openHttpConnection(client, baseUrl, path, query)
-            val respString = resp.string()
-            resp.close()
+            val responseBody = openHttpConnection(client, baseUrl, path, query)
+            val responseBodyContent = responseBody.string()
+            responseBody.close()
             info(
-                getCompleteUrl(baseUrl, path, query).toString() + " -> " + respString
+                getCompleteUrl(baseUrl, path, query).toString() + " -> " + responseBodyContent
             )
-            respString
+            responseBodyContent
         } catch (e: IOException) {
             warning(getCompleteUrl(baseUrl, path, query).toString() + " -> " + e.message)
             throw e

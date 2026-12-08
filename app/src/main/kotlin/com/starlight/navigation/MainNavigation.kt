@@ -134,8 +134,8 @@ fun MainNavigation(viewModel: MainViewModel) {
                         CompositionLocalProvider(LocalBringIntoViewSpec provides tvBringIntoViewSpec) {
                             HomeAppGrid(
                                 viewModel = viewModel,
-                                computer = viewModel.computer,
-                                uuid = viewModel.uuidString!!,
+                                computer = viewModel.computer.value,
+                                uuid = viewModel.uuidString.value ?: "",
                                 items = viewModel.itemList
                             )
                         }
@@ -155,8 +155,8 @@ fun MainNavigation(viewModel: MainViewModel) {
                     CompositionLocalProvider(LocalBringIntoViewSpec provides tvBringIntoViewSpec) {
                         FavoritesAppGrid(
                             viewModel = viewModel,
-                            computer = viewModel.computer,
-                            uuid = viewModel.uuidString!!,
+                            computer = viewModel.computer.value,
+                            uuid = viewModel.uuidString.value ?: "",
                             items = viewModel.itemList
                         )
                     }
@@ -191,16 +191,16 @@ fun MainNavigation(viewModel: MainViewModel) {
 
             GameScreen(
                 viewModel = viewModel,
-                appId = viewModel.appId!!,
-                appName = viewModel.appName!!,
-                computer = viewModel.computer!!,
-                binder = viewModel.managerBinder!!,
-                uuid = viewModel.uuidString!!,
-                isHdrSupported = viewModel.isHdrSupported,
-                pcName = viewModel.pcName!!,
-                uniqueIdString = viewModel.uniqueIdString!!,
-                cert = viewModel.cert,
-                app = viewModel.app!!
+                appId = viewModel.appId.value ?: "",
+                appName = viewModel.appName.value ?: "",
+                computer = viewModel.computer.value,
+                binder = viewModel.managerBinder.value,
+                uuid = viewModel.uuidString.value ?:"",
+                isHdrSupported = viewModel.isHdrSupported.value ?: false,
+                pcName = viewModel.pcName.value ?: "",
+                uniqueIdString = viewModel.uniqueIdString.value ?: "",
+                cert = viewModel.cert.value,
+                app = viewModel.app.value!!
             )
         }
 
@@ -218,7 +218,7 @@ fun MainNavigation(viewModel: MainViewModel) {
         composable(Screens.HelpScreen.route) {
             viewModel.setScreenState("HelpScreen")
 
-            viewModel.url?.let { it1 ->
+            viewModel.url.value?.let { it1 ->
                 HelpScreen(
                     url = it1,
                     viewModel = viewModel

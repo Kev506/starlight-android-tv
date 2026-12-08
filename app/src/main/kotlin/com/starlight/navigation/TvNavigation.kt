@@ -32,7 +32,6 @@ fun TvNavigation(
     viewModel: MainViewModel
 ) {
     val navController = rememberNavController()
-
     viewModel.setNavController(navController)
 
     NavHost(
@@ -68,16 +67,16 @@ fun TvNavigation(
 
             GameScreen(
                 viewModel = viewModel,
-                appId = viewModel.appId!!,
-                appName = viewModel.appName!!,
-                computer = viewModel.computer!!,
-                binder = viewModel.managerBinder!!,
-                uuid = viewModel.uuidString!!,
-                isHdrSupported = viewModel.isHdrSupported,
-                pcName = viewModel.pcName!!,
-                uniqueIdString = viewModel.uniqueIdString!!,
-                cert = viewModel.cert,
-                app = viewModel.app!!
+                appId = viewModel.appId.value ?: "",
+                appName = viewModel.appName.value ?: "",
+                computer = viewModel.computer.value,
+                binder = viewModel.managerBinder.value,
+                uuid = viewModel.uuidString.value ?:"",
+                isHdrSupported = viewModel.isHdrSupported.value ?: false,
+                pcName = viewModel.pcName.value ?: "",
+                uniqueIdString = viewModel.uniqueIdString.value ?: "",
+                cert = viewModel.cert.value,
+                app = viewModel.app.value!!
             )
         }
 
