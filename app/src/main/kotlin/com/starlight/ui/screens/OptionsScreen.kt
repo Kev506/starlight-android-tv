@@ -119,7 +119,6 @@ fun OptionsScreenContent(
     val confirmButtonLabel by viewModel.confirmButtonText.observeAsState("")
     val icon by viewModel.image.observeAsState(null)
     val isCancelRequired by viewModel.isCancelRequired.observeAsState(false)
-    val databaseCleared by viewModel.isDatabaseCleared.observeAsState(false)
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
     val resources = LocalResources.current
@@ -399,7 +398,7 @@ fun OptionsScreenContent(
                                             val bundle = Bundle()
                                             bundle.putBoolean(
                                                 "DATABASE_CLEARED",
-                                                databaseCleared
+                                                true
                                             )
                                             putExtra("appBundle", bundle)
                                         }.addFlags(
