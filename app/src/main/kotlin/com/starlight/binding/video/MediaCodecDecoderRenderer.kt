@@ -149,6 +149,7 @@ class MediaCodecDecoderRenderer(
     private val codecRecoveryMonitor = Channel<Unit>(Channel.RENDEZVOUS)
     private lateinit var choreographerDispatcher: CloseableCoroutineDispatcher
     private val lock = ReentrantLock()
+    private val recoveryStateLock = Any()
 
     // Decode latency tracking: map PTS(us) -> enqueue time (ns)
     private val enqueueNsByPtsUs: LongSparseArray<Long?> = LongSparseArray()
@@ -861,11 +862,14 @@ class MediaCodecDecoderRenderer(
                 CR_RECOVERY_TYPE_RESET -> performCodecReset()
             }
 
-            if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
-                codecRecoveryAttempts++
-                framesOutSinceRecovery = 0
-                info("Codec recovery attempt: $codecRecoveryAttempts")
+            val attempts = synchronized(recoveryStateLock) {
+                if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
+                    codecRecoveryAttempts++
+                    framesOutSinceRecovery = 0
+                    codecRecoveryAttempts
+                } else null
             }
+            if (attempts != null) info("Codec recovery attempt: $attempts")
         } catch (e: Exception) {
             warning("Codec recovery failed: $e")
         }
@@ -982,21 +986,56 @@ class MediaCodecDecoderRenderer(
                 return true
             }
             severe(e.diagnosticInfo) // Log severe exceptions
-
-            if (codecRecoveryAttempts < CR_MAX_TRIES) {
-                handleCodecExceptionRecovery(e)
-                return false // Recovery will be handled later
-            }
-        } else {
-            // Handle IllegalStateException (legacy, requires to be reset)
-            if (codecRecoveryAttempts < CR_MAX_TRIES) {
-                handleLegacyExceptionRecovery(e)
-                return false // Recovery will be handled later
-            }
         }
 
-        // Handle exceptions outside of recovery attempts
-        return handleExceptionOutsideRecovery(e)
+        var newException: RendererException? = null
+        while (true) {
+            var retryRecovery = false
+            var createException = false
+            var exceptionToReport: RendererException? = null
+            var notifyCrash = false
+
+            synchronized(recoveryStateLock) {
+                if (codecRecoveryAttempts < CR_MAX_TRIES) {
+                    retryRecovery = true
+                } else if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE) {
+                    val initial = initialException
+                    if (initial != null) {
+                        if (SystemClock.uptimeMillis() - initialExceptionTimestamp >= EXCEPTION_REPORT_DELAY_MS) {
+                            exceptionToReport = initial
+                            if (!reportedCrash) {
+                                reportedCrash = true
+                                notifyCrash = true
+                            }
+                        }
+                    } else if (newException != null) {
+                        initialException = newException
+                        initialExceptionTimestamp = SystemClock.uptimeMillis()
+                    } else {
+                        createException = true
+                    }
+                }
+            }
+
+            if (createException) {
+                newException = RendererException(this, e)
+                continue
+            }
+            if (retryRecovery) {
+                if (e is MediaCodec.CodecException) {
+                    handleCodecExceptionRecovery(e)
+                } else {
+                    handleLegacyExceptionRecovery(e)
+                }
+            }
+            exceptionToReport?.let {
+                if (notifyCrash) {
+                    crashListener.notifyCrash(it)
+                }
+                throw it
+            }
+            return false
+        }
     }
 
     // Handle a CodecException
@@ -1048,26 +1087,6 @@ class MediaCodecDecoderRenderer(
             }
         }
         e.printStackTrace()
-    }
-
-    // Handle an illegal state exception
-    private fun handleExceptionOutsideRecovery(e: IllegalStateException): Boolean {
-        if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE) {
-            // Handle potential race condition with decoder/surface teardown
-            if (initialException != null) {
-                if (SystemClock.uptimeMillis() - initialExceptionTimestamp >= EXCEPTION_REPORT_DELAY_MS) {
-                    if (!reportedCrash) {
-                        reportedCrash = true
-                        crashListener.notifyCrash(initialException)
-                    }
-                    throw initialException as RendererException
-                }
-            } else {
-                initialException = RendererException(this, e)
-                initialExceptionTimestamp = SystemClock.uptimeMillis()
-            }
-        }
-        return false // Not transient
     }
 
     // Get the name of the recovery type
@@ -1205,19 +1224,23 @@ class MediaCodecDecoderRenderer(
         val presentationTimeUs = info.presentationTimeUs
         numFramesOut++
 
-        if (codecRecoveryAttempts > 0) {
-            framesOutSinceRecovery++
-            if (framesOutSinceRecovery >= CR_STABLE_FRAMES_TO_RESET) {
-                lock.withLock {
+        val stableFrames = synchronized(recoveryStateLock) {
+            if (codecRecoveryAttempts > 0) {
+                framesOutSinceRecovery++
+                if (framesOutSinceRecovery >= CR_STABLE_FRAMES_TO_RESET) {
                     if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE && codecRecoveryAttempts > 0) {
-                        info("Codec recovery stabilized after $framesOutSinceRecovery frames; resetting recovery attempt counter")
+                        val stableFrames = framesOutSinceRecovery
                         codecRecoveryAttempts = 0
                         framesOutSinceRecovery = 0
                         initialException = null
                         initialExceptionTimestamp = 0
-                    }
-                }
-            }
+                        stableFrames
+                    } else null
+                } else null
+            } else null
+        }
+        if (stableFrames != null) {
+            info("Codec recovery stabilized after $stableFrames frames; resetting recovery attempt counter")
         }
 
         if (prefs.framePacing != FRAME_PACING_BALANCED) {
@@ -1342,7 +1365,7 @@ class MediaCodecDecoderRenderer(
 
         // Handle cases where no buffer was obtained
         if (nextInputBuffer == null) {
-            if (dequeueTimeMs >= 5000 && initialException == null) {
+            if (dequeueTimeMs >= 5000 && synchronized(recoveryStateLock) { initialException == null }) {
                 // If dequeue took very long, consider it a decoder hang
                 val decoderHungException = DecoderHungException(dequeueTimeMs)
                 if (!reportedCrash) {
@@ -1429,9 +1452,12 @@ class MediaCodecDecoderRenderer(
         videoDecoder?.let { decoder ->
 
             // Reset state variables
-            initialExceptionTimestamp = 0L
             codecRecoveryThreadQuiescedFlags = 0
-            codecRecoveryAttempts = 0
+            synchronized(recoveryStateLock) {
+                initialException = null
+                initialExceptionTimestamp = 0L
+                codecRecoveryAttempts = 0
+            }
             refreshRate = 0
             lastRenderedFrameTimeNanos = 0L
             numSpsIn = 0
@@ -1481,7 +1507,9 @@ class MediaCodecDecoderRenderer(
         currentHdrMetadata = newHdrMetadata
 
         // Trigger codec restart for HDR metadata change. This will happen on the next input or output buffer.
-        codecRecoveryAttempts = 0 // Reset recovery attempts for expected "recovery"
+        synchronized(recoveryStateLock) {
+            codecRecoveryAttempts = 0 // Reset recovery attempts for expected "recovery"
+        }
 
         // Prioritize Restart over Flush if a recovery is already pending
         if (!codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART)) {
