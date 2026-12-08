@@ -107,7 +107,6 @@ fun ComputerScreen(
     val resources = LocalResources.current
 
     val computer = remember { ComputerHelper(viewModel, activity) }
-    computer.uiContext = activity
     viewModel.setComputerHelper(computer)
 
     val imageUri = remember {
@@ -202,6 +201,9 @@ fun ComputerScreenContent(
     val isSideMenuOpen by viewModel.isSideMenuOpen.observeAsState(false)
     val isPaired by viewModel.isPaired.observeAsState(false)
     val isOffline by viewModel.isOffline.observeAsState(false)
+    val databaseCleared by viewModel.isDatabaseCleared.observeAsState(false)
+    val computerChanged by viewModel.computerChanged.observeAsState(false)
+    val pairState by viewModel.pairState.observeAsState(false)
     val crashCount by viewModel.crashCountFlow.observeAsState(0)
     val selectedPc by viewModel.selectedPc.observeAsState(null)
     val icon by viewModel.image.observeAsState(R.drawable.baseline_error_outline_24)
@@ -212,28 +214,28 @@ fun ComputerScreenContent(
     val composeView = LocalView.current
     val context = LocalContext.current
 
-    val savedStateHandle = viewModel.getNavController()?.currentBackStackEntry?.savedStateHandle
+    val savedStateHandle = viewModel.navController.value?.currentBackStackEntry?.savedStateHandle
 
     LifecycleResumeEffect(key1 = lifecycleOwner) {
 
         coroutineScope.launch(Dispatchers.Main) {
             delay(200.milliseconds)
-            if (viewModel.computerChanged) {
-                viewModel.computerChanged = false
-                viewModel.computer?.let {
+            if (computerChanged) {
+                viewModel.setComputerChanged(false)
+                viewModel.computer.value?.let {
                     computer?.startDataCollection(
-                        it,
-                        viewModel.pairState
+                        computer = it,
+                        pairState = pairState
                     )
                 }
             }
 
-            if (viewModel.isDatabaseCleared) {
-                viewModel.isDatabaseCleared = false
-                viewModel.computer?.let {
+            if (databaseCleared) {
+                viewModel.setIsDatabaseCleared(false)
+                viewModel.computer.value?.let {
                     computer?.startDataCollection(
-                        it,
-                        false
+                        computer = it,
+                        pairState = false
                     )
                 }
             }
@@ -439,9 +441,9 @@ fun ComputerScreenContent(
             AlertDialog(
                 onDismissRequest = {
                     if (isHelp) {
+                        viewModel.setUrl(TROUBLESHOOTING_URL)
                         coroutineScope.launch {
-                            viewModel.url = TROUBLESHOOTING_URL
-                            viewModel.getNavController()
+                            viewModel.navController.value
                                 ?.navigate(Screens.HelpScreen.route)
                         }
                         viewModel.setDialogValue(false)

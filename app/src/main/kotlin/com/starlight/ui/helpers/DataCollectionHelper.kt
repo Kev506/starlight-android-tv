@@ -33,7 +33,10 @@ import kotlin.time.Duration.Companion.milliseconds
  * Created by Kevin Andrews on 16/02/2026.
  */
 
-class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompatActivity) {
+class DataCollectionHelper(
+    private val viewModel: MainViewModel,
+    private val activity: AppCompatActivity
+) {
 
     private var shortcutHelper: ShortcutHelper
     private lateinit var computer: ComputerDetails
@@ -57,13 +60,13 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
                     localBinder.waitForReady()
 
                     // Get the computer object
-                    computer = localBinder.getComputer(viewModel.uuidString!!)!!
+                    computer = localBinder.getComputer(viewModel.uuidString.value ?: "")!!
 
                     // Add the channel
                     withContext(Dispatchers.Main) {
                         shortcutHelper.createMainShortcut(
                             computer,
-                            viewModel.pairState
+                            viewModel.pairState.value == true
                         )
                     }
 
@@ -81,8 +84,8 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
         }
 
     init {
-        viewModel.canGoBack = false
-        shortcutHelper = ShortcutHelper(uiContext)
+        viewModel.setCanGoBack(false)
+        shortcutHelper = ShortcutHelper(activity)
     }
 
     // Start polling for computer updates
@@ -93,7 +96,7 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
         }
         managerBinder!!.startPolling(ComputerManagerListener { details ->
             // Don't care about other computers
-            if (!details.uuid.equals(viewModel.uuidString!!, ignoreCase = true)) {
+            if (!details.uuid.equals(viewModel.uuidString.value, ignoreCase = true)) {
                 return@ComputerManagerListener
             }
             if (details.state == ComputerDetails.State.OFFLINE) {
@@ -101,11 +104,11 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
                 applicationScope.launch(Dispatchers.Main) {
                     // Display a toast to the user and quit the activity
                     Toast.makeText(
-                        uiContext,
-                        uiContext.resources.getText(R.string.lost_connection),
+                        activity,
+                        activity.resources.getText(R.string.lost_connection),
                         Toast.LENGTH_SHORT
                     ).show()
-                    viewModel.getNavController()?.popBackStack()
+                    viewModel.navController.value?.popBackStack()
                 }
                 return@ComputerManagerListener
             }
@@ -115,11 +118,11 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
                 applicationScope.launch(Dispatchers.Main) {
                     // Display a toast to the user and quit the activity
                     Toast.makeText(
-                        uiContext,
-                        uiContext.resources.getText(R.string.scut_not_paired),
+                        activity,
+                        activity.resources.getText(R.string.scut_not_paired),
                         Toast.LENGTH_SHORT
                     ).show()
-                    viewModel.getNavController()?.popBackStack()
+                    viewModel.navController.value?.popBackStack()
                 }
                 return@ComputerManagerListener
             }
@@ -151,9 +154,9 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
     //Check api key and create database
     private fun updateDatabaseWithAppList(rawAppList: String) {
 
-        val prefs = PreferenceKeys.fromPreferences(uiContext)
+        val prefs = PreferenceKeys.fromPreferences(activity)
 
-        game = IgdbRepository(uiContext, computer, viewModel.uuidString!!)
+        game = IgdbRepository(activity, computer, viewModel.uuidString.value ?: "")
 
         if (!prefs.databaseEnabled) {
             // Cancel any existing collection job
@@ -164,7 +167,7 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
                 try {
                     val appList = NvHTTP.getAppListByReader(StringReader(rawAppList))
 
-                    uiContext.dataStore.edit { preferences ->
+                    activity.dataStore.edit { preferences ->
                         preferences[booleanPreferencesKey(DATABASE_PREF)] = true
                     }
 
@@ -193,35 +196,35 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
         when {
             computer.state == ComputerDetails.State.OFFLINE -> {
                 Toast.makeText(
-                    uiContext,
-                    uiContext.resources.getString(R.string.error_pc_offline),
+                    activity,
+                    activity.resources.getString(R.string.error_pc_offline),
                     Toast.LENGTH_SHORT
                 ).show()
-                viewModel.canGoBack = true
+                viewModel.setCanGoBack(true)
                 return
             }
 
             managerBinder == null -> {
                 Toast.makeText(
-                    uiContext,
-                    uiContext.resources.getString(R.string.error_manager_not_running),
+                    activity,
+                    activity.resources.getString(R.string.error_manager_not_running),
                     Toast.LENGTH_LONG
                 ).show()
-                viewModel.canGoBack = true
+                viewModel.setCanGoBack(true)
                 return
             }
 
             else -> {
                 viewModel.setIsMainView(true)
-                viewModel.pairState = newlyPaired
-                viewModel.computer = computer
-                viewModel.showHiddenApps = showHiddenGames
-                viewModel.uuidString = computer.uuid
-                viewModel.name = computer.name
+                viewModel.setPairState(newlyPaired)
+                viewModel.setComputer(computer)
+                viewModel.setShowHiddenApps(showHiddenGames)
+                viewModel.setUuidString(computer.uuid ?: "")
+                viewModel.setName(computer.name ?: "")
 
-                viewModel.getNavController()
+                viewModel.navController.value
                     ?.navigate(Screens.MainScreen.route) {
-                        viewModel.getNavController()?.graph?.startDestinationRoute?.let { route ->
+                        viewModel.navController.value?.graph?.startDestinationRoute?.let { route ->
                             popUpTo(route) {
                                 inclusive = false
                             }
@@ -232,7 +235,7 @@ class DataCollectionHelper(var viewModel: MainViewModel, var uiContext: AppCompa
 
                 stopComputerUpdates()
 
-                viewModel.getNavController()?.previousBackStackEntry
+                viewModel.navController.value?.previousBackStackEntry
                     ?.savedStateHandle
                     ?.set("open_screen", true)
             }

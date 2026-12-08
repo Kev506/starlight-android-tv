@@ -27,11 +27,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class OptionsHelper(
-    val viewModel: MainViewModel,
-    val uiContext: AppCompatActivity
+    private val viewModel: MainViewModel,
+    private val activity: AppCompatActivity
 ) {
 
-    private var tvChannelHelper: TvChannelHelper? = TvChannelHelper(uiContext)
+    private var tvChannelHelper: TvChannelHelper? = TvChannelHelper(activity)
 
     data class TvItem(val title: String, val imageResourceId: Int)
 
@@ -44,29 +44,29 @@ class OptionsHelper(
 
             val tempUiList = mutableListOf<TvItem>()
 
-            val prefConfig = PreferenceKeys.fromPreferencesAsync(uiContext)
+            val prefConfig = PreferenceKeys.fromPreferencesAsync(activity)
 
-            val cacheSize = CacheHelper.getDirSizeString(uiContext.applicationContext)
+            val cacheSize = CacheHelper.getDirSizeString(activity.applicationContext)
             val hdrSupported = isHdrSupported()
 
-            val dbExists = doesDatabaseExist(uiContext.applicationContext)
+            val dbExists = doesDatabaseExist(activity.applicationContext)
 
             // --- Common items ---
             tempUiList.add(
                 TvItem(
-                    uiContext.getString(R.string.settings),
+                    activity.getString(R.string.settings),
                     R.drawable.ic_settings
                 )
             )
 
-            if (!viewModel.getIsComputerScreen()) {
-                val launcherName = viewModel.name
+            if (viewModel.isComputerScreen.value == false) {
+                val launcherName = viewModel.name.value
                 if ((launcherName != "Sunshine" && favAppIds.isNotEmpty()) ||
                     (launcherName == "Sunshine" && sunFavAppIds.isNotEmpty())
                 ) {
                     tempUiList.add(
                         TvItem(
-                            uiContext.getString(R.string.clear_favorites),
+                            activity.getString(R.string.clear_favorites),
                             R.drawable.baseline_delete_sweep_24
                         )
                     )
@@ -79,22 +79,22 @@ class OptionsHelper(
                 val hdrText = if (isHdrEnabled) R.string.hdr_on else R.string.hdr_off
                 val hdrIcon =
                     if (isHdrEnabled) R.drawable.ic_baseline_hdr_on_24 else R.drawable.ic_baseline_hdr_off_24
-                tempUiList.add(TvItem(uiContext.getString(hdrText), hdrIcon))
+                tempUiList.add(TvItem(activity.getString(hdrText), hdrIcon))
             }
 
             // --- Other common items ---
-            tempUiList.add(TvItem(uiContext.getString(R.string.support), R.drawable.ic_help))
+            tempUiList.add(TvItem(activity.getString(R.string.support), R.drawable.ic_help))
             tempUiList.add(
                 TvItem(
-                    uiContext.getString(R.string.cache, cacheSize),
+                    activity.getString(R.string.cache, cacheSize),
                     R.drawable.baseline_cached_24
                 )
             )
 
-            if (!viewModel.getIsComputerScreen() && dbExists) {
+            if (viewModel.isComputerScreen.value == false && dbExists) {
                 tempUiList.add(
                     TvItem(
-                        uiContext.getString(R.string.database),
+                        activity.getString(R.string.database),
                         R.drawable.baseline_update_24
                     )
                 )
@@ -102,7 +102,7 @@ class OptionsHelper(
 
             tempUiList.add(
                 TvItem(
-                    uiContext.getString(R.string.exit),
+                    activity.getString(R.string.exit),
                     R.drawable.baseline_exit_to_app_24
                 )
             )
@@ -116,11 +116,11 @@ class OptionsHelper(
 
     private fun isHdrSupported(): Boolean {
         val displayManager =
-            uiContext.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager ?: return false
+            activity.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager ?: return false
         val display = displayManager.getDisplay(Display.DEFAULT_DISPLAY) ?: return false
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            DisplayCompat.getMode(uiContext, display)
+            DisplayCompat.getMode(activity, display)
                 .toMode()?.supportedHdrTypes?.contains(Display.HdrCapabilities.HDR_TYPE_HDR10) == true
         } else {
             @Suppress("DEPRECATION")
@@ -137,7 +137,7 @@ class OptionsHelper(
         val isAllowedGTV = isTvDevice() || isGoogleTV() && isProjectivyInstalled()
         val isNormalATV = isTvDevice() && isClassicAndroidTV()
 
-        val isSunshine = viewModel.name == "Sunshine"
+        val isSunshine = viewModel.name.value == "Sunshine"
         val dynamicList = if (isSunshine) sunFavAppIds else favAppIds
         val key = if (isSunshine) SUN_FAVORITES_PREF else FAVORITES_PREF
 
@@ -145,14 +145,14 @@ class OptionsHelper(
             dynamicList.forEach { app ->
                 if (isAllowedGTV or isNormalATV) {
                     try {
-                        tvChannelHelper?.deleteProgram(viewModel.computer!!, app)
+                        tvChannelHelper?.deleteProgram(viewModel.computer.value!!, app)
                     } catch (e: Exception) {
                         LimeLog.warning("Failed to delete program ${e.message}")
                     }
                 }
             }
             dynamicList.clear()
-            (uiContext as? OptionsCallback)?.onFavoritesCleared()
+            (activity as? OptionsCallback)?.onFavoritesCleared()
             loadDataAsync()
 
             deleteArrayList(key)
@@ -160,7 +160,7 @@ class OptionsHelper(
     }
 
     suspend fun deleteArrayList(key: String) {
-        PreferenceKeys.deleteArrayList(stringPreferencesKey(key), uiContext)
+        PreferenceKeys.deleteArrayList(stringPreferencesKey(key), activity)
     }
 
     interface OptionsCallback {

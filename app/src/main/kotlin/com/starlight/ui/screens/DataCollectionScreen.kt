@@ -74,7 +74,6 @@ fun DataCollectionScreen(
     val activity = LocalActivity.current as AppCompatActivity
     val lifecycleOwner = LocalLifecycleOwner.current
     val dataLoader = remember { DataCollectionHelper(viewModel, activity) }
-    dataLoader.uiContext = activity
     viewModel.setDataCollectionHelper(dataLoader)
 
     LaunchedEffect(key1 = Unit) {
@@ -122,6 +121,8 @@ fun DataCollectionScreenContent(
     )
 
     val showLoader = viewModel.showLoaderState.observeAsState(true)
+    val canGoBack by viewModel.canGoBack.observeAsState(true)
+    val isFavs by viewModel.isFavs.observeAsState(false)
     val activity = LocalActivity.current as AppCompatActivity
     val focusRequester = remember { FocusRequester() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -155,7 +156,9 @@ fun DataCollectionScreenContent(
                 .handleKeyEvent(
                     viewModel = viewModel,
                     parent = activity,
-                    isSideMenuOpen = false
+                    isSideMenuOpen = false,
+                    canGoBack = canGoBack,
+                    isFavs = isFavs
                 )
                 .focusRequester(focusRequester)
                 .focusable()

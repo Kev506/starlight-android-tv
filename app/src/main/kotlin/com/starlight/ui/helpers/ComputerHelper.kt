@@ -32,7 +32,10 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.UnknownHostException
 
-class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActivity) {
+class ComputerHelper(
+    private val viewModel: MainViewModel,
+    private val activity: AppCompatActivity
+) {
 
     private var shortcutHelper: ShortcutHelper? = null
     private var pcAdapter: PcAdapter? = null
@@ -60,7 +63,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                     startComputerUpdates()
 
                     // Force a keypair to be generated early to avoid discovery delays
-                    AndroidCryptoProvider(uiContext).clientCertificate
+                    AndroidCryptoProvider(activity).clientCertificate
                 }
             }
 
@@ -72,12 +75,12 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
     init {
 
         pcAdapter = PcAdapter(viewModel)
-        shortcutHelper = ShortcutHelper(uiContext)
+        shortcutHelper = ShortcutHelper(activity)
 
         // Allow floating expanded PiP overlays while browsing PCs
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-                uiContext.setShouldDockBigOverlays(false)
+                activity.setShouldDockBigOverlays(false)
             }
         }
 
@@ -130,17 +133,17 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
     fun doPair(computer: ComputerDetails) {
         // Early return if conditions are not met
         if (computer.state == ComputerDetails.State.OFFLINE || computer.activeAddress == null) {
-            Toast.makeText(uiContext, R.string.pair_pc_offline, Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.pair_pc_offline, Toast.LENGTH_SHORT).show()
             return
         }
 
         val manager = managerBinder ?: run {
-            Toast.makeText(uiContext, R.string.error_manager_not_running, Toast.LENGTH_LONG)
+            Toast.makeText(activity, R.string.error_manager_not_running, Toast.LENGTH_LONG)
                 .show()
             return
         }
 
-        Toast.makeText(uiContext, R.string.pairing, Toast.LENGTH_SHORT).show()
+        Toast.makeText(activity, R.string.pairing, Toast.LENGTH_SHORT).show()
 
         applicationScope.launch(Dispatchers.Default) {
             try {
@@ -151,7 +154,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                     ServerHelper.getCurrentAddressFromComputer(computer),
                     computer.httpsPort, manager.uniqueId,
                     computer.serverCert,
-                    PlatformBinding.getCryptoProvider(uiContext)
+                    PlatformBinding.getCryptoProvider(activity)
                 )
 
                 when (httpConn.pairState()) {
@@ -162,7 +165,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                     else -> {
                         val pinStr = PairingManager.generatePinString()
                         val pinMessage =
-                            uiContext.resources.getString(R.string.pair_pairing_msg) + " " + pinStr + "\n\n"
+                            activity.resources.getString(R.string.pair_pairing_msg) + " " + pinStr + "\n\n"
 
                         // Show pairing dialog on the main thread
                         withContext(Dispatchers.Main) {
@@ -170,14 +173,14 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                             viewModel.setDialogValue(true)
                             viewModel.setDialogImage(R.drawable.baseline_private_connectivity_24)
                             viewModel.setDialogTitle(
-                                uiContext.getString(R.string.pair_pairing_title)
+                                activity.getString(R.string.pair_pairing_title)
                             )
                             viewModel.setDialogMessage(pinMessage)
                             viewModel.setConfirmButtonLabel(
-                                uiContext.getString(R.string.confirm)
+                                activity.getString(R.string.confirm)
                             )
                             viewModel.setCancelButtonLabel(
-                                uiContext.getString(R.string.cancel)
+                                activity.getString(R.string.cancel)
                             )
                             viewModel.setIsDelete(false)
                             viewModel.setIsPairing(true)
@@ -191,18 +194,18 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                                 val pm = httpConn.getPairingManager()
                                 when (pm.pair(httpConn.getServerInfo(true), pinStr)) {
                                     PairState.PIN_WRONG -> message =
-                                        uiContext.resources.getString(R.string.pair_incorrect_pin)
+                                        activity.resources.getString(R.string.pair_incorrect_pin)
 
                                     PairState.FAILED -> message = when {
-                                        computer.runningGameId != 0 -> uiContext.resources.getString(
+                                        computer.runningGameId != 0 -> activity.resources.getString(
                                             R.string.pair_pc_ingame
                                         )
 
-                                        else -> uiContext.resources.getString(R.string.pair_fail)
+                                        else -> activity.resources.getString(R.string.pair_fail)
                                     }
 
                                     PairState.ALREADY_IN_PROGRESS -> message =
-                                        uiContext.resources.getString(R.string.pair_already_in_progress)
+                                        activity.resources.getString(R.string.pair_already_in_progress)
 
                                     PairState.PAIRED -> {
                                         success = true
@@ -221,7 +224,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                                 withContext(Dispatchers.Main) {
                                     viewModel.setDialogValue(false)
                                     message?.let {
-                                        Toast.makeText(uiContext, it, Toast.LENGTH_LONG)
+                                        Toast.makeText(activity, it, Toast.LENGTH_LONG)
                                             .show()
                                     }
                                     if (success) {
@@ -242,20 +245,20 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                 withContext(Dispatchers.Main) {
                     when (e) {
                         is UnknownHostException -> Toast.makeText(
-                            uiContext,
+                            activity,
                             R.string.error_unknown_host,
                             Toast.LENGTH_LONG
                         ).show()
 
                         is FileNotFoundException -> Toast.makeText(
-                            uiContext,
+                            activity,
                             R.string.error_404,
                             Toast.LENGTH_LONG
                         ).show()
 
                         else -> {
                             e.printStackTrace()
-                            Toast.makeText(uiContext, e.message, Toast.LENGTH_LONG).show()
+                            Toast.makeText(activity, e.message, Toast.LENGTH_LONG).show()
                         }
                     }
                     startComputerUpdates()
@@ -268,7 +271,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
         when {
             computer.state == ComputerDetails.State.ONLINE -> {
                 Toast.makeText(
-                    uiContext,
+                    activity,
                     R.string.wol_pc_online,
                     Toast.LENGTH_SHORT
                 ).show()
@@ -277,7 +280,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
 
             computer.macAddress == null -> {
                 Toast.makeText(
-                    uiContext,
+                    activity,
                     R.string.wol_no_mac,
                     Toast.LENGTH_SHORT
                 ).show()
@@ -294,7 +297,7 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
                         R.string.wol_fail // Directly use resource ID
                     }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(uiContext, message, Toast.LENGTH_LONG).show()
+                        Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -306,13 +309,13 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
         showHiddenGames: Boolean
     ) {
 
-        val prefs = PreferenceKeys.fromPreferences(uiContext)
+        val prefs = PreferenceKeys.fromPreferences(activity)
 
         // Early return for offline computer
         if (computer.state == ComputerDetails.State.OFFLINE) {
             Toast.makeText(
-                uiContext,
-                uiContext.resources.getString(R.string.error_pc_offline), Toast.LENGTH_SHORT
+                activity,
+                activity.resources.getString(R.string.error_pc_offline), Toast.LENGTH_SHORT
             ).show()
             return
         }
@@ -320,8 +323,8 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
         // Early return if managerBinder is null
         managerBinder ?: run {
             Toast.makeText(
-                uiContext,
-                uiContext.resources.getString(R.string.error_manager_not_running),
+                activity,
+                activity.resources.getString(R.string.error_manager_not_running),
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -330,13 +333,13 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
         // Define a function to start MainView
         fun startMainView() {
             viewModel.setIsMainView(true)
-            viewModel.pairState = newlyPaired
-            viewModel.computer = computer
-            viewModel.showHiddenApps = showHiddenGames
-            viewModel.uuidString = computer.uuid
-            viewModel.name = computer.name
+            viewModel.setPairState(newlyPaired)
+            viewModel.setComputer(computer)
+            viewModel.setShowHiddenApps(showHiddenGames)
+            viewModel.setUuidString(computer.uuid ?: "")
+            viewModel.setName(computer.name ?: "")
 
-            viewModel.getNavController()
+            viewModel.navController.value
                 ?.navigate(Screens.MainScreen.route)
         }
 
@@ -355,9 +358,9 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
         pairState: Boolean
     ) {
         // Update the Nav Bar
-        (uiContext as? ComposeCallback)?.updateNavBar()
+        (activity as? ComposeCallback)?.updateNavBar()
 
-        (uiContext as? ComposeCallback)?.startDataCollection(computer.uuid!!, pairState)
+        (activity as? ComposeCallback)?.startDataCollection(computer.uuid!!, pairState)
     }
 
     // Helper function to remove a computer
@@ -365,10 +368,10 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
 
         // Remove the computer from the manager
         managerBinder?.removeComputer(details)
-        DiskAssetLoader(uiContext).deleteAssetsForComputer(details.uuid)
+        DiskAssetLoader(activity).deleteAssetsForComputer(details.uuid)
 
         // Delete hidden games preference value
-        uiContext.dataStore.edit { preferences ->
+        activity.dataStore.edit { preferences ->
             details.uuid?.let { preferences.remove(stringPreferencesKey(it)) }
         }
 
@@ -417,12 +420,12 @@ class ComputerHelper(var viewModel: MainViewModel, var uiContext: AppCompatActiv
 
         if (existingEntry != null) {
             existingEntry.details = details
-            viewModel.computer = details
+            viewModel.setComputer(details)
         } else {
             pcAdapter?.addComputer(ComputerObject(details))
             // Hide no PCs found compose view
             viewModel.updateNoPcFound(false)
-            viewModel.computer = details
+            viewModel.setComputer(details)
         }
         pcAdapter?.updateComputer(details)
     }

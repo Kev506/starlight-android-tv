@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -85,19 +84,17 @@ fun FavoritesScreen(
     }
 
     val context = LocalContext.current
-    val resources = LocalResources.current
     var gameState by remember { mutableStateOf(GameDetailsState()) }
     val gameData by gameViewModel.gameDetails.observeAsState()
     val selectedApp by viewModel.selectedApp.observeAsState(null)
-
+    val isFavs by viewModel.isFavs.observeAsState(false)
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
 
     config?.let { currentConfig ->
 
         val composeData = remember {
             TranslatorHelper(
-                resources = resources,
-                uiContext = activity
+                activity = activity
             )
         }
 
@@ -136,7 +133,7 @@ fun FavoritesScreen(
                     ratingValue = data.esrb_rating,
                     ratingText = data.metacritic,
                     backgroundUrl = data.background_image ?: defaultBgUri,
-                    isFavorite = viewModel.isFavs,
+                    isFavorite = isFavs,
                     coverUrl = data.coverArt
                 )
             }

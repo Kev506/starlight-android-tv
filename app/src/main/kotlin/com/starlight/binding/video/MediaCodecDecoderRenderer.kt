@@ -28,6 +28,7 @@ import com.starlight.nvstream.jni.StarBridge.CAPABILITY_SLICES_PER_FRAME
 import com.starlight.nvstream.jni.StarBridge.getEstimatedRttInfo
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.preferences.FormatOption
+import com.starlight.utils.Constants.CR_STABLE_FRAMES_TO_RESET
 import com.starlight.utils.Constants.FRAME_PACING_BALANCED
 import com.starlight.utils.Constants.FRAME_PACING_CAP_FPS
 import com.starlight.utils.Constants.FRAME_PACING_MAX_SMOOTHNESS
@@ -70,8 +71,7 @@ class MediaCodecDecoderRenderer(
     Boolean, private val glRenderer: String,
     private val perfListener: PerfOverlayListener,
     private val viewModel: MainViewModel
-) :
-    VideoDecoderRenderer, Choreographer.FrameCallback {
+) : VideoDecoderRenderer, Choreographer.FrameCallback {
 
     private val avcDecoder: MediaCodecInfo?
     private val hevcDecoder: MediaCodecInfo?
@@ -129,6 +129,7 @@ class MediaCodecDecoderRenderer(
     private var initialExceptionTimestamp: Long = 0
     private var codecRecoveryThreadQuiescedFlags = 0
     private var codecRecoveryAttempts = 0
+    private var framesOutSinceRecovery = 0
     private var lastTimestampUs: Long = 0
     private var lastFrameNumber = 0
     private var refreshRate = 0
@@ -148,6 +149,7 @@ class MediaCodecDecoderRenderer(
     private val codecRecoveryMonitor = Channel<Unit>(Channel.RENDEZVOUS)
     private lateinit var choreographerDispatcher: CloseableCoroutineDispatcher
     private val lock = ReentrantLock()
+    private val recoveryStateLock = Any()
 
     // Decode latency tracking: map PTS(us) -> enqueue time (ns)
     private val enqueueNsByPtsUs: LongSparseArray<Long?> = LongSparseArray()
@@ -849,6 +851,9 @@ class MediaCodecDecoderRenderer(
 
     // Perform the codec recovery
     private fun performCodecRecovery() {
+        synchronized(recoveryStateLock) {
+            framesOutSinceRecovery = 0
+        }
         nextInputBuffer = null
         nextInputBufferIndex = -1
         outputBufferQueue.clear()
@@ -860,10 +865,13 @@ class MediaCodecDecoderRenderer(
                 CR_RECOVERY_TYPE_RESET -> performCodecReset()
             }
 
-            if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
-                codecRecoveryAttempts++
-                info("Codec recovery attempt: $codecRecoveryAttempts")
+            val attempts = synchronized(recoveryStateLock) {
+                if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
+                    codecRecoveryAttempts++
+                    codecRecoveryAttempts
+                } else null
             }
+            if (attempts != null) info("Codec recovery attempt: $attempts")
         } catch (e: Exception) {
             warning("Codec recovery failed: $e")
         }
@@ -980,21 +988,56 @@ class MediaCodecDecoderRenderer(
                 return true
             }
             severe(e.diagnosticInfo) // Log severe exceptions
-
-            if (codecRecoveryAttempts < CR_MAX_TRIES) {
-                handleCodecExceptionRecovery(e)
-                return false // Recovery will be handled later
-            }
-        } else {
-            // Handle IllegalStateException (legacy, requires to be reset)
-            if (codecRecoveryAttempts < CR_MAX_TRIES) {
-                handleLegacyExceptionRecovery(e)
-                return false // Recovery will be handled later
-            }
         }
 
-        // Handle exceptions outside of recovery attempts
-        return handleExceptionOutsideRecovery(e)
+        var newException: RendererException? = null
+        while (true) {
+            var retryRecovery = false
+            var createException = false
+            var exceptionToReport: RendererException? = null
+            var notifyCrash = false
+
+            synchronized(recoveryStateLock) {
+                if (codecRecoveryAttempts < CR_MAX_TRIES) {
+                    retryRecovery = true
+                } else if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE) {
+                    val initial = initialException
+                    if (initial != null) {
+                        if (SystemClock.uptimeMillis() - initialExceptionTimestamp >= EXCEPTION_REPORT_DELAY_MS) {
+                            exceptionToReport = initial
+                            if (!reportedCrash) {
+                                reportedCrash = true
+                                notifyCrash = true
+                            }
+                        }
+                    } else if (newException != null) {
+                        initialException = newException
+                        initialExceptionTimestamp = SystemClock.uptimeMillis()
+                    } else {
+                        createException = true
+                    }
+                }
+            }
+
+            if (createException) {
+                newException = RendererException(this, e)
+                continue
+            }
+            if (retryRecovery) {
+                if (e is MediaCodec.CodecException) {
+                    handleCodecExceptionRecovery(e)
+                } else {
+                    handleLegacyExceptionRecovery(e)
+                }
+            }
+            exceptionToReport?.let {
+                if (notifyCrash) {
+                    crashListener.notifyCrash(it)
+                }
+                throw it
+            }
+            return false
+        }
     }
 
     // Handle a CodecException
@@ -1046,26 +1089,6 @@ class MediaCodecDecoderRenderer(
             }
         }
         e.printStackTrace()
-    }
-
-    // Handle an illegal state exception
-    private fun handleExceptionOutsideRecovery(e: IllegalStateException): Boolean {
-        if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE) {
-            // Handle potential race condition with decoder/surface teardown
-            if (initialException != null) {
-                if (SystemClock.uptimeMillis() - initialExceptionTimestamp >= EXCEPTION_REPORT_DELAY_MS) {
-                    if (!reportedCrash) {
-                        reportedCrash = true
-                        crashListener.notifyCrash(initialException)
-                    }
-                    throw initialException as RendererException
-                }
-            } else {
-                initialException = RendererException(this, e)
-                initialExceptionTimestamp = SystemClock.uptimeMillis()
-            }
-        }
-        return false // Not transient
     }
 
     // Get the name of the recovery type
@@ -1201,7 +1224,7 @@ class MediaCodecDecoderRenderer(
     // Process the output buffer
     private fun processOutputBuffer(outIndex: Int, info: MediaCodec.BufferInfo) {
         val presentationTimeUs = info.presentationTimeUs
-        numFramesOut++
+        recordOutputFrame()
 
         if (prefs.framePacing != FRAME_PACING_BALANCED) {
             handleNonBalancedFramePacing(outIndex, info)
@@ -1211,6 +1234,29 @@ class MediaCodecDecoderRenderer(
 
         // Update decode latency stats using real enqueue->dequeue time
         updateDecodeLatencyStats(presentationTimeUs)
+    }
+
+    private fun recordOutputFrame() {
+        numFramesOut++
+
+        val stableFrames = synchronized(recoveryStateLock) {
+            if (codecRecoveryAttempts > 0) {
+                framesOutSinceRecovery++
+                if (framesOutSinceRecovery >= CR_STABLE_FRAMES_TO_RESET) {
+                    if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE && codecRecoveryAttempts > 0) {
+                        val stableFrames = framesOutSinceRecovery
+                        codecRecoveryAttempts = 0
+                        framesOutSinceRecovery = 0
+                        initialException = null
+                        initialExceptionTimestamp = 0
+                        stableFrames
+                    } else null
+                } else null
+            } else null
+        }
+        if (stableFrames != null) {
+            info("Codec recovery stabilized after $stableFrames frames; resetting recovery attempt counter")
+        }
     }
 
     // Update stats using real decode time: enqueue->dequeue, instead of uptime - PTS
@@ -1235,9 +1281,10 @@ class MediaCodecDecoderRenderer(
     private fun handleNonBalancedFramePacing(lastIndex: Int, info: MediaCodec.BufferInfo) {
         var finalIndex = lastIndex
         var outIndex: Int
+
         while (videoDecoder!!.dequeueOutputBuffer(info, 0).also { outIndex = it } >= 0) {
             videoDecoder!!.releaseOutputBuffer(finalIndex, false)
-            numFramesOut++
+            recordOutputFrame()
             finalIndex = outIndex
         }
 
@@ -1324,7 +1371,7 @@ class MediaCodecDecoderRenderer(
 
         // Handle cases where no buffer was obtained
         if (nextInputBuffer == null) {
-            if (dequeueTimeMs >= 5000 && initialException == null) {
+            if (dequeueTimeMs >= 5000 && synchronized(recoveryStateLock) { initialException == null }) {
                 // If dequeue took very long, consider it a decoder hang
                 val decoderHungException = DecoderHungException(dequeueTimeMs)
                 if (!reportedCrash) {
@@ -1411,9 +1458,12 @@ class MediaCodecDecoderRenderer(
         videoDecoder?.let { decoder ->
 
             // Reset state variables
-            initialExceptionTimestamp = 0L
             codecRecoveryThreadQuiescedFlags = 0
-            codecRecoveryAttempts = 0
+            synchronized(recoveryStateLock) {
+                initialException = null
+                initialExceptionTimestamp = 0L
+                codecRecoveryAttempts = 0
+            }
             refreshRate = 0
             lastRenderedFrameTimeNanos = 0L
             numSpsIn = 0
@@ -1463,7 +1513,9 @@ class MediaCodecDecoderRenderer(
         currentHdrMetadata = newHdrMetadata
 
         // Trigger codec restart for HDR metadata change. This will happen on the next input or output buffer.
-        codecRecoveryAttempts = 0 // Reset recovery attempts for expected "recovery"
+        synchronized(recoveryStateLock) {
+            codecRecoveryAttempts = 0 // Reset recovery attempts for expected "recovery"
+        }
 
         // Prioritize Restart over Flush if a recovery is already pending
         if (!codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART)) {
@@ -1549,7 +1601,7 @@ class MediaCodecDecoderRenderer(
 
         val currentTime = SystemClock.uptimeMillis()
         if (currentTime >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
-            if (prefs.enablePerfOverlay or viewModel.getStatsRequired()) {
+            if (prefs.enablePerfOverlay or (viewModel.statsRequired.value == true)) {
 
                 // Calculate aggregated stats
                 val lastTwo = VideoStats()
@@ -1559,48 +1611,40 @@ class MediaCodecDecoderRenderer(
                 val decodeTimeMs = lastTwo.decoderTimeMs.toFloat() / lastTwo.totalFramesReceived
                 val rttInfo = getEstimatedRttInfo()
 
-                val perfString = """
-                ${
+                val perfString = listOfNotNull(
                     context.getString(
                         R.string.perf_overlay_streamdetails,
                         "$initialWidth x $initialHeight",
                         fps.totalFps
-                    )
-                }
-                ${context.getString(R.string.perf_overlay_decoder, getDecoderName())}
-                ${context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps)}
-                ${context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps)}
-                ${
+                    ),
+                    context.getString(R.string.perf_overlay_decoder, getDecoderName()),
+                    context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps),
+                    context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps),
                     context.getString(
                         R.string.perf_overlay_netdrops,
                         lastTwo.framesLost.toFloat() / lastTwo.totalFrames * 100
-                    )
-                }
-                ${
+                    ),
                     context.getString(
                         R.string.perf_overlay_netlatency,
                         (rttInfo shr 32).toInt(),
                         rttInfo.toInt()
-                    )
-                }
-                ${
-                    if (lastTwo.framesWithHostProcessingLatency > 0) context.getString(
-                        R.string.perf_overlay_hostprocessinglatency,
-                        lastTwo.minHostProcessingLatency.code.toFloat() / 10,
-                        lastTwo.maxHostProcessingLatency.code.toFloat() / 10,
-                        lastTwo.totalHostProcessingLatency.toFloat() / 10 / lastTwo.framesWithHostProcessingLatency
-                    ) else ""
-                }
-                ${context.getString(R.string.perf_overlay_dectime, decodeTimeMs)}
-                ${
+                    ),
+                    if (lastTwo.framesWithHostProcessingLatency > 0) {
+                        context.getString(
+                            R.string.perf_overlay_hostprocessinglatency,
+                            lastTwo.minHostProcessingLatency.code.toFloat() / 10,
+                            lastTwo.maxHostProcessingLatency.code.toFloat() / 10,
+                            lastTwo.totalHostProcessingLatency.toFloat() / 10 / lastTwo.framesWithHostProcessingLatency
+                        )
+                    } else null,
+                    context.getString(R.string.perf_overlay_dectime, decodeTimeMs),
                     if (prefs.videoSr) {
                         context.getString(
                             R.string.perf_overlay_video_enhancement,
                             VIDEO_SR_UPSCALE_RATIO
                         )
-                    } else ""
-                }
-            """.trimIndent()
+                    } else null
+                ).joinToString("\n")
 
                 perfListener.onPerfUpdate(perfString)
             }

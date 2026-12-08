@@ -1,7 +1,6 @@
 package com.starlight.ui.helpers
 
 import android.content.Context
-import android.content.res.Resources
 import androidx.appcompat.app.AppCompatActivity
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
@@ -21,8 +20,7 @@ import java.io.File
  */
 
 class TranslatorHelper(
-    private val resources: Resources,
-    var uiContext: AppCompatActivity
+    private val activity: AppCompatActivity
 ) {
 
     var translator: Translator? = null
@@ -41,13 +39,13 @@ class TranslatorHelper(
     ): String? {
 
         if (description.isNullOrEmpty()) {
-            state.description = resources.getString(R.string.No_Details)
+            state.description = activity.resources.getString(R.string.No_Details)
             return state.description
         }
 
         if (language != "default" && language != "en") {
             val dbHandler =
-                GameDataBaseManager.getInstance(uiContext) ?: return description
+                GameDataBaseManager.getInstance(activity) ?: return description
             if (!dbHandler.isDatabaseEmpty()) {
                 val appData = dbHandler.getAppData(app?.app?.id.toString())
                 if (!appData.translatedText.isNullOrEmpty()) {
@@ -119,7 +117,7 @@ class TranslatorHelper(
         }
 
         // Save to database
-        val dbHandler = GameDataBaseManager.getInstance(uiContext)
+        val dbHandler = GameDataBaseManager.getInstance(activity)
         if (dbHandler != null && dbHandler.queryDataExists(appId)) {
             val appData = dbHandler.getAppData(appId)
             appData.translatedText = translatedText

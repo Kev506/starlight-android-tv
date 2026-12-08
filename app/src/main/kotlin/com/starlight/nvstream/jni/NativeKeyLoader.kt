@@ -1,4 +1,4 @@
-package com.starlight.utils
+package com.starlight.nvstream.jni
 
 /**
  * Created by Kevin Andrews on 21/10/2026.

@@ -60,7 +60,7 @@ std::string getData(int operationId, const std::string &key, const std::string &
 }
 
 extern "C" JNIEXPORT jcharArray JNICALL
-Java_com_starlight_utils_NativeKeyLoader_getChars(
+Java_com_starlight_nvstream_jni_NativeKeyLoader_getChars(
         JNIEnv *env,
         jobject,
         jint operationId,

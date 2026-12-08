@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
+import com.starlight.nvstream.jni.NativeKeyLoader
 import com.starlight.preferences.PreferenceKeys.fromPreferences
 import com.starlight.utils.Constants.HEADER_PREF
 import com.starlight.utils.Starlight.Companion.applicationScope

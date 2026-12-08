@@ -248,7 +248,7 @@ private suspend fun downloadModel(
             ).show()
         }
 
-        if (viewModel.computer?.pairState == PairingManager.PairState.PAIRED) {
+        if (viewModel.computer.value?.pairState == PairingManager.PairState.PAIRED) {
             val dbManager =
                 GameDataBaseManager.getInstance(activity)
             dbManager?.deleteGameData(
@@ -261,13 +261,13 @@ private suspend fun downloadModel(
                     false
             }
 
-            viewModel.isDatabaseCleared = true
+            viewModel.setIsDatabaseCleared(true)
             val intent =
                 Intent(activity, MainView::class.java).apply {
                     val bundle = Bundle()
                     bundle.putBoolean(
                         "DATABASE_CLEARED",
-                        viewModel.isDatabaseCleared
+                        true
                     )
                     putExtra("appBundle", bundle)
                 }.addFlags(

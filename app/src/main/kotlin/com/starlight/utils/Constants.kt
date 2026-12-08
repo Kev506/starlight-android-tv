@@ -31,20 +31,6 @@ object Constants {
 
     const val APPLICATION_ID = "com.starlight"
     const val STARLIGHT_PREF_NAME = "starlight_settings"
-    const val APPNAME: String = ""
-    const val PCNAME: String = ""
-    const val UUID: String = ""
-    const val UNIQUEID: String = ""
-    const val APPID: String = ""
-    const val NAME: String = ""
-    const val SHOW_HIDDEN_APPS = false
-    const val PAIR_STATE = false
-    const val IS_HDR_SUPPORTED = false
-    const val COMPUTER_CHANGED = false
-    const val IS_FAVS = false
-    const val CAN_GO_BACK = false
-    const val DATABASE_CLEARED = false
-    const val URL: String = ""
 
     var LAST_KEY_DOWN_TIME = 100L
     const val VIDEO_SELECTED_POSITION = "video_position"
@@ -72,6 +58,7 @@ object Constants {
     @Suppress("DEPRECATION")
     const val ACTION_MULTIPLE = KeyEvent.ACTION_MULTIPLE
 
+    const val CR_STABLE_FRAMES_TO_RESET = 60
     const val REFERENCE_HORIZ_RES = 1280
     const val REFERENCE_VERT_RES = 720
     const val STYLUS_DOWN_DEAD_ZONE_DELAY = 100

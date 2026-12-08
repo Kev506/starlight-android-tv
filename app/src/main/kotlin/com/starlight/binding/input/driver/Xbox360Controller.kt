@@ -140,6 +140,7 @@ class Xbox360Controller(
             0x20d6,  // PowerA
             0x24c6,  // PowerA
             0x2f24,  // GameSir
+            0x3537, // GameSir newer models
             0x2dc8
         )
 

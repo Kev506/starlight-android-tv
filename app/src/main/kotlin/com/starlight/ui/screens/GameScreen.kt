@@ -80,7 +80,7 @@ fun GameScreen(
     viewModel: MainViewModel,
     appId: String,
     appName: String,
-    computer: ComputerDetails,
+    computer: ComputerDetails?,
     binder: ComputerManagerService.ComputerManagerBinder?,
     uuid: String,
     isHdrSupported: Boolean,
@@ -104,7 +104,7 @@ fun GameScreen(
                 dataStoreConfiguration = currentConfig,
                 appId = appId,
                 appName = appName,
-                computer = computer,
+                computer = computer!!,
                 binder = binder!!,
                 uuid = uuid,
                 isHdrSupported = isHdrSupported,
@@ -414,7 +414,7 @@ fun GameScreen(
                                     }
                                 } else if (error) {
                                     try {
-                                        viewModel.getNavController()?.popBackStack()
+                                        viewModel.navController.value?.popBackStack()
                                         viewModel.setDialogValue(false)
                                     } catch (e: Exception) {
                                         warning("${e.message}")
@@ -436,14 +436,14 @@ fun GameScreen(
                                     activity = activity,
                                     gameScreenHelper = gameStreamHelper,
                                     viewModel = viewModel,
-                                    computer = viewModel.computer!!,
-                                    app = viewModel.app!!
+                                    computer = viewModel.computer.value!!,
+                                    app = app
                                 )
 
                                 coroutineScope.launch {
                                     PreferenceKeys.putParcelableObject(
                                         key = stringPreferencesKey("App"),
-                                        nvApp = viewModel.app,
+                                        nvApp = app,
                                         context = context
                                     )
                                 }
@@ -502,7 +502,7 @@ fun PerformanceOverlay(
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(
-                text = "$text: ",
+                text = text,
                 color = Color.White,
                 style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             )
@@ -528,7 +528,7 @@ fun NotificationOverlay(
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(
-                text = "$text: ",
+                text = text,
                 color = Color.White,
                 style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             )

@@ -1,7 +1,6 @@
 package com.starlight.ui.helpers
 
 import android.content.ComponentName
-import android.content.res.Resources
 import android.os.IBinder
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -28,8 +27,8 @@ import java.net.URI
 import java.net.URISyntaxException
 
 class AddComputerHelper(
-    var uiContext: AppCompatActivity,
-    private val resources: Resources, private val viewModel: MainViewModel
+    private val activity: AppCompatActivity,
+    private val viewModel: MainViewModel
 ) {
 
     var managerBinder: ComputerManagerService.ComputerManagerBinder? = null
@@ -181,7 +180,7 @@ class AddComputerHelper(
             invalidInput -> {
                 withContext(Dispatchers.Main) {
                     viewModel.setDialogValue(true)
-                    viewModel.setDialogMessage(resources.getString(R.string.addpc_unknown_host))
+                    viewModel.setDialogMessage(activity.resources.getString(R.string.addpc_unknown_host))
                     viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
                 }
             }
@@ -189,7 +188,7 @@ class AddComputerHelper(
             wrongSiteLocal -> {
                 withContext(Dispatchers.Main) {
                     viewModel.setDialogValue(true)
-                    viewModel.setDialogMessage(resources.getString(R.string.addpc_wrong_sitelocal))
+                    viewModel.setDialogMessage(activity.resources.getString(R.string.addpc_wrong_sitelocal))
                     viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
                 }
             }
@@ -197,9 +196,9 @@ class AddComputerHelper(
             !success -> {
                 val dialogText =
                     if (portTestResult != StarBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
-                        resources.getString(R.string.nettest_text_blocked)
+                        activity.resources.getString(R.string.nettest_text_blocked)
                     } else {
-                        resources.getString(R.string.addpc_fail)
+                        activity.resources.getString(R.string.addpc_fail)
                     }
                 withContext(Dispatchers.Main) {
                     viewModel.setDialogValue(true)
@@ -211,11 +210,11 @@ class AddComputerHelper(
             else -> { // Success
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
-                        uiContext,
-                        resources.getString(R.string.addpc_success),
+                        activity,
+                        activity.resources.getString(R.string.addpc_success),
                         Toast.LENGTH_LONG
                     ).show()
-                    (uiContext as? ComposeCallback)?.popStack()
+                    (activity as? ComposeCallback)?.popStack()
                 }
             }
         }
@@ -226,8 +225,8 @@ class AddComputerHelper(
         val hostAddress = address?.trim()
         if (hostAddress!!.isEmpty()) {
             Toast.makeText(
-                uiContext,
-                resources.getString(R.string.addpc_enter_ip),
+                activity,
+                activity.resources.getString(R.string.addpc_enter_ip),
                 Toast.LENGTH_LONG
             ).show()
             return true

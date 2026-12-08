@@ -127,26 +127,25 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         super.onCreate(savedInstanceState)
 
         val bundle = intent.getBundleExtra("appBundle")
-        viewModel.isDatabaseCleared = bundle?.getBoolean("DATABASE_CLEARED") == true
-        viewModel.computerChanged = bundle?.getBoolean("COMPUTER_CHANGED") == true
+        viewModel.setIsDatabaseCleared(bundle?.getBoolean("DATABASE_CLEARED") == true)
+        viewModel.setComputerChanged(bundle?.getBoolean("COMPUTER_CHANGED") == true)
 
-        viewModel.appId = intent.getStringExtra("AppId") ?: ""
-        viewModel.uuidString = intent.getStringExtra("UUID") ?: ""
-        viewModel.isHdrSupported = intent.getBooleanExtra("HDR", false) == true
-        viewModel.appName = intent.getStringExtra("AppName") ?: ""
+        viewModel.setAppId(intent.getStringExtra("AppId") ?: "")
+        viewModel.setUuidString(intent.getStringExtra("UUID") ?: "")
+        viewModel.setIsHdrSupported(intent.getBooleanExtra("HDR", false))
+        viewModel.setAppName(intent.getStringExtra("AppName") ?: "")
 
         setContent {
 
             val isNotDeepLink by viewModel.isNotDeepLink.observeAsState(false)
 
-            if (viewModel.appId!!.isNotEmpty() && !isNotDeepLink) {
+            if (!viewModel.appId.value.isNullOrEmpty() && !isNotDeepLink) {
                 val tvHomeHelper = remember {
                     TvHomeHelper(
                         viewModel = viewModel,
                         activity = this@MainView
                     )
                 }
-                tvHomeHelper.activity = this@MainView
                 viewModel.setTvHelper(tvHomeHelper)
                 viewModel.setTVScreenState(true)
 
@@ -184,6 +183,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             val icon by viewModel.image.observeAsState(R.drawable.baseline_error_outline_24)
             val tvState by viewModel.isTVScreen.observeAsState(false)
             val resumedSession by viewModel.resumeSession.observeAsState(false)
+            val canGoBack by viewModel.canGoBack.observeAsState(true)
+            val isFavs by viewModel.isFavs.observeAsState(false)
             val coroutineScope = rememberCoroutineScope()
             val context = LocalContext.current
             val composeView = LocalView.current
@@ -226,7 +227,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                     }
                 }
 
-                if (viewModel.name == "Sunshine") {
+                if (viewModel.name.value == "Sunshine") {
                     viewModel.setHasFavorites(currentConfig.sunFavorites.isNotEmpty())
                 } else {
                     viewModel.setHasFavorites(currentConfig.favorites.isNotEmpty())
@@ -256,7 +257,9 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                         .handleKeyEvent(
                                             viewModel = viewModel,
                                             parent = this,
-                                            isSideMenuOpen = isSideMenuOpen
+                                            isSideMenuOpen = isSideMenuOpen,
+                                            canGoBack = canGoBack,
+                                            isFavs = isFavs
                                         )
                                         .focusRequester(mainContentRequester)
                                         .focusable(),
@@ -313,7 +316,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                 if (tvHelper?.hostComputer != null && tvHelper?.managerBinder != null) {
                                     if (!showDialog) {
                                         TvNavigation(
-                                            app = AppComputerObject(viewModel.app),
+                                            app = AppComputerObject(viewModel.app.value),
                                             computer = tvHelper?.hostComputer!!,
                                             managerBinder = tvHelper?.managerBinder!!,
                                             resumedSession = resumedSession,
@@ -347,7 +350,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                                             ServerHelper.doQuit(
                                                 parent = this@MainView,
                                                 computer = tvHelper?.hostComputer!!,
-                                                app = viewModel.app!!,
+                                                app = viewModel.app.value!!,
                                                 binder = tvHelper?.managerBinder!!,
                                                 onComplete = tvHelper?.quitAndStartJob(),
                                                 viewModel = viewModel
@@ -401,7 +404,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     override fun onStop() {
         super.onStop()
-        if (viewModel.getTVScreenState()) {
+        if (viewModel.isTVScreen.value == true) {
             viewModel.setProgressDialog(false)
             viewModel.setResumeSession(false)
             viewModel.setAppRunning(false)
@@ -413,7 +416,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
 
-        if (viewModel.getScreenState() == "GameStreamingScreen" && !isInPictureInPictureMode) {
+        if (viewModel.screen.value == "GameStreamingScreen" && !isInPictureInPictureMode) {
             val elapsedSeconds = viewModel.getElapsedSessionTimeSeconds()
 
             if (elapsedSeconds >= 300) {
@@ -423,14 +426,14 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                             activity = this,
                             gameScreenHelper = gameScreenHelper!!,
                             viewModel = viewModel,
-                            computer = viewModel.computer!!,
-                            app = viewModel.app!!
+                            computer = viewModel.computer.value!!,
+                            app = viewModel.app.value!!
                         )
 
                         applicationScope.launch {
                             PreferenceKeys.putParcelableObject(
                                 key = stringPreferencesKey("App"),
-                                nvApp = viewModel.app,
+                                nvApp = viewModel.app.value,
                                 context = applicationContext
                             )
                         }
@@ -451,7 +454,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         GameDataBaseManager.getInstance(this)?.close()
 
         // Close log
-        if (viewModel.getIsStatsEnabled()) {
+        if (viewModel.isStatsEnabled.value == true) {
             lifecycleScope.launch(Dispatchers.IO) {
                 delay(2000.milliseconds)
                 LimeLog.writeLog("CLEANUP: Closing log")
@@ -474,13 +477,13 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     // Update favorites button visibility
     private fun updateFavoritesButtonVisibility() {
-        viewModel.setFavoritesVisibility(viewModel.getHasFavorites())
+        viewModel.setFavoritesVisibility(viewModel.hasFavorites.value == true)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
 
-        val screenState = viewModel.getScreenState()
+        val screenState = viewModel.screen.value
 
         when (screenState) {
             "MainScreen" -> {
@@ -500,10 +503,10 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     override fun onSaveInstanceState(outState: Bundle) {
         // Save instance state
-        outState.putString("NAME", viewModel.name)
-        outState.putBoolean("PAIR", viewModel.pairState)
-        outState.putString("UUID", viewModel.uuidString)
-        outState.putBoolean("HIDDEN", viewModel.showHiddenApps)
+        outState.putString("NAME", viewModel.name.value)
+        outState.putBoolean("PAIR", viewModel.pairState.value == true)
+        outState.putString("UUID", viewModel.uuidString.value)
+        outState.putBoolean("HIDDEN", viewModel.showHiddenApps.value == true)
 
         super.onSaveInstanceState(outState)
     }
@@ -511,10 +514,10 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
 
-        viewModel.name = savedInstanceState.getString("NAME") ?: ""
-        viewModel.pairState = savedInstanceState.getBoolean("PAIR")
-        viewModel.uuidString = savedInstanceState.getString("UUID") ?: ""
-        viewModel.showHiddenApps = savedInstanceState.getBoolean("HIDDEN")
+        viewModel.setName(savedInstanceState.getString("NAME") ?: "")
+        viewModel.setPairState(savedInstanceState.getBoolean("PAIR"))
+        viewModel.setUuidString(savedInstanceState.getString("UUID") ?: "")
+        viewModel.setShowHiddenApps(savedInstanceState.getBoolean("HIDDEN"))
     }
 
     // Load details screen
@@ -525,7 +528,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         managerBinder: ComputerManagerService.ComputerManagerBinder,
         favs: Boolean
     ) {
-        val navController = viewModel.getNavController() ?: return
+        val navController = viewModel.navController.value ?: return
         navController.navigate(Screens.DetailsScreen.route) {
             launchSingleTop = true
         }
@@ -533,14 +536,14 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         viewModel.setDetailsScreenState(true)
         viewModel.setIsMenuRequired(false)
         viewModel.setSelectedApp(app)
-        viewModel.uuidString = uuid
+        viewModel.setUuidString(uuid)
         viewModel.setComputerDetails(computer)
         viewModel.setBinder(managerBinder)
-        viewModel.isFavs = favs
+        viewModel.setisFavs(favs)
     }
 
     override fun reloadMainViewScreen(hidden: Boolean) {
-        viewModel.showHiddenApps = hidden
+        viewModel.setShowHiddenApps(hidden)
 
         viewModel.triggerReload()
 
@@ -556,20 +559,20 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     }
 
     override fun onSettingsLaunched() {
-        viewModel.getNavController()?.navigate(Screens.MainSettingsScreen.route) {
+        viewModel.navController.value?.navigate(Screens.MainSettingsScreen.route) {
             launchSingleTop = true
         }
     }
 
     override fun onHelpLaunched() {
-        viewModel.url = SETUP_GUIDE_URL
-        viewModel.getNavController()?.navigate(Screens.HelpScreen.route) {
+        viewModel.setUrl(SETUP_GUIDE_URL)
+        viewModel.navController.value?.navigate(Screens.HelpScreen.route) {
             launchSingleTop = true
         }
     }
 
     override fun onExitLaunched() {
-        viewModel.getNavController()?.navigate(Screens.Exit.route) {
+        viewModel.navController.value?.navigate(Screens.Exit.route) {
             launchSingleTop = true
         }
     }
@@ -592,7 +595,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         menuInfo: ContextMenu.ContextMenuInfo?
     ) {
         super.onCreateContextMenu(menu, v, menuInfo)
-        val screenState = viewModel.getScreenState()
+        val screenState = viewModel.screen.value
 
         // Set the theme only for the menu as the app is composed
         setTheme(R.style.GamerTheme)
@@ -628,7 +631,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     ) {
         computer?.stopPolling(false)
 
-        val computerDetails = viewModel.getSelectedPc()
+        val computerDetails = viewModel.selectedPc.value ?: return
 
         // Set the theme only for the menu as the app is composed
         setTheme(R.style.GamerTheme)
@@ -735,7 +738,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             menu.add(Menu.NONE, VIEW_DETAILS_ID, 3, R.string.applist_menu_details)
         }
 
-        val isSunshine = viewModel.name == "Sunshine"
+        val isSunshine = viewModel.name.value == "Sunshine"
         var isFavorite = false
         if (isSunshine) {
             sunFavAppIds.forEach { app ->
@@ -783,7 +786,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             homeViewHelper?.lastRunningAppId != selectedApp!!.app?.id || homeViewHelper?.hiddenAppIds!!.contains(
                 selectedApp.app?.id
             )
-        val isSunshine = viewModel.name == "Sunshine"
+        val isSunshine = viewModel.name.value == "Sunshine"
         var isFavorite = false
         if (isSunshine) {
             sunFavAppIds.forEach { app ->
@@ -830,7 +833,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             this.selectedApp = selectedApp
         }
 
-        val screenState = viewModel.getScreenState()
+        val screenState = viewModel.screen.value
 
         return when (screenState) {
 
@@ -852,7 +855,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     // Helper function for selected computer context menu items
     private fun computerSelectedContextMenu(item: MenuItem): Boolean {
-        val selectedPc = viewModel.getSelectedPc()
+        val selectedPc = viewModel.selectedPc.value ?: return false
 
         // Use a map to store computer details
         val computerDetails = mapOf(
@@ -949,8 +952,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             GAMESTREAM_EOL_ID -> {
-                viewModel.url = GAME_STREAM_EOL_FAQ_URL
-                viewModel.getNavController()
+                viewModel.setUrl(GAME_STREAM_EOL_FAQ_URL)
+                viewModel.navController.value
                     ?.navigate(Screens.HelpScreen.route) {
                         launchSingleTop = true
                     }
@@ -966,7 +969,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         return when (item.itemId) {
             START_WITH_QUIT -> {
                 viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer!!)
+                viewModel.setComputerDetails(viewModel.computer.value!!)
                 viewModel.setBinder(favsHelper?.managerBinder!!)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
@@ -987,7 +990,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                         ServerHelper.doStartStream(
                             this as AppCompatActivity,
                             it,
-                            viewModel.computer!!,
+                            viewModel.computer.value!!,
                             binder,
                             viewModel
                         )
@@ -999,7 +1002,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             QUIT_ID -> {
                 favsHelper?.suspendGridUpdates = true
                 viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer!!)
+                viewModel.setComputerDetails(viewModel.computer.value!!)
                 viewModel.setBinder(favsHelper?.managerBinder!!)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
@@ -1018,8 +1021,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                 favsHelper?.showDetails(
                     selectedApp,
                     favsHelper?.managerBinder,
-                    viewModel.computer,
-                    viewModel.uuidString
+                    viewModel.computer.value,
+                    viewModel.uuidString.value
                 )
                 true
             }
@@ -1040,7 +1043,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         return when (item.itemId) {
             START_WITH_QUIT -> {
                 viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer!!)
+                viewModel.setComputerDetails(viewModel.computer.value!!)
                 viewModel.setBinder(homeViewHelper?.managerBinder!!)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
@@ -1061,7 +1064,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                         ServerHelper.doStartStream(
                             this as AppCompatActivity,
                             it,
-                            viewModel.computer!!,
+                            viewModel.computer.value!!,
                             binder,
                             viewModel
                         )
@@ -1073,7 +1076,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             QUIT_ID -> {
                 homeViewHelper?.suspendGridUpdates = true
                 viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer!!)
+                viewModel.setComputerDetails(viewModel.computer.value!!)
                 viewModel.setBinder(homeViewHelper?.managerBinder!!)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
@@ -1097,8 +1100,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                 homeViewHelper?.showDetails(
                     selectedApp,
                     homeViewHelper?.managerBinder,
-                    viewModel.computer,
-                    viewModel.computer?.uuid
+                    viewModel.computer.value,
+                    viewModel.computer.value?.uuid
                 )
                 true
             }
@@ -1128,7 +1131,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     }
 
     override fun popStack() {
-        viewModel.getNavController()?.popBackStack()
+        viewModel.navController.value?.popBackStack()
         viewModel.setItemSelected(4)
         computer?.startComputerUpdates()
     }
@@ -1138,9 +1141,9 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     }
 
     override fun startDataCollection(uuid: String, pairState: Boolean) {
-        viewModel.uuidString = uuid
-        viewModel.pairState = pairState
-        viewModel.getNavController()?.navigate(Screens.DataCollectionScreen.route) {
+        viewModel.setUuidString(uuid)
+        viewModel.setPairState(pairState)
+        viewModel.navController.value?.navigate(Screens.DataCollectionScreen.route) {
             launchSingleTop = true
         }
     }

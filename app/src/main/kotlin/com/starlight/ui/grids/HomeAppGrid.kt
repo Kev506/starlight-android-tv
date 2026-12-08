@@ -116,6 +116,9 @@ fun HomeAppGrid(
 ) {
 
     val activity = LocalActivity.current as? AppCompatActivity ?: return
+    val pairState by viewModel.pairState.observeAsState(false)
+    val hiddenApps by viewModel.showHiddenApps.observeAsState(false)
+    val name by viewModel.name.observeAsState("")
 
     val gameViewModel = viewModel<GameViewModel> {
         val repository = GameData(
@@ -130,16 +133,14 @@ fun HomeAppGrid(
     val homeScreenHelper = remember {
         HomeScreenHelper(
             viewModel = viewModel,
-            uiContext = activity,
-            name = viewModel.name!!,
+            activity = activity,
+            name = name,
             gameViewModel = gameViewModel,
             uuid = uuid,
-            pair = viewModel.pairState,
-            hidden = viewModel.showHiddenApps
+            pair = pairState,
+            hidden = hiddenApps
         )
     }
-
-    homeScreenHelper.uiContext = activity
     viewModel.setHomeViewHelper(homeScreenHelper)
 
     DisposableEffect(lifecycleOwner) {
@@ -165,7 +166,8 @@ fun HomeAppGrid(
         homeScreenHelper = homeScreenHelper,
         viewModel = viewModel,
         computer = computer,
-        uuid = uuid
+        uuid = uuid,
+        name = name
     )
 }
 
@@ -176,7 +178,8 @@ fun HomeAppGridContent(
     homeScreenHelper: HomeScreenHelper,
     viewModel: MainViewModel,
     computer: ComputerDetails?,
-    uuid: String
+    uuid: String,
+    name: String
 ) {
     val focusManager = LocalFocusManager.current
     val composeView = LocalView.current
@@ -266,7 +269,7 @@ fun HomeAppGridContent(
             val sunFavorites =
                 getArrayList(stringPreferencesKey(SUN_FAVORITES_PREF), activity) ?: emptyList()
 
-            if (viewModel.name != "Sunshine") {
+            if (name != "Sunshine") {
                 if (favorites.isNotEmpty()) {
                     favAppIds.clear()
                     favAppIds.addAll(favorites.toMutableList())
