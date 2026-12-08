@@ -1224,6 +1224,19 @@ class MediaCodecDecoderRenderer(
     // Process the output buffer
     private fun processOutputBuffer(outIndex: Int, info: MediaCodec.BufferInfo) {
         val presentationTimeUs = info.presentationTimeUs
+        recordOutputFrame()
+
+        if (prefs.framePacing != FRAME_PACING_BALANCED) {
+            handleNonBalancedFramePacing(outIndex, info)
+        } else {
+            handleBalancedFramePacing(outIndex)
+        }
+
+        // Update decode latency stats using real enqueue->dequeue time
+        updateDecodeLatencyStats(presentationTimeUs)
+    }
+
+    private fun recordOutputFrame() {
         numFramesOut++
 
         val stableFrames = synchronized(recoveryStateLock) {
@@ -1244,15 +1257,6 @@ class MediaCodecDecoderRenderer(
         if (stableFrames != null) {
             info("Codec recovery stabilized after $stableFrames frames; resetting recovery attempt counter")
         }
-
-        if (prefs.framePacing != FRAME_PACING_BALANCED) {
-            handleNonBalancedFramePacing(outIndex, info)
-        } else {
-            handleBalancedFramePacing(outIndex)
-        }
-
-        // Update decode latency stats using real enqueue->dequeue time
-        updateDecodeLatencyStats(presentationTimeUs)
     }
 
     // Update stats using real decode time: enqueue->dequeue, instead of uptime - PTS
@@ -1280,7 +1284,7 @@ class MediaCodecDecoderRenderer(
 
         while (videoDecoder!!.dequeueOutputBuffer(info, 0).also { outIndex = it } >= 0) {
             videoDecoder!!.releaseOutputBuffer(finalIndex, false)
-            numFramesOut++
+            recordOutputFrame()
             finalIndex = outIndex
         }
 
