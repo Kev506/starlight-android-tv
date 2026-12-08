@@ -149,7 +149,7 @@ class MediaCodecDecoderRenderer(
     private val codecRecoveryMonitor = Channel<Unit>(Channel.RENDEZVOUS)
     private lateinit var choreographerDispatcher: CloseableCoroutineDispatcher
     private val lock = ReentrantLock()
-    private val recoveryStateLock = Any()
+    private val recoveryStateLock = ReentrantLock()
 
     // Decode latency tracking: map PTS(us) -> enqueue time (ns)
     private val enqueueNsByPtsUs: LongSparseArray<Long?> = LongSparseArray()
@@ -851,7 +851,7 @@ class MediaCodecDecoderRenderer(
 
     // Perform the codec recovery
     private fun performCodecRecovery() {
-        synchronized(recoveryStateLock) {
+        recoveryStateLock.withLock {
             framesOutSinceRecovery = 0
         }
         nextInputBuffer = null
@@ -865,7 +865,7 @@ class MediaCodecDecoderRenderer(
                 CR_RECOVERY_TYPE_RESET -> performCodecReset()
             }
 
-            val attempts = synchronized(recoveryStateLock) {
+            val attempts = recoveryStateLock.withLock {
                 if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
                     codecRecoveryAttempts++
                     codecRecoveryAttempts
@@ -997,7 +997,7 @@ class MediaCodecDecoderRenderer(
             var exceptionToReport: RendererException? = null
             var notifyCrash = false
 
-            synchronized(recoveryStateLock) {
+            recoveryStateLock.withLock {
                 if (codecRecoveryAttempts < CR_MAX_TRIES) {
                     retryRecovery = true
                 } else if (codecRecoveryType.get() == CR_RECOVERY_TYPE_NONE) {
@@ -1239,7 +1239,7 @@ class MediaCodecDecoderRenderer(
     private fun recordOutputFrame() {
         numFramesOut++
 
-        val stableFrames = synchronized(recoveryStateLock) {
+        val stableFrames = recoveryStateLock.withLock {
             if (codecRecoveryAttempts > 0) {
                 framesOutSinceRecovery++
                 if (framesOutSinceRecovery >= CR_STABLE_FRAMES_TO_RESET) {
@@ -1371,7 +1371,7 @@ class MediaCodecDecoderRenderer(
 
         // Handle cases where no buffer was obtained
         if (nextInputBuffer == null) {
-            if (dequeueTimeMs >= 5000 && synchronized(recoveryStateLock) { initialException == null }) {
+            if (dequeueTimeMs >= 5000 && recoveryStateLock.withLock { initialException == null }) {
                 // If dequeue took very long, consider it a decoder hang
                 val decoderHungException = DecoderHungException(dequeueTimeMs)
                 if (!reportedCrash) {
@@ -1459,7 +1459,7 @@ class MediaCodecDecoderRenderer(
 
             // Reset state variables
             codecRecoveryThreadQuiescedFlags = 0
-            synchronized(recoveryStateLock) {
+            recoveryStateLock.withLock {
                 initialException = null
                 initialExceptionTimestamp = 0L
                 codecRecoveryAttempts = 0
@@ -1513,7 +1513,7 @@ class MediaCodecDecoderRenderer(
         currentHdrMetadata = newHdrMetadata
 
         // Trigger codec restart for HDR metadata change. This will happen on the next input or output buffer.
-        synchronized(recoveryStateLock) {
+        recoveryStateLock.withLock {
             codecRecoveryAttempts = 0 // Reset recovery attempts for expected "recovery"
         }
 
