@@ -21,7 +21,6 @@ import com.starlight.utils.ComputerObject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// Helper class for managing state and live data in the ViewModel
 class MainViewModel : ViewModel() {
 
     var sessionStartTime: Long = 0L
@@ -464,7 +463,7 @@ class MainViewModel : ViewModel() {
         this.url.value = value
     }
 
-    fun setUuidString(value: String) {
+    fun setUuidString(value: String?) {
         this.uuidString.value = value
     }
 
@@ -640,12 +639,12 @@ class MainViewModel : ViewModel() {
         selectedApp.value = app
     }
 
-    fun setBinder(binder: ComputerManagerBinder) {
+    fun setBinder(binder: ComputerManagerBinder?) {
         this.binder.value = binder
     }
 
-    fun setComputerDetails(computer: ComputerDetails) {
-        getComputer.value = computer
+    fun setComputerDetails(computer: ComputerDetails?) {
+        getComputer.value = computer ?: ComputerDetails()
     }
 
     fun setStartWithQuit(value: Boolean) {

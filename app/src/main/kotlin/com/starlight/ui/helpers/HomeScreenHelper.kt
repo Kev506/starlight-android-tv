@@ -17,6 +17,7 @@ import com.starlight.games.IgdbRepository
 import com.starlight.models.DbVideoItem
 import com.starlight.models.GameViewModel
 import com.starlight.models.MainViewModel
+import com.starlight.navigation.Screens
 import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvApp
 import com.starlight.nvstream.http.NvHTTP
@@ -260,7 +261,11 @@ class HomeScreenHelper(
         appViewListRowAdapter?.updateItems(viewModel.allApps.toMutableList(), hiddenAppIds)
 
         if (hideNow && isShown) {
-            (activity as? HomeScreenCallBack)?.reloadMainViewScreen()
+            viewModel.reloaded.observe(activity) { reloaded ->
+                if (!reloaded) {
+                    viewModel.setReloaded(true)
+                }
+            }
         } else {
             selectedApp?.let { it.isHidden = hiddenAppIds.contains(it.app?.id) }
         }
@@ -308,16 +313,16 @@ class HomeScreenHelper(
                         // We'll need to load from the network
                         info("Loading applist from the network")
 
-                        (activity as? HomeScreenCallBack)?.updateViewLoading(true)
+                        viewModel.setAppLoaderValue(true)
                         Toast.makeText(
                             activity,
                             activity.resources.getString(R.string.applist_refresh_msg),
                             Toast.LENGTH_LONG
                         ).show()
 
-                        applicationScope.launch {
+                        applicationScope.launch(Dispatchers.Main) {
                             delay(2500.milliseconds)
-                            (activity as? HomeScreenCallBack)?.updateViewLoading(false)
+                            viewModel.setAppLoaderValue(false)
                         }
                         e.printStackTrace()
                     }
@@ -501,7 +506,7 @@ class HomeScreenHelper(
                                     if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
                                         deleteArrayList(FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
-                                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
+                                            viewModel.setFavoritesVisibility(false)
                                         }
                                     }
                                 }
@@ -523,7 +528,7 @@ class HomeScreenHelper(
                                     if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
                                         deleteArrayList(SUN_FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
-                                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
+                                            viewModel.setFavoritesVisibility(false)
                                         }
                                     }
                                 }
@@ -604,13 +609,19 @@ class HomeScreenHelper(
         computer: ComputerDetails?,
         uuid: String?
     ): Boolean {
-        (activity as? HomeScreenCallBack)?.loadAppDetails(
-            app!!,
-            uuid!!,
-            computer!!,
-            managerBinder!!,
-            false
-        )
+        val navController = viewModel.navController.value ?: return false
+        navController.navigate(Screens.DetailsScreen.route) {
+            launchSingleTop = true
+        }
+
+        viewModel.setDetailsScreenState(true)
+        viewModel.setIsMenuRequired(false)
+        viewModel.setSelectedApp(app)
+        viewModel.setUuidString(uuid)
+        viewModel.setComputerDetails(computer)
+        viewModel.setBinder(managerBinder)
+        viewModel.setisFavs(false)
+
         return true
     }
 
@@ -645,7 +656,7 @@ class HomeScreenHelper(
                     if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
                         deleteArrayList(FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
-                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
+                            viewModel.setFavoritesVisibility(false)
                         }
                     }
                 }
@@ -667,7 +678,7 @@ class HomeScreenHelper(
                 applicationScope.launch {
                     saveArrayList(FAVORITES_PREF, favAppIds)
                 }
-                (activity as? HomeScreenCallBack)?.showFavoritesButton()
+                viewModel.setFavoritesVisibility(true)
             }
         } else {
             if (isChecked) {
@@ -695,7 +706,7 @@ class HomeScreenHelper(
                     if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
                         deleteArrayList(SUN_FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
-                            (activity as? HomeScreenCallBack)?.hideFavoritesButton()
+                            viewModel.setFavoritesVisibility(false)
                         }
                     }
                 }
@@ -717,7 +728,7 @@ class HomeScreenHelper(
                 applicationScope.launch {
                     saveArrayList(SUN_FAVORITES_PREF, sunFavAppIds)
                 }
-                (activity as? HomeScreenCallBack)?.showFavoritesButton()
+                viewModel.setFavoritesVisibility(true)
             }
         }
     }
@@ -736,7 +747,14 @@ class HomeScreenHelper(
 
     fun refreshAppList(): Boolean {
         viewModel.setShowHiddenApps(true)
-        (activity as? HomeScreenCallBack)?.reloadMainViewScreen(viewModel.showHiddenApps.value == true)
+
+        viewModel.triggerReload()
+
+        viewModel.reloaded.observe(activity) { reloaded ->
+            if (!reloaded) {
+                viewModel.setReloaded(true)
+            }
+        }
         return true
     }
 
@@ -754,21 +772,5 @@ class HomeScreenHelper(
         }
 
         return@withContext image!!
-    }
-
-    interface HomeScreenCallBack {
-        fun reloadMainViewScreen()
-        fun updateViewLoading(loading: Boolean)
-        fun hideFavoritesButton()
-        fun showFavoritesButton()
-        fun loadAppDetails(
-            app: AppComputerObject,
-            uuid: String,
-            computer: ComputerDetails,
-            managerBinder: ComputerManagerBinder,
-            favs: Boolean
-        )
-
-        fun reloadMainViewScreen(hidden: Boolean)
     }
 }

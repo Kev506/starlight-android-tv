@@ -214,7 +214,10 @@ class AddComputerHelper(
                         activity.resources.getString(R.string.addpc_success),
                         Toast.LENGTH_LONG
                     ).show()
-                    (activity as? ComposeCallback)?.popStack()
+
+                    viewModel.navController.value?.popBackStack()
+                    viewModel.setItemSelected(4)
+                    viewModel.computerHelper.value?.startComputerUpdates()
                 }
             }
         }
@@ -250,9 +253,5 @@ class AddComputerHelper(
         }.apply {
             LimeLog.info("addComputerJob:Started")
         }
-    }
-
-    interface ComposeCallback {
-        fun popStack()
     }
 }

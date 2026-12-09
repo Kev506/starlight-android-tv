@@ -274,14 +274,14 @@ fun HomeAppGridContent(
                     favAppIds.clear()
                     favAppIds.addAll(favorites.toMutableList())
                 } else {
-                    (activity as? HomeScreenHelper.HomeScreenCallBack)?.hideFavoritesButton()
+                    viewModel.setFavoritesVisibility(false)
                 }
             } else {
                 if (sunFavorites.isNotEmpty()) {
                     sunFavAppIds.clear()
                     sunFavAppIds.addAll(sunFavorites.toMutableList())
                 } else {
-                    (activity as? HomeScreenHelper.HomeScreenCallBack)?.hideFavoritesButton()
+                    viewModel.setFavoritesVisibility(false)
                 }
             }
         }

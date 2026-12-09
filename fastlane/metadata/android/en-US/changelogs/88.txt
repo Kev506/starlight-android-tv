@@ -1,0 +1,2 @@
+- Removed unnecessary helper callback functions from MainView.kt
+- Removed redundant helper class state observers
