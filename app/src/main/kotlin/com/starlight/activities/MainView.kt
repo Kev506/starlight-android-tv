@@ -108,16 +108,16 @@ class MainView : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val bundle = intent.getBundleExtra("appBundle")
+        viewModel.setIsDatabaseCleared(bundle?.getBoolean("DATABASE_CLEARED") == true)
+        viewModel.setComputerChanged(bundle?.getBoolean("COMPUTER_CHANGED") == true)
+
+        viewModel.setAppId(intent.getStringExtra("AppId") ?: "")
+        viewModel.setUuidString(intent.getStringExtra("UUID") ?: "")
+        viewModel.setIsHdrSupported(intent.getBooleanExtra("HDR", false))
+        viewModel.setAppName(intent.getStringExtra("AppName") ?: "")
+
         setContent {
-
-            val bundle = intent.getBundleExtra("appBundle")
-            viewModel.setIsDatabaseCleared(bundle?.getBoolean("DATABASE_CLEARED") == true)
-            viewModel.setComputerChanged(bundle?.getBoolean("COMPUTER_CHANGED") == true)
-
-            viewModel.setAppId(intent.getStringExtra("AppId") ?: "")
-            viewModel.setUuidString(intent.getStringExtra("UUID") ?: "")
-            viewModel.setIsHdrSupported(intent.getBooleanExtra("HDR", false))
-            viewModel.setAppName(intent.getStringExtra("AppName") ?: "")
 
             val isNotDeepLink by viewModel.isNotDeepLink.observeAsState(false)
 
