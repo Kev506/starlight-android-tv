@@ -357,10 +357,12 @@ class ComputerHelper(
         computer: ComputerDetails,
         pairState: Boolean
     ) {
-        // Update the Nav Bar
-        (activity as? ComposeCallback)?.updateNavBar()
-
-        (activity as? ComposeCallback)?.startDataCollection(computer.uuid!!, pairState)
+        viewModel.setIsMenuRequired(false)
+        viewModel.setUuidString(computer.uuid)
+        viewModel.setPairState(pairState)
+        viewModel.navController.value?.navigate(Screens.DataCollectionScreen.route) {
+            launchSingleTop = true
+        }
     }
 
     // Helper function to remove a computer
@@ -428,10 +430,5 @@ class ComputerHelper(
             viewModel.setComputer(details)
         }
         pcAdapter?.updateComputer(details)
-    }
-
-    interface ComposeCallback {
-        fun updateNavBar()
-        fun startDataCollection(uuid: String, pairState: Boolean)
     }
 }

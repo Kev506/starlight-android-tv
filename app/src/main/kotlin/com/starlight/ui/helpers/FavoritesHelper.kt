@@ -13,6 +13,7 @@ import com.starlight.computers.ComputerManagerService.ComputerManagerBinder
 import com.starlight.games.GameDataBaseManager
 import com.starlight.models.GameViewModel
 import com.starlight.models.MainViewModel
+import com.starlight.navigation.Screens
 import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvApp
 import com.starlight.nvstream.http.NvHTTP
@@ -265,7 +266,7 @@ class FavoritesHelper(
                         // We'll need to load from the network
                         info("Loading applist from the network")
 
-                        (activity as? FavsScreenCallBack)?.updateViewLoading(true)
+                        viewModel.setAppLoaderValue(true)
                         Toast.makeText(
                             activity,
                             activity.resources.getString(R.string.applist_refresh_msg),
@@ -274,7 +275,7 @@ class FavoritesHelper(
 
                         applicationScope.launch(Dispatchers.Main) {
                             delay(2500.milliseconds)
-                            (activity as? FavsScreenCallBack)?.updateViewLoading(false)
+                            viewModel.setAppLoaderValue(false)
                         }
                         e.printStackTrace()
                     }
@@ -384,7 +385,7 @@ class FavoritesHelper(
                                     if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
                                         deleteArrayList(FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
-                                            (activity as? FavsScreenCallBack)?.hideFavoritesButton()
+                                            viewModel.setFavoritesVisibility(false)
                                         }
                                     }
                                 }
@@ -406,7 +407,7 @@ class FavoritesHelper(
                                     if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
                                         deleteArrayList(SUN_FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
-                                            (activity as? FavsScreenCallBack)?.hideFavoritesButton()
+                                            viewModel.setFavoritesVisibility(false)
                                         }
                                     }
                                 }
@@ -455,13 +456,19 @@ class FavoritesHelper(
         computer: ComputerDetails?,
         uuid: String?
     ): Boolean {
-        (activity as? FavsScreenCallBack)?.loadAppDetails(
-            app!!,
-            uuid!!,
-            computer!!,
-            managerBinder!!,
-            true
-        )
+        val navController = viewModel.navController.value ?: return false
+        navController.navigate(Screens.DetailsScreen.route) {
+            launchSingleTop = true
+        }
+
+        viewModel.setDetailsScreenState(true)
+        viewModel.setIsMenuRequired(false)
+        viewModel.setSelectedApp(app)
+        viewModel.setUuidString(uuid)
+        viewModel.setComputerDetails(computer)
+        viewModel.setBinder(managerBinder)
+        viewModel.setisFavs(true)
+
         return true
     }
 
@@ -487,7 +494,11 @@ class FavoritesHelper(
                                 viewModel.computer.value!!,
                                 app.app!!
                             )
-                            (activity as? FavsScreenCallBack)?.reloadMainViewScreen()
+                            viewModel.reloaded.observe(activity) { reloaded ->
+                                if (!reloaded) {
+                                    viewModel.setReloaded(true)
+                                }
+                            }
                         }
                     } catch (_: NullPointerException) {
                         info("favAppIds is null")
@@ -499,14 +510,18 @@ class FavoritesHelper(
                     if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
                         deleteArrayList(FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
-                            (activity as? FavsScreenCallBack)?.hideFavoritesButton()
+                            viewModel.setFavoritesVisibility(false)
                             viewModel.setisFavs(false)
                             viewModel.navController.value?.popBackStack()
                             viewModel.setItemSelected(0)
                         }
                     } else {
                         withContext(Dispatchers.Main) {
-                            (activity as? FavsScreenCallBack)?.reloadMainViewScreen()
+                            viewModel.reloaded.observe(activity) { reloaded ->
+                                if (!reloaded) {
+                                    viewModel.setReloaded(true)
+                                }
+                            }
                         }
                     }
                 }
@@ -528,7 +543,11 @@ class FavoritesHelper(
                                 viewModel.computer.value!!,
                                 app.app!!
                             )
-                            (activity as? FavsScreenCallBack)?.reloadMainViewScreen()
+                            viewModel.reloaded.observe(activity) { reloaded ->
+                                if (!reloaded) {
+                                    viewModel.setReloaded(true)
+                                }
+                            }
                         }
                     } catch (_: NullPointerException) {
                         info("sunFavAppIds is null")
@@ -539,14 +558,18 @@ class FavoritesHelper(
                     if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
                         deleteArrayList(SUN_FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
-                            (activity as? FavsScreenCallBack)?.hideFavoritesButton()
+                            viewModel.setFavoritesVisibility(false)
                             viewModel.setisFavs(false)
                             viewModel.navController.value?.popBackStack()
                             viewModel.setItemSelected(0)
                         }
                     } else {
                         withContext(Dispatchers.Main) {
-                            (activity as? FavsScreenCallBack)?.reloadMainViewScreen()
+                            viewModel.reloaded.observe(activity) { reloaded ->
+                                if (!reloaded) {
+                                    viewModel.setReloaded(true)
+                                }
+                            }
                         }
                     }
                 }
@@ -580,18 +603,5 @@ class FavoritesHelper(
         }
 
         return@withContext image!!
-    }
-
-    interface FavsScreenCallBack {
-        fun reloadMainViewScreen()
-        fun updateViewLoading(loading: Boolean)
-        fun hideFavoritesButton()
-        fun loadAppDetails(
-            app: AppComputerObject,
-            uuid: String,
-            computer: ComputerDetails,
-            managerBinder: ComputerManagerBinder,
-            favs: Boolean
-        )
     }
 }

@@ -67,13 +67,6 @@ import com.starlight.ui.adapters.AppAdapter.Companion.sunFavAppIds
 import com.starlight.ui.composables.AppDrawer
 import com.starlight.ui.dialogs.AlertDialog
 import com.starlight.ui.dialogs.ProgressDialog
-import com.starlight.ui.helpers.AddComputerHelper
-import com.starlight.ui.helpers.ComputerHelper
-import com.starlight.ui.helpers.DataCollectionHelper
-import com.starlight.ui.helpers.FavoritesHelper
-import com.starlight.ui.helpers.GameScreenHelper
-import com.starlight.ui.helpers.HomeScreenHelper
-import com.starlight.ui.helpers.OptionsHelper
 import com.starlight.ui.helpers.ServerHelper
 import com.starlight.ui.helpers.ShortcutHelper
 import com.starlight.ui.helpers.TvHomeHelper
@@ -90,7 +83,6 @@ import com.starlight.utils.Constants.GAME_STREAM_EOL_FAQ_URL
 import com.starlight.utils.Constants.HIDE_APP_ID
 import com.starlight.utils.Constants.PAIR_ID
 import com.starlight.utils.Constants.QUIT_ID
-import com.starlight.utils.Constants.SETUP_GUIDE_URL
 import com.starlight.utils.Constants.START_OR_RESUME_ID
 import com.starlight.utils.Constants.START_WITH_QUIT
 import com.starlight.utils.Constants.TEST_NETWORK_ID
@@ -109,19 +101,9 @@ import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
 
-class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
-    FavoritesHelper.FavsScreenCallBack, HomeScreenHelper.HomeScreenCallBack,
-    ComputerHelper.ComposeCallback, AddComputerHelper.ComposeCallback {
+class MainView : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
-    private var shortcutHelper = ShortcutHelper(this)
-    private var selectedApp: AppComputerObject? = null
-    private var homeViewHelper: HomeScreenHelper? = null
-    private var favsHelper: FavoritesHelper? = null
-    private var computer: ComputerHelper? = null
-    private var dataLoader: DataCollectionHelper? = null
-    private var tvHelper: TvHomeHelper? = null
-    private var gameScreenHelper: GameScreenHelper? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -163,12 +145,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             var isSideMenuOpen by remember { mutableStateOf(false) }
             val showLoader by viewModel.showAppLoaderState.observeAsState(false)
             val isMenuRequired by viewModel.isMenuRequired.observeAsState(true)
-            val homeViewHelper by viewModel.homeViewHelper.observeAsState()
-            val gameScreenHelper by viewModel.gameScreenHelper.observeAsState()
-            val favsHelper by viewModel.favsHelper.observeAsState()
             val isBackInProgress by viewModel.isBackInProgress.observeAsState(false)
-            val dataLoader by viewModel.dataCollectionHelper.observeAsState()
-            val computer by viewModel.computerHelper.observeAsState()
             val tvHelper by viewModel.tvHelper.observeAsState()
             val databaseEnabled by viewModel.hasDataBase.observeAsState(false)
             val isMainView by viewModel.isMainView.observeAsState(false)
@@ -211,13 +188,6 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             LaunchedEffect(Unit) {
                 viewModel.setAppLoaderValue(true)
             }
-
-            this@MainView.computer = computer
-            this@MainView.dataLoader = dataLoader
-            this@MainView.homeViewHelper = homeViewHelper
-            this@MainView.favsHelper = favsHelper
-            this@MainView.tvHelper = tvHelper
-            this@MainView.gameScreenHelper = gameScreenHelper
 
             config?.let { currentConfig ->
 
@@ -397,7 +367,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                     }
                 }
 
-                updateFavoritesButtonVisibility()
+                viewModel.setFavoritesVisibility(viewModel.hasFavorites.value == true)
             }
         }
     }
@@ -417,6 +387,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         super.onUserLeaveHint()
 
         if (viewModel.screen.value == "GameStreamingScreen" && !isInPictureInPictureMode) {
+            val shortcutHelper = ShortcutHelper(this)
             val elapsedSeconds = viewModel.getElapsedSessionTimeSeconds()
 
             if (elapsedSeconds >= 300) {
@@ -424,7 +395,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
                     if (!it) {
                         shortcutHelper.addWatchNextShortcut(
                             activity = this,
-                            gameScreenHelper = gameScreenHelper!!,
+                            gameScreenHelper = viewModel.gameScreenHelper.value!!,
                             viewModel = viewModel,
                             computer = viewModel.computer.value!!,
                             app = viewModel.app.value!!
@@ -463,21 +434,6 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         }
         quitGameJob?.cancel()
         info("QuitGameJob cancelled")
-    }
-
-    // Helper functions to show/hide the favorites button
-    override fun showFavoritesButton() {
-        viewModel.setFavoritesVisibility(true)
-    }
-
-    // Helper functions to show/hide the favorites button
-    override fun hideFavoritesButton() {
-        viewModel.setFavoritesVisibility(false)
-    }
-
-    // Update favorites button visibility
-    private fun updateFavoritesButtonVisibility() {
-        viewModel.setFavoritesVisibility(viewModel.hasFavorites.value == true)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -520,75 +476,6 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         viewModel.setShowHiddenApps(savedInstanceState.getBoolean("HIDDEN"))
     }
 
-    // Load details screen
-    override fun loadAppDetails(
-        app: AppComputerObject,
-        uuid: String,
-        computer: ComputerDetails,
-        managerBinder: ComputerManagerService.ComputerManagerBinder,
-        favs: Boolean
-    ) {
-        val navController = viewModel.navController.value ?: return
-        navController.navigate(Screens.DetailsScreen.route) {
-            launchSingleTop = true
-        }
-
-        viewModel.setDetailsScreenState(true)
-        viewModel.setIsMenuRequired(false)
-        viewModel.setSelectedApp(app)
-        viewModel.setUuidString(uuid)
-        viewModel.setComputerDetails(computer)
-        viewModel.setBinder(managerBinder)
-        viewModel.setisFavs(favs)
-    }
-
-    override fun reloadMainViewScreen(hidden: Boolean) {
-        viewModel.setShowHiddenApps(hidden)
-
-        viewModel.triggerReload()
-
-        viewModel.reloaded.observe(this) { reloaded ->
-            if (!reloaded) {
-                viewModel.setReloaded(true)
-            }
-        }
-    }
-
-    override fun onFavoritesCleared() {
-        viewModel.setFavoritesVisibility(false)
-    }
-
-    override fun onSettingsLaunched() {
-        viewModel.navController.value?.navigate(Screens.MainSettingsScreen.route) {
-            launchSingleTop = true
-        }
-    }
-
-    override fun onHelpLaunched() {
-        viewModel.setUrl(SETUP_GUIDE_URL)
-        viewModel.navController.value?.navigate(Screens.HelpScreen.route) {
-            launchSingleTop = true
-        }
-    }
-
-    override fun onExitLaunched() {
-        viewModel.navController.value?.navigate(Screens.Exit.route) {
-            launchSingleTop = true
-        }
-    }
-
-    override fun reloadMainViewScreen() {
-        viewModel.reloaded.observe(this) { reloaded ->
-            if (!reloaded) {
-                viewModel.setReloaded(true)
-            }
-        }
-    }
-
-    override fun updateViewLoading(loading: Boolean) {
-        viewModel.setAppLoaderValue(loading)
-    }
-
     override fun onCreateContextMenu(
         menu: ContextMenu?,
         v: View?,
@@ -602,10 +489,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
         // Set the header icon
         val icon = R.drawable.baseline_apps_24
-
-        viewModel.selectedApp.observe(this) { selectedApp ->
-            this.selectedApp = selectedApp
-        }
+        val selectedApp = viewModel.selectedApp.value
 
         when (screenState) {
 
@@ -629,7 +513,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     private fun computerContextMenu(
         menu: ContextMenu?
     ) {
-        computer?.stopPolling(false)
+        viewModel.computerHelper.value?.stopPolling(false)
 
         val computerDetails = viewModel.selectedPc.value ?: return
 
@@ -725,6 +609,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         selectedApp: AppComputerObject?,
         menu: ContextMenu
     ) {
+        val favsHelper = viewModel.favsHelper.value
+
         if (favsHelper?.lastRunningAppId != 0) {
             if (favsHelper?.lastRunningAppId == selectedApp!!.app?.id) {
                 menu.add(Menu.NONE, START_OR_RESUME_ID, 1, R.string.applist_menu_resume)
@@ -767,6 +653,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
         selectedApp: AppComputerObject?,
         menu: ContextMenu
     ) {
+        val homeViewHelper = viewModel.homeViewHelper.value
+
         if (homeViewHelper?.lastRunningAppId != 0) {
             if (homeViewHelper?.lastRunningAppId == selectedApp!!.app?.id) {
                 menu.add(Menu.NONE, START_OR_RESUME_ID, 1, R.string.applist_menu_resume)
@@ -829,10 +717,6 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
 
-        viewModel.selectedApp.observe(this) { selectedApp ->
-            this.selectedApp = selectedApp
-        }
-
         val screenState = viewModel.screen.value
 
         return when (screenState) {
@@ -856,6 +740,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     // Helper function for selected computer context menu items
     private fun computerSelectedContextMenu(item: MenuItem): Boolean {
         val selectedPc = viewModel.selectedPc.value ?: return false
+        val computer = viewModel.computerHelper.value ?: return false
 
         // Use a map to store computer details
         val computerDetails = mapOf(
@@ -878,12 +763,12 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
         return when (item.itemId) {
             PAIR_ID -> {
-                selectedPc.let { computer?.doPair(it) }
+                selectedPc.let { computer.doPair(it) }
                 true
             }
 
             WOL_ID -> {
-                selectedPc.let { computer?.doWakeOnLan(it) }
+                selectedPc.let { computer.doWakeOnLan(it) }
                 true
             }
 
@@ -915,8 +800,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             FULL_APP_LIST_ID -> {
                 lifecycleScope.launch {
                     selectedPc.let {
-                        computer?.doAppList(
-                            it,
+                        computer.doAppList(
+                            computer = it,
                             newlyPaired = false,
                             showHiddenGames = true
                         )
@@ -966,11 +851,15 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     // Helper function for selected favorites context menu items
     private fun favoritesSelectedContextMenu(item: MenuItem): Boolean {
+        val selectedApp = viewModel.selectedApp.value ?: return false
+        val favsHelper = viewModel.favsHelper.value ?: return false
+        val computer = viewModel.computer.value ?: return false
+
         return when (item.itemId) {
             START_WITH_QUIT -> {
-                viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer.value!!)
-                viewModel.setBinder(favsHelper?.managerBinder!!)
+                viewModel.setSelectedApp(selectedApp)
+                viewModel.setComputerDetails(computer)
+                viewModel.setBinder(favsHelper.managerBinder)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
                 viewModel.setDialogTitle(getString(R.string.confirm_quit))
@@ -985,8 +874,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             START_OR_RESUME_ID -> {
-                selectedApp!!.app?.let {
-                    favsHelper?.managerBinder?.let { binder ->
+                selectedApp.app?.let {
+                    favsHelper.managerBinder?.let { binder ->
                         ServerHelper.doStartStream(
                             this as AppCompatActivity,
                             it,
@@ -1000,10 +889,10 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             QUIT_ID -> {
-                favsHelper?.suspendGridUpdates = true
-                viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer.value!!)
-                viewModel.setBinder(favsHelper?.managerBinder!!)
+                favsHelper.suspendGridUpdates = true
+                viewModel.setSelectedApp(selectedApp)
+                viewModel.setComputerDetails(computer)
+                viewModel.setBinder(favsHelper.managerBinder)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
                 viewModel.setDialogTitle(getString(R.string.confirm_quit))
@@ -1018,9 +907,9 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             VIEW_DETAILS_ID -> {
-                favsHelper?.showDetails(
+                favsHelper.showDetails(
                     selectedApp,
-                    favsHelper?.managerBinder,
+                    favsHelper.managerBinder,
                     viewModel.computer.value,
                     viewModel.uuidString.value
                 )
@@ -1029,7 +918,7 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
             ADD_FAVORITE_ID -> {
                 lifecycleScope.launch(Dispatchers.Main) {
-                    favsHelper?.handleToggleFavorite(item.isChecked, selectedApp)
+                    favsHelper.handleToggleFavorite(item.isChecked, selectedApp)
                 }
                 true
             }
@@ -1040,11 +929,15 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
     // Helper function for selected main context menu items
     private fun mainScreenSelectedContextMenu(item: MenuItem): Boolean {
+        val selectedApp = viewModel.selectedApp.value ?: return false
+        val homeViewHelper = viewModel.homeViewHelper.value ?: return false
+        val computer = viewModel.computer.value ?: return false
+
         return when (item.itemId) {
             START_WITH_QUIT -> {
-                viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer.value!!)
-                viewModel.setBinder(homeViewHelper?.managerBinder!!)
+                viewModel.setSelectedApp(selectedApp)
+                viewModel.setComputerDetails(computer)
+                viewModel.setBinder(homeViewHelper.managerBinder)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
                 viewModel.setDialogTitle(getString(R.string.confirm_quit))
@@ -1059,8 +952,8 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             START_OR_RESUME_ID -> {
-                selectedApp!!.app?.let {
-                    homeViewHelper?.managerBinder?.let { binder ->
+                selectedApp.app?.let {
+                    homeViewHelper.managerBinder?.let { binder ->
                         ServerHelper.doStartStream(
                             this as AppCompatActivity,
                             it,
@@ -1074,10 +967,10 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             QUIT_ID -> {
-                homeViewHelper?.suspendGridUpdates = true
-                viewModel.setSelectedApp(selectedApp!!)
-                viewModel.setComputerDetails(viewModel.computer.value!!)
-                viewModel.setBinder(homeViewHelper?.managerBinder!!)
+                homeViewHelper.suspendGridUpdates = true
+                viewModel.setSelectedApp(selectedApp)
+                viewModel.setComputerDetails(computer)
+                viewModel.setBinder(homeViewHelper.managerBinder)
                 viewModel.setDialogValue(true)
                 viewModel.setDialogMessage(getString(R.string.applist_quit_confirmation))
                 viewModel.setDialogTitle(getString(R.string.confirm_quit))
@@ -1092,14 +985,14 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
             }
 
             FULL_APP_LIST_ID -> {
-                homeViewHelper?.refreshAppList()
+                homeViewHelper.refreshAppList()
                 true
             }
 
             VIEW_DETAILS_ID -> {
-                homeViewHelper?.showDetails(
+                homeViewHelper.showDetails(
                     selectedApp,
-                    homeViewHelper?.managerBinder,
+                    homeViewHelper.managerBinder,
                     viewModel.computer.value,
                     viewModel.computer.value?.uuid
                 )
@@ -1108,14 +1001,14 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
 
             HIDE_APP_ID -> {
                 lifecycleScope.launch {
-                    homeViewHelper?.handleHideApp(selectedApp!!, item.isChecked)
+                    homeViewHelper.handleHideApp(selectedApp, item.isChecked)
                 }
                 true
             }
 
             ADD_FAVORITE_ID -> {
                 lifecycleScope.launch(Dispatchers.Main) {
-                    homeViewHelper?.handleToggleFavorite(item.isChecked, selectedApp)
+                    homeViewHelper.handleToggleFavorite(item.isChecked, selectedApp)
                 }
                 true
             }
@@ -1128,24 +1021,6 @@ class MainView : AppCompatActivity(), OptionsHelper.OptionsCallback,
     private fun doesDatabaseExist(context: Context): Boolean {
         val dbFile: File = context.getDatabasePath(GameDataBaseManager.DB_NAME)
         return dbFile.exists()
-    }
-
-    override fun popStack() {
-        viewModel.navController.value?.popBackStack()
-        viewModel.setItemSelected(4)
-        computer?.startComputerUpdates()
-    }
-
-    override fun updateNavBar() {
-        viewModel.setIsMenuRequired(false)
-    }
-
-    override fun startDataCollection(uuid: String, pairState: Boolean) {
-        viewModel.setUuidString(uuid)
-        viewModel.setPairState(pairState)
-        viewModel.navController.value?.navigate(Screens.DataCollectionScreen.route) {
-            launchSingleTop = true
-        }
     }
 
     companion object {

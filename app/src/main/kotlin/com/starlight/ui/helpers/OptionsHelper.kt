@@ -152,7 +152,7 @@ class OptionsHelper(
                 }
             }
             dynamicList.clear()
-            (activity as? OptionsCallback)?.onFavoritesCleared()
+            viewModel.setFavoritesVisibility(false)
             loadDataAsync()
 
             deleteArrayList(key)
@@ -161,12 +161,5 @@ class OptionsHelper(
 
     suspend fun deleteArrayList(key: String) {
         PreferenceKeys.deleteArrayList(stringPreferencesKey(key), activity)
-    }
-
-    interface OptionsCallback {
-        fun onFavoritesCleared()
-        fun onSettingsLaunched()
-        fun onHelpLaunched()
-        fun onExitLaunched()
     }
 }
