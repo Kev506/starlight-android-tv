@@ -1,0 +1,4 @@
+- Improved kotlin null safety checks
+- Updated NvConnection to use a data class
+- Moved companion variables to constants
+- Removed redundant object classes and moved values to constants

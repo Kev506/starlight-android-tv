@@ -411,10 +411,10 @@ class Ac3AudioRenderer(
         }
     }
 
-    override fun playPcm(data: ShortArray?) {
+    override fun playEncodedAudio(data: ShortArray?) {
         val current: State = state
         if (current == State.RUNNING_PCM_FALLBACK) {
-            pcmFallback.playPcm(data)
+            pcmFallback.playEncodedAudio(data)
             return
         }
         if (current != State.RUNNING_ENCODED) {

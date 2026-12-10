@@ -7,10 +7,6 @@ import android.net.NetworkCapabilities
 import android.net.RouteInfo
 import android.os.Build
 import com.starlight.R
-import com.starlight.nvstream.StreamingConfiguration.Companion.StreamLocation
-import com.starlight.nvstream.StreamingConfiguration.Companion.StreamLocation.AUTO
-import com.starlight.nvstream.StreamingConfiguration.Companion.StreamLocation.LOCAL
-import com.starlight.nvstream.StreamingConfiguration.Companion.StreamLocation.REMOTE
 import com.starlight.nvstream.av.audio.AudioRenderer
 import com.starlight.nvstream.av.video.VideoDecoderRenderer
 import com.starlight.nvstream.http.ComputerDetails.AddressTuple
@@ -19,11 +15,18 @@ import com.starlight.nvstream.http.NvApp
 import com.starlight.nvstream.http.NvHTTP
 import com.starlight.nvstream.http.PairingManager
 import com.starlight.nvstream.http.StarlightCryptoProvider
-import com.starlight.nvstream.input.MouseButtonPacket
 import com.starlight.nvstream.jni.StarBridge
+import com.starlight.utils.Constants.LI_ERR_UNSUPPORTED
+import com.starlight.utils.Constants.ML_PORT_FLAG_TCP_47984
+import com.starlight.utils.Constants.ML_PORT_FLAG_TCP_47989
+import com.starlight.utils.Constants.PRESS
+import com.starlight.utils.Constants.RELEASE
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_10BIT
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_H264
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.Starlight.Companion.applicationScope
+import com.starlight.utils.StreamLocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,22 +53,16 @@ open class NvConnection(
     serverCert: X509Certificate?
 ) {
 
-    private val context: ConnectionContext =
-        ConnectionContext()
+    private var context = ConnectionContext(
+        serverAddress = host!!,
+        serverCert = serverCert,
+        riKeyId = generateRiKeyId(),
+        streamConfig = config!!,
+        riKey = generateRiAesKey(),
+        httpsPort = httpsPort
+    )
 
-    private val isMonkey: Boolean
-
-    init {
-        context.serverAddress = host
-        context.httpsPort = httpsPort
-        context.streamConfig = config!!
-        context.serverCert = serverCert
-
-        // This is unique per connection
-        context.riKey = generateRiAesKey()
-        context.riKeyId = generateRiKeyId()
-        isMonkey = ActivityManager.isUserAMonkey()
-    }
+    private val isMonkey: Boolean = ActivityManager.isUserAMonkey()
 
     // Stop the connection
     fun stop() {
@@ -91,12 +88,12 @@ open class NvConnection(
     private fun resolveServerAddress(): InetAddress {
 
         // Try to find an address that works for this host
-        val addrs = InetAddress.getAllByName(context.serverAddress!!.address)
+        val addrs = InetAddress.getAllByName(context.serverAddress.address)
         for (addr in addrs) {
             try {
                 Socket().use { s ->
                     s.setSoLinger(true, 0)
-                    s.connect(InetSocketAddress(addr, context.serverAddress!!.port), 1000)
+                    s.connect(InetSocketAddress(addr, context.serverAddress.port), 1000)
                     return addr
                 }
             } catch (e: IOException) {
@@ -118,15 +115,15 @@ open class NvConnection(
 
         val connMgr =
             appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val activeNetwork = connMgr.activeNetwork ?: return AUTO
-        val netCaps = connMgr.getNetworkCapabilities(activeNetwork) ?: return AUTO
+        val activeNetwork = connMgr.activeNetwork ?: return StreamLocation.AUTO
+        val netCaps = connMgr.getNetworkCapabilities(activeNetwork) ?: return StreamLocation.AUTO
 
         // Handle VPN and Cellular connections first, as they are always considered remote.
         if (netCaps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
             !netCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) ||
             netCaps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
         ) {
-            return REMOTE
+            return StreamLocation.REMOTE
         }
 
         // Resolve the server address outside the loop for efficiency.
@@ -134,16 +131,16 @@ open class NvConnection(
             resolveServerAddress()
         } catch (e: IOException) {
             e.printStackTrace()
-            return AUTO // Cannot determine without server address
+            return StreamLocation.AUTO // Cannot determine without server address
         }
 
-        val linkProperties = connMgr.getLinkProperties(activeNetwork) ?: return AUTO
+        val linkProperties = connMgr.getLinkProperties(activeNetwork) ?: return StreamLocation.AUTO
 
         // Check for NAT64 prefix on Android R and above.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val nat64Prefix = linkProperties.nat64Prefix
             if (nat64Prefix != null && nat64Prefix.contains(serverAddress)) {
-                return REMOTE
+                return StreamLocation.REMOTE
             }
         }
 
@@ -157,23 +154,23 @@ open class NvConnection(
             if (route.matches(serverAddress)) {
                 // Check if the route has a gateway to determine if it's on-link.
                 return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    if (!route.hasGateway()) LOCAL else REMOTE
+                    if (!route.hasGateway()) StreamLocation.LOCAL else StreamLocation.REMOTE
                 } else {
                     val gateway = route.gateway
-                    if (gateway == null || gateway.isAnyLocalAddress) LOCAL else REMOTE
+                    if (gateway == null || gateway.isAnyLocalAddress) StreamLocation.LOCAL else StreamLocation.REMOTE
                 }
             }
         }
 
         // Fallback to auto-detection if no definitive connection type is found.
-        return AUTO
+        return StreamLocation.AUTO
     }
 
     // Start the connection
     @Throws(XmlPullParserException::class, IOException::class)
     private fun startApp(): Boolean {
         val http = NvHTTP(
-            context.serverAddress!!, context.httpsPort,
+            context.serverAddress, context.httpsPort,
             uniqueId, context.serverCert, cryptoProvider
         )
         val serverInfo = http.getServerInfo(true)
@@ -199,7 +196,7 @@ open class NvConnection(
         // Determine codec mode support and HDR negotiation
         context.serverCodecModeSupport = http.getServerCodecModeSupport(serverInfo).toInt()
         context.negotiatedHdr =
-            context.streamConfig.getSupportedVideoFormats and StarBridge.VIDEO_FORMAT_MASK_10BIT != 0
+            context.streamConfig.getSupportedVideoFormats and VIDEO_FORMAT_MASK_10BIT != 0
         if (context.serverCodecModeSupport and 0x20200 == 0 && context.negotiatedHdr) {
             context.connListener!!.onDisplayTransientMessage(appContext.getString(R.string.your_pc_gpu_does_not_support_streaming_hdr_the_stream_will_be_sdr))
             context.negotiatedHdr = false
@@ -218,7 +215,7 @@ open class NvConnection(
             }
 
             (requestedWidth > 4096 || requestedHeight > 4096) &&
-                    context.streamConfig.getSupportedVideoFormats and StarBridge.VIDEO_FORMAT_MASK_H264.inv() == 0 -> {
+                    context.streamConfig.getSupportedVideoFormats and VIDEO_FORMAT_MASK_H264.inv() == 0 -> {
                 context.connListener!!.onDisplayMessage(appContext.getString(R.string.your_streaming_device_must_support_hevc_or_av1_to_stream_at_resolutions_above_4k))
                 return false
             }
@@ -237,10 +234,10 @@ open class NvConnection(
 
         // Determine connection type and packet size
         when (context.streamConfig.getRemote) {
-            AUTO -> {
+            StreamLocation.AUTO -> {
                 context.negotiatedRemoteStreaming = detectServerConnectionType()
                 context.negotiatedPacketSize =
-                    if (context.negotiatedRemoteStreaming == REMOTE) 1024 else context.streamConfig.getMaxPacketSize
+                    if (context.negotiatedRemoteStreaming == StreamLocation.REMOTE) 1024 else context.streamConfig.getMaxPacketSize
             }
 
             else -> {
@@ -378,14 +375,14 @@ open class NvConnection(
                 handleError(
                     e,
                     appName,
-                    StarBridge.ML_PORT_FLAG_TCP_47984 or StarBridge.ML_PORT_FLAG_TCP_47989
+                    ML_PORT_FLAG_TCP_47984 or ML_PORT_FLAG_TCP_47989
                 )
                 return@launch
             } catch (e: IOException) {
                 handleError(
                     e,
                     appName,
-                    StarBridge.ML_PORT_FLAG_TCP_47984 or StarBridge.ML_PORT_FLAG_TCP_47989
+                    ML_PORT_FLAG_TCP_47984 or ML_PORT_FLAG_TCP_47989
                 )
                 return@launch
             }
@@ -418,7 +415,7 @@ open class NvConnection(
     ) {
         StarBridge.setupBridge(videoDecoderRenderer, audioRenderer, connectionListener)
         val ret = StarBridge.startConnection(
-            context.serverAddress!!.address,
+            context.serverAddress.address,
             context.serverAppVersion,
             context.serverGfeVersion,
             context.rtspSessionUrl,
@@ -480,13 +477,13 @@ open class NvConnection(
 
     fun sendMouseButtonDown(mouseButton: Byte) {
         if (!isMonkey) {
-            StarBridge.sendMouseButton(MouseButtonPacket.PRESS, mouseButton)
+            StarBridge.sendMouseButton(PRESS, mouseButton)
         }
     }
 
     fun sendMouseButtonUp(mouseButton: Byte) {
         if (!isMonkey) {
-            StarBridge.sendMouseButton(MouseButtonPacket.RELEASE, mouseButton)
+            StarBridge.sendMouseButton(RELEASE, mouseButton)
         }
     }
 
@@ -546,7 +543,7 @@ open class NvConnection(
                 contactAreaMajor, contactAreaMinor, rotation, tilt
             )
         } else {
-            StarBridge.LI_ERR_UNSUPPORTED
+            LI_ERR_UNSUPPORTED
         }
     }
 
@@ -577,7 +574,7 @@ open class NvConnection(
                 pressure
             )
         } else {
-            StarBridge.LI_ERR_UNSUPPORTED
+            LI_ERR_UNSUPPORTED
         }
     }
 
@@ -588,7 +585,7 @@ open class NvConnection(
         return if (!isMonkey) {
             StarBridge.sendControllerMotionEvent(controllerNumber, motionType, x, y, z)
         } else {
-            StarBridge.LI_ERR_UNSUPPORTED
+            LI_ERR_UNSUPPORTED
         }
     }
 

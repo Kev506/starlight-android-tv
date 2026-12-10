@@ -162,7 +162,7 @@ object LimeLog {
 
     // Helper functions for logging
     fun info(msg: String?) {
-        if (msg == null) return
+        if (msg.isNullOrEmpty()) return
         applicationScope.launch {
             if (getUserAction()) {
                 Firebase.crashlytics.log("INFO: $msg")
@@ -174,7 +174,7 @@ object LimeLog {
     }
 
     fun warning(msg: String?) {
-        if (msg == null) return
+        if (msg.isNullOrEmpty()) return
         applicationScope.launch {
             if (getUserAction()) {
                 Firebase.crashlytics.log("WARNING: $msg")
@@ -186,7 +186,7 @@ object LimeLog {
     }
 
     fun severe(msg: String?) {
-        if (msg == null) return
+        if (msg.isNullOrEmpty()) return
         applicationScope.launch {
             if (getUserAction()) {
                 Firebase.crashlytics.log("SEVERE: $msg")

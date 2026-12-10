@@ -79,6 +79,8 @@ import com.starlight.ui.helpers.UiHelper
 import com.starlight.ui.modifiers.handleMainBackEvent
 import com.starlight.utils.ComputerObject
 import com.starlight.utils.Constants.CONNECTION_TEST_SERVER
+import com.starlight.utils.Constants.ML_PORT_FLAG_ALL
+import com.starlight.utils.Constants.ML_TEST_RESULT_INCONCLUSIVE
 import com.starlight.utils.Constants.PREF_KEY_LAST_NOTIFIED_CRASH_COUNT
 import com.starlight.utils.Constants.TROUBLESHOOTING_URL
 import com.starlight.utils.LimeLog.warning
@@ -533,12 +535,12 @@ fun ComputerScreenContent(
                     val ret = StarBridge.testClientConnectivity(
                         CONNECTION_TEST_SERVER,
                         443,
-                        StarBridge.ML_PORT_FLAG_ALL
+                        ML_PORT_FLAG_ALL
                     )
                     withContext(Dispatchers.Main) {
                         viewModel.setDialogMessage(
                             when (ret) {
-                                StarBridge.ML_TEST_RESULT_INCONCLUSIVE ->
+                                ML_TEST_RESULT_INCONCLUSIVE ->
                                     activity.resources.getString(R.string.nettest_text_inconclusive)
 
                                 0 -> activity.resources.getString(R.string.nettest_text_success)

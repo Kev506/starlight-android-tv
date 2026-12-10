@@ -2,8 +2,12 @@ package com.starlight.binding.input.touch
 
 import android.view.View
 import com.starlight.nvstream.NvConnection
-import com.starlight.nvstream.input.MouseButtonPacket
 import com.starlight.preferences.DataStoreConfiguration
+import com.starlight.utils.Constants.BUTTON_LEFT
+import com.starlight.utils.Constants.BUTTON_MIDDLE
+import com.starlight.utils.Constants.BUTTON_RIGHT
+import com.starlight.utils.Constants.BUTTON_X1
+import com.starlight.utils.Constants.BUTTON_X2
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,11 +47,11 @@ class RelativeTouchContext(
 
     // Indexed by MouseButtonPacket.BUTTON_XXX - 1
     private val buttonUpActions = arrayOf(
-        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT) },
-        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_MIDDLE) },
-        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT) },
-        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_X1) },
-        { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_X2) }
+        { conn.sendMouseButtonUp(BUTTON_LEFT) },
+        { conn.sendMouseButtonUp(BUTTON_MIDDLE) },
+        { conn.sendMouseButtonUp(BUTTON_RIGHT) },
+        { conn.sendMouseButtonUp(BUTTON_X1) },
+        { conn.sendMouseButtonUp(BUTTON_X2) }
     )
 
     private fun isWithinTapBounds(touchX: Int, touchY: Int): Boolean {
@@ -73,9 +77,9 @@ class RelativeTouchContext(
 
     private fun mouseButtonIndex(): Byte {
         return if (actionIndex == 1) {
-            MouseButtonPacket.BUTTON_RIGHT
+            BUTTON_RIGHT
         } else {
-            MouseButtonPacket.BUTTON_LEFT
+            BUTTON_LEFT
         }
     }
 

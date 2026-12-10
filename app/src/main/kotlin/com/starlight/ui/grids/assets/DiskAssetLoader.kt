@@ -28,9 +28,9 @@ class DiskAssetLoader(context: Context) {
 
     // Helper method to load bitmap from cache
     fun loadBitmapFromCache(loaderTuple: CachedAppAssetLoader.LoaderTuple): ScaledBitmap? {
-        val file = loaderTuple.app.id?.let { getFile(loaderTuple.computer.uuid, it) }
+        val file = loaderTuple.app.id?.let { getFile(loaderTuple.computer.uuid, it) } ?: return null
 
-        if (!file!!.exists()) {
+        if (!file.exists()) {
             return null
         }
 

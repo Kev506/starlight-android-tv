@@ -96,7 +96,7 @@ fun HelpScreen(
             },
             modifier = Modifier.fillMaxSize(),
             update = { webView ->
-                if (webView.url == null) {
+                if (webView.url.isNullOrEmpty()) {
                     webView.loadUrl(url)
                 }
             },

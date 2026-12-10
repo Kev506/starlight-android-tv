@@ -186,7 +186,7 @@ internal class WebViewYouTubePlayer(
 
         val htmlPage = readHTMLFromUTF8File(resources.openRawResource(R.raw.ayp_youtube_player))
             .replace(
-                "<<injectedVideoId>>", if (videoId != null) {
+                "<<injectedVideoId>>", if (!videoId.isNullOrEmpty()) {
                     "'$videoId'"
                 } else {
                     "undefined"

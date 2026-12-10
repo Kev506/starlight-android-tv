@@ -18,15 +18,12 @@ import java.util.concurrent.ConcurrentHashMap
  * Created by Kevin Andrews on 17/04/2026.
  */
 class AppAdapter(
-    computer: ComputerDetails, uniqueId: String,
-    showHiddenApps: Boolean, context: Context,
+    private val computer: ComputerDetails,
+    private val uniqueId: String,
+    private val showHiddenApps: Boolean,
+    context: Context,
     private val viewModel: MainViewModel
 ) {
-
-    private var computer: ComputerDetails? = null
-    private var uniqueId: String? = null
-    private var uniqueIdl: String? = null
-    private var showHiddenApps: Boolean = false
 
     // Update the hidden app IDs and notify the adapter
     fun updateHiddenApps(newHiddenAppIds: Set<Int>, hideImmediately: Boolean) {
@@ -95,8 +92,8 @@ class AppAdapter(
         }
 
         loader = CachedAppAssetLoader(
-            computer!!,
-            NetworkAssetLoader(context, uniqueId!!),
+            computer,
+            NetworkAssetLoader(context, uniqueId),
             MemoryAssetLoader(),
             DiskAssetLoader(context),
             BitmapFactory.decodeResource(context.resources, R.drawable.no_app_image)
@@ -122,14 +119,7 @@ class AppAdapter(
     }
 
     init {
-
         viewModel.allApps.clear()
-
-        this.computer = computer
-        this.uniqueId = uniqueId
-        this.uniqueIdl = uniqueId
-        this.showHiddenApps = showHiddenApps
-
         setLoader(context)
     }
 

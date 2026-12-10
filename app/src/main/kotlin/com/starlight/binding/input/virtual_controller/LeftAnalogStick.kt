@@ -2,7 +2,7 @@ package com.starlight.binding.input.virtual_controller
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.starlight.nvstream.input.ControllerButtons
+import com.starlight.utils.Constants.LS_CLICK
 
 @SuppressLint("ViewConstructor")
 class LeftAnalogStick(controller: VirtualController, context: Context?) :
@@ -10,7 +10,7 @@ class LeftAnalogStick(controller: VirtualController, context: Context?) :
 
     companion object {
         private const val MAX_ANALOG_VALUE = 0x7FFE
-        private const val LS_CLICK_FLAG = ControllerButtons.LS_CLICK
+        private const val LS_CLICK_FLAG = LS_CLICK
     }
 
     init {

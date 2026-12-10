@@ -3,8 +3,22 @@ package com.starlight.binding.input.driver
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
-import com.starlight.nvstream.input.ControllerButtons
-import com.starlight.nvstream.jni.StarBridge
+import com.starlight.utils.Constants.A
+import com.starlight.utils.Constants.B
+import com.starlight.utils.Constants.BACK
+import com.starlight.utils.Constants.DOWN
+import com.starlight.utils.Constants.LB
+import com.starlight.utils.Constants.LEFT
+import com.starlight.utils.Constants.LI_CCAP_TRIGGER_RUMBLE
+import com.starlight.utils.Constants.LS_CLICK
+import com.starlight.utils.Constants.PLAY
+import com.starlight.utils.Constants.RB
+import com.starlight.utils.Constants.RIGHT
+import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.START_SELECT
+import com.starlight.utils.Constants.UP
+import com.starlight.utils.Constants.X
+import com.starlight.utils.Constants.Y
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.LimeLog.warning
 import java.nio.ByteBuffer
@@ -25,26 +39,26 @@ class XboxOneController(
 
     init {
         capabilities =
-            (getCapabilities().toInt().or(StarBridge.LI_CCAP_TRIGGER_RUMBLE.toInt())).toShort()
+            (getCapabilities().toInt().or(LI_CCAP_TRIGGER_RUMBLE.toInt())).toShort()
     }
 
     private fun processButtons(buffer: ByteBuffer?) {
         var b = buffer!!.get()
-        setButtonFlag(ControllerButtons.PLAY, b.toInt() and 0x04)
-        setButtonFlag(ControllerButtons.BACK, b.toInt() and 0x08)
-        setButtonFlag(ControllerButtons.A, b.toInt() and 0x10)
-        setButtonFlag(ControllerButtons.B, b.toInt() and 0x20)
-        setButtonFlag(ControllerButtons.X, b.toInt() and 0x40)
-        setButtonFlag(ControllerButtons.Y, b.toInt() and 0x80)
+        setButtonFlag(PLAY, b.toInt() and 0x04)
+        setButtonFlag(BACK, b.toInt() and 0x08)
+        setButtonFlag(A, b.toInt() and 0x10)
+        setButtonFlag(B, b.toInt() and 0x20)
+        setButtonFlag(X, b.toInt() and 0x40)
+        setButtonFlag(Y, b.toInt() and 0x80)
         b = buffer.get()
-        setButtonFlag(ControllerButtons.LEFT, b.toInt() and 0x04)
-        setButtonFlag(ControllerButtons.RIGHT, b.toInt() and 0x08)
-        setButtonFlag(ControllerButtons.UP, b.toInt() and 0x01)
-        setButtonFlag(ControllerButtons.DOWN, b.toInt() and 0x02)
-        setButtonFlag(ControllerButtons.LB, b.toInt() and 0x10)
-        setButtonFlag(ControllerButtons.RB, b.toInt() and 0x20)
-        setButtonFlag(ControllerButtons.LS_CLICK, b.toInt() and 0x40)
-        setButtonFlag(ControllerButtons.RS_CLICK, b.toInt() and 0x80)
+        setButtonFlag(LEFT, b.toInt() and 0x04)
+        setButtonFlag(RIGHT, b.toInt() and 0x08)
+        setButtonFlag(UP, b.toInt() and 0x01)
+        setButtonFlag(DOWN, b.toInt() and 0x02)
+        setButtonFlag(LB, b.toInt() and 0x10)
+        setButtonFlag(RB, b.toInt() and 0x20)
+        setButtonFlag(LS_CLICK, b.toInt() and 0x40)
+        setButtonFlag(RS_CLICK, b.toInt() and 0x80)
         leftTrigger = buffer.getShort() / 1023.0f
         rightTrigger = buffer.getShort() / 1023.0f
         leftStickX = buffer.getShort() / 32767.0f
@@ -89,7 +103,7 @@ class XboxOneController(
                     } else {
                         buffer.position(buffer.position() + 2)
                     }
-                    setButtonFlag(ControllerButtons.START_SELECT, buffer.get().toInt() and 0x01)
+                    setButtonFlag(START_SELECT, buffer.get().toInt() and 0x01)
                     true
                 }
             }

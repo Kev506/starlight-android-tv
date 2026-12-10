@@ -74,16 +74,15 @@ fun FavoritesScreen(
     content: @Composable () -> Unit
 ) {
     val activity = LocalActivity.current as? AppCompatActivity ?: return
+    val context = LocalContext.current
 
     val gameViewModel = viewModel<GameViewModel> {
         val repository = GameData(
-            activity.applicationContext,
-            activity
+            context
         )
         GameViewModel(repository)
     }
 
-    val context = LocalContext.current
     var gameState by remember { mutableStateOf(GameDetailsState()) }
     val gameData by gameViewModel.gameDetails.observeAsState()
     val selectedApp by viewModel.selectedApp.observeAsState(null)
@@ -326,7 +325,7 @@ fun FavoritesScreenContent(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    if (state.ratingValue != null) {
+                    if (!state.ratingValue.isNullOrEmpty()) {
                         when (state.ratingValue) {
                             "Teen" -> {
                                 Image(
@@ -416,7 +415,7 @@ fun FavoritesScreenContent(
 
                         Spacer(modifier = Modifier.width(if (state.isFavorite) 12.dp else 0.dp))
 
-                        if (state.ratingText != null) {
+                        if (!state.ratingText.isNullOrEmpty()) {
                             val ratingValue = state.ratingText!!.take(1).toIntOrNull() ?: 0
                             val value = (ratingValue.toFloat() / 2f)
 

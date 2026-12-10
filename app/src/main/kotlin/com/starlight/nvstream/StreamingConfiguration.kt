@@ -4,14 +4,10 @@ package com.starlight.nvstream
 
 import com.starlight.nvstream.http.NvApp
 import com.starlight.nvstream.jni.StarBridge
+import com.starlight.utils.Constants.VIDEO_FORMAT_H264
+import com.starlight.utils.StreamLocation
 
 class StreamingConfiguration private constructor() {
-
-    companion object {
-        const val INVALID_APP_ID = 0
-
-        enum class StreamLocation { LOCAL, REMOTE, AUTO }
-    }
 
     private var app: NvApp? = null
     private var width: Int = 0
@@ -96,7 +92,7 @@ class StreamingConfiguration private constructor() {
         streamLocation = StreamLocation.AUTO
         enableAdaptiveResolution = false
         audioConfiguration = StarBridge.AUDIO_CONFIGURATION_STEREO
-        supportedVideoFormats = StarBridge.VIDEO_FORMAT_H264
+        supportedVideoFormats = VIDEO_FORMAT_H264
         attachedGamepadMask = 0
     }
 

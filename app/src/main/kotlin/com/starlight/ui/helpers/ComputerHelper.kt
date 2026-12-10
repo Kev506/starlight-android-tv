@@ -210,9 +210,9 @@ class ComputerHelper(
                                     PairState.PAIRED -> {
                                         success = true
                                         // Pin certificate and invalidate state
-                                        manager.getComputer(computer.uuid!!)?.serverCert =
+                                        manager.getComputer(computer.uuid ?: "")?.serverCert =
                                             pm.getPairedCert()
-                                        manager.invalidateStateForComputer(computer.uuid!!)
+                                        manager.invalidateStateForComputer(computer.uuid ?: "")
                                         // No toast needed, will open app list
                                     }
 
@@ -278,7 +278,7 @@ class ComputerHelper(
                 return
             }
 
-            computer.macAddress == null -> {
+            computer.macAddress.isNullOrEmpty() -> {
                 Toast.makeText(
                     activity,
                     R.string.wol_no_mac,
@@ -413,7 +413,7 @@ class ComputerHelper(
                 val computer = pcAdapter?.get(i)
 
                 // Check if this is the same computer
-                if (details.uuid.equals(computer?.details!!.uuid)) {
+                if (details.uuid.equals(computer?.details?.uuid ?: "")) {
                     existingEntry = computer
                     break
                 }

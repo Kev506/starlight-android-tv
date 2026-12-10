@@ -398,7 +398,7 @@ class ComputerManagerService : Service() {
         try {
             val stunResolvedAddress =
                 NvConnection.findExternalAddressForMdns("stun.starlight-stream.com", 3478)
-            if (stunResolvedAddress != null) {
+            if (!stunResolvedAddress.isNullOrEmpty()) {
                 details.remoteAddress =
                     AddressTuple(stunResolvedAddress, details.returnExternalPort())
             }
@@ -546,11 +546,11 @@ class ComputerManagerService : Service() {
 
                 val newDetails = http.getComputerDetails(isCurrentlyOnline)
 
-                if (newDetails.uuid == null) {
+                if (newDetails.uuid.isNullOrEmpty()) {
                     severe("Polling returned no UUID!")
                     return@withContext null
                 }
-                if (details.uuid != null && details.uuid != newDetails.uuid) {
+                if (!details.uuid.isNullOrEmpty() && details.uuid != newDetails.uuid) {
                     info("Polling returned the wrong PC!")
                     return@withContext null
                 }

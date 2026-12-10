@@ -11,6 +11,9 @@ import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvHTTP
 import com.starlight.nvstream.jni.StarBridge
 import com.starlight.utils.Constants.CONNECTION_TEST_SERVER
+import com.starlight.utils.Constants.ML_PORT_FLAG_TCP_47984
+import com.starlight.utils.Constants.ML_PORT_FLAG_TCP_47989
+import com.starlight.utils.Constants.ML_TEST_RESULT_INCONCLUSIVE
 import com.starlight.utils.ExtendedServiceConnection
 import com.starlight.utils.LimeLog
 import com.starlight.utils.Starlight.Companion.applicationScope
@@ -98,7 +101,7 @@ class AddComputerHelper(
         // Try parsing with "starlight" scheme directly,handling most cases
         try {
             val uri = URI("starlight://$rawUserInput")
-            if (uri.host != null && uri.host.isNotEmpty()) {
+            if (!uri.host.isNullOrEmpty()) {
                 return uri
             }
         } catch (_: URISyntaxException) {
@@ -109,7 +112,7 @@ class AddComputerHelper(
         if (rawUserInput.contains(":")) {
             try {
                 val uri = URI("starlight://[$rawUserInput]")
-                if (uri.host != null && uri.host.isNotEmpty()) {
+                if (!uri.host.isNullOrEmpty()) {
                     return uri
                 }
             } catch (_: URISyntaxException) {
@@ -134,7 +137,7 @@ class AddComputerHelper(
             val details = ComputerDetails()
             val uri = parseRawUserInputToUri(rawUserInput)
 
-            if (uri?.host != null && uri.host.isNotEmpty()) {
+            if (!uri?.host.isNullOrEmpty()) {
                 val host = uri.host
                 var port = uri.port
                 if (port == -1) {
@@ -165,10 +168,10 @@ class AddComputerHelper(
             StarBridge.testClientConnectivity(
                 CONNECTION_TEST_SERVER,
                 443,
-                StarBridge.ML_PORT_FLAG_TCP_47984 or StarBridge.ML_PORT_FLAG_TCP_47989
+                ML_PORT_FLAG_TCP_47984 or ML_PORT_FLAG_TCP_47989
             )
         } else {
-            StarBridge.ML_TEST_RESULT_INCONCLUSIVE
+            ML_TEST_RESULT_INCONCLUSIVE
         }
 
         withContext(Dispatchers.Main) {
@@ -195,7 +198,7 @@ class AddComputerHelper(
 
             !success -> {
                 val dialogText =
-                    if (portTestResult != StarBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
+                    if (portTestResult != ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
                         activity.resources.getString(R.string.nettest_text_blocked)
                     } else {
                         activity.resources.getString(R.string.addpc_fail)
@@ -226,7 +229,7 @@ class AddComputerHelper(
     // Returns true if the event should be eaten
     suspend fun handleDoneEvent(address: String?): Boolean {
         val hostAddress = address?.trim()
-        if (hostAddress!!.isEmpty()) {
+        if (hostAddress.isNullOrEmpty()) {
             Toast.makeText(
                 activity,
                 activity.resources.getString(R.string.addpc_enter_ip),

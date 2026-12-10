@@ -119,11 +119,11 @@ fun HomeAppGrid(
     val pairState by viewModel.pairState.observeAsState(false)
     val hiddenApps by viewModel.showHiddenApps.observeAsState(false)
     val name by viewModel.name.observeAsState("")
+    val context = LocalContext.current
 
     val gameViewModel = viewModel<GameViewModel> {
         val repository = GameData(
-            activity.applicationContext,
-            activity
+            context
         )
         GameViewModel(repository)
     }
