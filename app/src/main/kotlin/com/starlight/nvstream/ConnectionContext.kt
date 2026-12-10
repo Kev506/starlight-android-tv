@@ -10,7 +10,7 @@ data class ConnectionContext (
     var serverAddress: AddressTuple,
     var rtspSessionUrl: String? = null,
     var isNvidiaServerSoftware: Boolean = false,
-    var serverCert: X509Certificate,
+    var serverCert: X509Certificate?,
     var connListener: NvConnectionListener? = null,
     var serverAppVersion: String? = null,
     var serverGfeVersion: String? = null,

@@ -55,7 +55,7 @@ open class NvConnection(
 
     private var context = ConnectionContext(
         serverAddress = host!!,
-        serverCert = serverCert!!,
+        serverCert = serverCert,
         riKeyId = generateRiKeyId(),
         streamConfig = config!!,
         riKey = generateRiAesKey(),
