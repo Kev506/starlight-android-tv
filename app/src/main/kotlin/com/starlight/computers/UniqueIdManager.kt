@@ -15,7 +15,7 @@ class UniqueIdManager(context: Context) {
     init {
         uniqueId = loadUniqueId(context)
 
-        if (uniqueId == null) {
+        if (uniqueId.isNullOrEmpty()) {
             uniqueId = generateNewUniqueId(context)
         }
         info("UID is now: $uniqueId")

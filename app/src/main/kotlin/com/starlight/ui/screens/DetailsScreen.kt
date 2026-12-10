@@ -103,8 +103,7 @@ fun GameDetailsScreen(
 
     val gameViewModel = viewModel<GameViewModel> {
         val repository = GameData(
-            activity.applicationContext,
-            activity
+            context
         )
         GameViewModel(repository)
     }
@@ -382,7 +381,7 @@ fun GameDetailsContent(
                     }
                 )
             }
-            if (state.ratingValue != null) {
+            if (!state.ratingValue.isNullOrEmpty()) {
                 when (state.ratingValue) {
                     "Teen" -> {
                         Image(
@@ -512,7 +511,7 @@ fun GameDetailsContent(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                 }
-                if (state.ratingText != null) {
+                if (!state.ratingText.isNullOrEmpty()) {
                     val ratingValue = state.ratingText!!.take(1).toIntOrNull() ?: 0
                     val value = (ratingValue.toFloat() / 2f)
 

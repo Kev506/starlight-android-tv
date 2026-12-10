@@ -59,26 +59,75 @@ import com.starlight.nvstream.StreamingConfiguration
 import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvApp
 import com.starlight.nvstream.http.NvHTTP
-import com.starlight.nvstream.input.KeyboardPacket
-import com.starlight.nvstream.input.MouseButtonPacket
 import com.starlight.nvstream.jni.StarBridge
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.preferences.PreferenceKeys
 import com.starlight.ui.streamview.GameGestures
 import com.starlight.ui.streamview.StreamView
 import com.starlight.utils.Constants
+import com.starlight.utils.Constants.BUTTON_LEFT
+import com.starlight.utils.Constants.BUTTON_MIDDLE
+import com.starlight.utils.Constants.BUTTON_RIGHT
+import com.starlight.utils.Constants.BUTTON_X1
+import com.starlight.utils.Constants.BUTTON_X2
+import com.starlight.utils.Constants.COLORSPACE_REC_709
+import com.starlight.utils.Constants.COLOR_RANGE_LIMITED
 import com.starlight.utils.Constants.CONNECTION_TEST_SERVER
+import com.starlight.utils.Constants.CONN_STATUS_OKAY
+import com.starlight.utils.Constants.CONN_STATUS_POOR
 import com.starlight.utils.Constants.FRAME_PACING_BALANCED
 import com.starlight.utils.Constants.FRAME_PACING_CAP_FPS
 import com.starlight.utils.Constants.FRAME_PACING_MAX_SMOOTHNESS
+import com.starlight.utils.Constants.INVALID_APP_ID
+import com.starlight.utils.Constants.KEY_DOWN
+import com.starlight.utils.Constants.KEY_UP
+import com.starlight.utils.Constants.LI_ERR_UNSUPPORTED
+import com.starlight.utils.Constants.LI_PEN_BUTTON_PRIMARY
+import com.starlight.utils.Constants.LI_PEN_BUTTON_SECONDARY
+import com.starlight.utils.Constants.LI_ROT_UNKNOWN
+import com.starlight.utils.Constants.LI_TILT_UNKNOWN
+import com.starlight.utils.Constants.LI_TOOL_TYPE_ERASER
+import com.starlight.utils.Constants.LI_TOOL_TYPE_PEN
+import com.starlight.utils.Constants.LI_TOOL_TYPE_UNKNOWN
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_BUTTON_ONLY
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_CANCEL
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_CANCEL_ALL
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_DOWN
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_HOVER
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_HOVER_LEAVE
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_MOVE
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_UNKNOWN
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_UP
+import com.starlight.utils.Constants.ML_ERROR_FRAME_CONVERSION
+import com.starlight.utils.Constants.ML_ERROR_GRACEFUL_TERMINATION
+import com.starlight.utils.Constants.ML_ERROR_NO_VIDEO_FRAME
+import com.starlight.utils.Constants.ML_ERROR_NO_VIDEO_TRAFFIC
+import com.starlight.utils.Constants.ML_ERROR_PROTECTED_CONTENT
+import com.starlight.utils.Constants.ML_ERROR_UNEXPECTED_EARLY_TERMINATION
+import com.starlight.utils.Constants.ML_TEST_RESULT_INCONCLUSIVE
+import com.starlight.utils.Constants.MODIFIER_ALT
+import com.starlight.utils.Constants.MODIFIER_CTRL
+import com.starlight.utils.Constants.MODIFIER_META
+import com.starlight.utils.Constants.MODIFIER_SHIFT
 import com.starlight.utils.Constants.PREF_KEY_CRASH_COUNT
 import com.starlight.utils.Constants.PREF_KEY_LAST_NOTIFIED_CRASH_COUNT
+import com.starlight.utils.Constants.SS_KBE_FLAG_NON_NORMALIZED
+import com.starlight.utils.Constants.VIDEO_FORMAT_AV1_MAIN10
+import com.starlight.utils.Constants.VIDEO_FORMAT_AV1_MAIN8
+import com.starlight.utils.Constants.VIDEO_FORMAT_H264
+import com.starlight.utils.Constants.VIDEO_FORMAT_H265
+import com.starlight.utils.Constants.VIDEO_FORMAT_H265_MAIN10
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_10BIT
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_AV1
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_H264
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_H265
 import com.starlight.utils.ExtendedServiceConnection
 import com.starlight.utils.LimeLog
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.warning
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.Starlight.Companion.dataStore
+import com.starlight.utils.StreamLocation
 import com.starlight.utils.isTvDevice
 import com.starlight.utils.quitGameJob
 import kotlinx.coroutines.Dispatchers
@@ -251,7 +300,7 @@ class GameScreenHelper(
         if (!viewModel.appId.value.isNullOrEmpty()) {
             viewModel.setApp(NvApp(
                 viewModel.appName.value ?: "",
-                viewModel.appId.value?.toInt() ?: StreamingConfiguration.INVALID_APP_ID,
+                viewModel.appId.value?.toInt() ?: INVALID_APP_ID,
                 viewModel.isHdrSupported.value,
                 true
             ))
@@ -367,7 +416,7 @@ class GameScreenHelper(
             .bitrate(dataStoreConfiguration.bitrate)
             .enableLocalAudioPlayback(dataStoreConfiguration.playHostAudio)
             .maxPacketSize(1392)
-            .streamLocation(StreamingConfiguration.Companion.StreamLocation.AUTO)
+            .streamLocation(StreamLocation.AUTO)
             .supportedVideoFormats(supportedVideoFormats)
             .attachedGamepadMask(gamepadMask)
             .clientRefreshRateX100((displayRefreshRate * 100).toInt())
@@ -376,8 +425,8 @@ class GameScreenHelper(
                     dataStoreConfiguration
                 )
             )
-            .colorSpace(decoderRenderer?.preferredColorSpace() ?: StarBridge.COLORSPACE_REC_709)
-            .colorRange(decoderRenderer?.preferredColorRange() ?: StarBridge.COLOR_RANGE_LIMITED)
+            .colorSpace(decoderRenderer?.preferredColorSpace() ?: COLORSPACE_REC_709)
+            .colorRange(decoderRenderer?.preferredColorRange() ?: COLOR_RANGE_LIMITED)
             .persistGamepadsAfterDisconnect(!dataStoreConfiguration.multiController)
             .build()
 
@@ -521,7 +570,7 @@ class GameScreenHelper(
 
     // Helper function to check app ID
     private fun checkAppId(appId: Int) {
-        if (appId == StreamingConfiguration.INVALID_APP_ID) {
+        if (appId == INVALID_APP_ID) {
             viewModel.navController.value?.popBackStack()
             return
         }
@@ -612,21 +661,21 @@ class GameScreenHelper(
     // Helper function to get the supported video formats
     private fun getSupportedVideoFormats(willStreamHdr: Boolean): Int {
         // Start with baseline H.264 support
-        var supportedFormats = StarBridge.VIDEO_FORMAT_H264
+        var supportedFormats = VIDEO_FORMAT_H264
 
         decoderRenderer?.let { decoder ->
             if (decoder.isHevcSupported()) {
-                supportedFormats = supportedFormats or StarBridge.VIDEO_FORMAT_H265
+                supportedFormats = supportedFormats or VIDEO_FORMAT_H265
                 if (willStreamHdr && decoder.isHevcMain10Hdr10Supported()) {
-                    supportedFormats = supportedFormats or StarBridge.VIDEO_FORMAT_H265_MAIN10
+                    supportedFormats = supportedFormats or VIDEO_FORMAT_H265_MAIN10
                 }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 if (decoder.isAv1Supported()) {
-                    supportedFormats = supportedFormats or StarBridge.VIDEO_FORMAT_AV1_MAIN8
+                    supportedFormats = supportedFormats or VIDEO_FORMAT_AV1_MAIN8
 
                     if (willStreamHdr && decoder.isAv1Main10Supported()) {
-                        supportedFormats = supportedFormats or StarBridge.VIDEO_FORMAT_AV1_MAIN10
+                        supportedFormats = supportedFormats or VIDEO_FORMAT_AV1_MAIN10
                     }
                 }
             }
@@ -700,7 +749,7 @@ class GameScreenHelper(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val title = viewModel.appName.value ?: viewModel.pcName.value
             builder.setTitle(title)
-            if (title == viewModel.appName.value && viewModel.pcName.value != null) {
+            if (title == viewModel.appName.value && !viewModel.pcName.value.isNullOrEmpty()) {
                 builder.setSubtitle(viewModel.pcName.value)
             }
         }
@@ -969,12 +1018,12 @@ class GameScreenHelper(
             info = it
             info += " ["
             info += when {
-                videoFormat and StarBridge.VIDEO_FORMAT_MASK_H264 != 0 -> "H.264"
-                videoFormat and StarBridge.VIDEO_FORMAT_MASK_H265 != 0 -> "HEVC"
-                videoFormat and StarBridge.VIDEO_FORMAT_MASK_AV1 != 0 -> "AV1"
+                videoFormat and VIDEO_FORMAT_MASK_H264 != 0 -> "H.264"
+                videoFormat and VIDEO_FORMAT_MASK_H265 != 0 -> "HEVC"
+                videoFormat and VIDEO_FORMAT_MASK_AV1 != 0 -> "AV1"
                 else -> "UNKNOWN"
             }
-            if (videoFormat and StarBridge.VIDEO_FORMAT_MASK_10BIT != 0) {
+            if (videoFormat and VIDEO_FORMAT_MASK_10BIT != 0) {
                 info += " HDR"
             }
             info += "]"
@@ -1009,10 +1058,10 @@ class GameScreenHelper(
     // Helper function to handle special keys, true if the keystroke was consumed
     fun handleSpecialKeys(androidKeyCode: Int, down: Boolean): Boolean {
         val modifierMask = when (androidKeyCode) {
-            KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> KeyboardPacket.MODIFIER_CTRL.toInt()
-            KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> KeyboardPacket.MODIFIER_SHIFT.toInt()
-            KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> KeyboardPacket.MODIFIER_ALT.toInt()
-            KeyEvent.KEYCODE_META_LEFT, KeyEvent.KEYCODE_META_RIGHT -> KeyboardPacket.MODIFIER_META.toInt()
+            KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> MODIFIER_CTRL.toInt()
+            KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> MODIFIER_SHIFT.toInt()
+            KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> MODIFIER_ALT.toInt()
+            KeyEvent.KEYCODE_META_LEFT, KeyEvent.KEYCODE_META_RIGHT -> MODIFIER_META.toInt()
             else -> 0
         }
 
@@ -1060,9 +1109,9 @@ class GameScreenHelper(
         down: Boolean,
         nonModifierKeyCode: Int
     ): Boolean {
-        val requiredModifiers = KeyboardPacket.MODIFIER_CTRL.toInt() or
-                KeyboardPacket.MODIFIER_ALT.toInt() or
-                KeyboardPacket.MODIFIER_SHIFT.toInt()
+        val requiredModifiers = MODIFIER_CTRL.toInt() or
+                MODIFIER_ALT.toInt() or
+                MODIFIER_SHIFT.toInt()
         return modifierFlags and requiredModifiers == requiredModifiers &&
                 down &&
                 nonModifierKeyCode != KeyEvent.KEYCODE_UNKNOWN
@@ -1115,10 +1164,10 @@ class GameScreenHelper(
         var modifier = modifierState()
 
         // Use bitwise OR to combine the modifier assignments
-        modifier = modifier or (if (event.isShiftPressed) KeyboardPacket.MODIFIER_SHIFT else 0)
-        modifier = modifier or (if (event.isCtrlPressed) KeyboardPacket.MODIFIER_CTRL else 0)
-        modifier = modifier or (if (event.isAltPressed) KeyboardPacket.MODIFIER_ALT else 0)
-        modifier = modifier or (if (event.isMetaPressed) KeyboardPacket.MODIFIER_META else 0)
+        modifier = modifier or (if (event.isShiftPressed) MODIFIER_SHIFT else 0)
+        modifier = modifier or (if (event.isCtrlPressed) MODIFIER_CTRL else 0)
+        modifier = modifier or (if (event.isAltPressed) MODIFIER_ALT else 0)
+        modifier = modifier or (if (event.isMetaPressed) MODIFIER_META else 0)
 
         return modifier
     }
@@ -1142,7 +1191,7 @@ class GameScreenHelper(
         ) {
 
             if (!dataStoreConfiguration.mouseNavButtons) {
-                conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)
+                conn?.sendMouseButtonDown(BUTTON_RIGHT)
             }
 
             return true
@@ -1182,11 +1231,11 @@ class GameScreenHelper(
                 return true
             }
             conn?.sendKeyboardInput(
-                translated, KeyboardPacket.KEY_DOWN, getModifierState(event),
+                translated, KEY_DOWN, getModifierState(event),
                 if (keyboardTranslator?.isKeyTranslatable(
                         event.keyCode, event.deviceId
                     ) == true
-                ) 0 else StarBridge.SS_KBE_FLAG_NON_NORMALIZED
+                ) 0 else SS_KBE_FLAG_NON_NORMALIZED
             )
         }
         return true
@@ -1205,7 +1254,7 @@ class GameScreenHelper(
             event.keyCode == KeyEvent.KEYCODE_BACK
         ) {
             if (!dataStoreConfiguration.mouseNavButtons) {
-                conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)
+                conn?.sendMouseButtonUp(BUTTON_RIGHT)
             }
             return true
         }
@@ -1232,11 +1281,11 @@ class GameScreenHelper(
                 return unicodeChar and KeyCharacterMap.COMBINING_ACCENT == 0 && unicodeChar and KeyCharacterMap.COMBINING_ACCENT_MASK != 0
             }
             conn?.sendKeyboardInput(
-                translated, KeyboardPacket.KEY_UP, getModifierState(event),
+                translated, KEY_UP, getModifierState(event),
                 if (keyboardTranslator?.isKeyTranslatable(
                         event.keyCode, event.deviceId
                     ) == true
-                ) 0 else StarBridge.SS_KBE_FLAG_NON_NORMALIZED
+                ) 0 else SS_KBE_FLAG_NON_NORMALIZED
             )
         }
         return true
@@ -1264,20 +1313,20 @@ class GameScreenHelper(
     // Helper function to get the LiTouch event type from the event
     private fun getLiTouchTypeFromEvent(event: MotionEvent): Byte {
         return when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> StarBridge.LI_TOUCH_EVENT_DOWN
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> LI_TOUCH_EVENT_DOWN
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
                 if (event.flags and MotionEvent.FLAG_CANCELED != 0) {
-                    StarBridge.LI_TOUCH_EVENT_CANCEL
+                    LI_TOUCH_EVENT_CANCEL
                 } else {
-                    StarBridge.LI_TOUCH_EVENT_UP
+                    LI_TOUCH_EVENT_UP
                 }
 
-            MotionEvent.ACTION_MOVE -> StarBridge.LI_TOUCH_EVENT_MOVE
-            MotionEvent.ACTION_CANCEL -> StarBridge.LI_TOUCH_EVENT_CANCEL_ALL
-            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> StarBridge.LI_TOUCH_EVENT_HOVER
-            MotionEvent.ACTION_HOVER_EXIT -> StarBridge.LI_TOUCH_EVENT_HOVER_LEAVE
-            MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE -> StarBridge.LI_TOUCH_EVENT_BUTTON_ONLY
-            else -> StarBridge.LI_TOUCH_EVENT_UNKNOWN
+            MotionEvent.ACTION_MOVE -> LI_TOUCH_EVENT_MOVE
+            MotionEvent.ACTION_CANCEL -> LI_TOUCH_EVENT_CANCEL_ALL
+            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> LI_TOUCH_EVENT_HOVER
+            MotionEvent.ACTION_HOVER_EXIT -> LI_TOUCH_EVENT_HOVER_LEAVE
+            MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE -> LI_TOUCH_EVENT_BUTTON_ONLY
+            else -> LI_TOUCH_EVENT_UNKNOWN
         }
     }
 
@@ -1373,14 +1422,14 @@ class GameScreenHelper(
 
         var penButtons: Byte = 0
         if (event.buttonState and MotionEvent.BUTTON_STYLUS_PRIMARY != 0) {
-            penButtons = penButtons or StarBridge.LI_PEN_BUTTON_PRIMARY
+            penButtons = penButtons or LI_PEN_BUTTON_PRIMARY
         }
         if (event.buttonState and MotionEvent.BUTTON_STYLUS_SECONDARY != 0) {
-            penButtons = penButtons or StarBridge.LI_PEN_BUTTON_SECONDARY
+            penButtons = penButtons or LI_PEN_BUTTON_SECONDARY
         }
 
         // Simplify tilt calculation and handle potential null
-        var tiltDegrees = StarBridge.LI_TILT_UNKNOWN
+        var tiltDegrees = LI_TILT_UNKNOWN
         event.device?.let { dev ->
             dev.getMotionRange(MotionEvent.AXIS_TILT, event.source)?.let {
                 tiltDegrees = Math.toDegrees(
@@ -1398,7 +1447,7 @@ class GameScreenHelper(
             getPressureOrDistance(event, pointerIndex),
             normalizedContactArea[0], normalizedContactArea[1],
             getRotationDegrees(event, pointerIndex), tiltDegrees
-        ) != StarBridge.LI_ERR_UNSUPPORTED
+        ) != LI_ERR_UNSUPPORTED
     }
 
     // Helper function to try sending a pen event
@@ -1414,7 +1463,7 @@ class GameScreenHelper(
                 var handledStylusEvent = false
                 for (i in 0 until event.pointerCount) {
                     val toolType = convertToolTypeToStylusToolType(event, i)
-                    if (toolType == StarBridge.LI_TOOL_TYPE_UNKNOWN) {
+                    if (toolType == LI_TOOL_TYPE_UNKNOWN) {
                         // Not a stylus pointer, so skip it
                         continue
                     } else {
@@ -1432,23 +1481,23 @@ class GameScreenHelper(
             MotionEvent.ACTION_CANCEL -> {
                 // Cancel impacts all active pointers
                 return conn?.sendPenEvent(
-                    StarBridge.LI_TOUCH_EVENT_CANCEL_ALL,
-                    StarBridge.LI_TOOL_TYPE_UNKNOWN,
+                    LI_TOUCH_EVENT_CANCEL_ALL,
+                    LI_TOOL_TYPE_UNKNOWN,
                     0.toByte(),
                     0f,
                     0f,
                     0f,
                     0f,
                     0f,
-                    StarBridge.LI_ROT_UNKNOWN,
-                    StarBridge.LI_TILT_UNKNOWN
-                ) != StarBridge.LI_ERR_UNSUPPORTED
+                    LI_ROT_UNKNOWN,
+                    LI_TILT_UNKNOWN
+                ) != LI_ERR_UNSUPPORTED
             }
 
             else -> {
                 // Up, Down, and Hover events are specific to the action index
                 val toolType = convertToolTypeToStylusToolType(event, event.actionIndex)
-                return toolType != StarBridge.LI_TOOL_TYPE_UNKNOWN && sendPenEventForPointer(
+                return toolType != LI_TOOL_TYPE_UNKNOWN && sendPenEventForPointer(
                     view,
                     event,
                     eventType,
@@ -1557,42 +1606,42 @@ class GameScreenHelper(
                 }
                 if (changedButtons and MotionEvent.BUTTON_PRIMARY != 0) {
                     if (buttonState and MotionEvent.BUTTON_PRIMARY != 0) {
-                        conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT)
+                        conn?.sendMouseButtonDown(BUTTON_LEFT)
                     } else {
-                        conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+                        conn?.sendMouseButtonUp(BUTTON_LEFT)
                     }
                 }
 
                 // Mouse secondary or stylus primary is right click (stylus down is left click)
                 if (changedButtons and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_STYLUS_PRIMARY) != 0) {
                     if (buttonState and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_STYLUS_PRIMARY) != 0) {
-                        conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)
+                        conn?.sendMouseButtonDown(BUTTON_RIGHT)
                     } else {
-                        conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)
+                        conn?.sendMouseButtonUp(BUTTON_RIGHT)
                     }
                 }
 
                 // Mouse tertiary or stylus secondary is middle click
                 if (changedButtons and (MotionEvent.BUTTON_TERTIARY or MotionEvent.BUTTON_STYLUS_SECONDARY) != 0) {
                     if (buttonState and (MotionEvent.BUTTON_TERTIARY or MotionEvent.BUTTON_STYLUS_SECONDARY) != 0) {
-                        conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_MIDDLE)
+                        conn?.sendMouseButtonDown(BUTTON_MIDDLE)
                     } else {
-                        conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_MIDDLE)
+                        conn?.sendMouseButtonUp(BUTTON_MIDDLE)
                     }
                 }
                 if (dataStoreConfiguration.mouseNavButtons) {
                     if (changedButtons and MotionEvent.BUTTON_BACK != 0) {
                         if (buttonState and MotionEvent.BUTTON_BACK != 0) {
-                            conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_X1)
+                            conn?.sendMouseButtonDown(BUTTON_X1)
                         } else {
-                            conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_X1)
+                            conn?.sendMouseButtonUp(BUTTON_X1)
                         }
                     }
                     if (changedButtons and MotionEvent.BUTTON_FORWARD != 0) {
                         if (buttonState and MotionEvent.BUTTON_FORWARD != 0) {
-                            conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_X2)
+                            conn?.sendMouseButtonDown(BUTTON_X2)
                         } else {
-                            conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_X2)
+                            conn?.sendMouseButtonUp(BUTTON_X2)
                         }
                     }
                 }
@@ -1606,14 +1655,14 @@ class GameScreenHelper(
                             lastAbsTouchDownY = event.getY(0)
 
                             // Stylus is left click
-                            conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT)
+                            conn?.sendMouseButtonDown(BUTTON_LEFT)
                         } else if (event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER) {
                             lastAbsTouchDownTime = event.eventTime
                             lastAbsTouchDownX = event.getX(0)
                             lastAbsTouchDownY = event.getY(0)
 
                             // Eraser is right click
-                            conn?.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)
+                            conn?.sendMouseButtonDown(BUTTON_RIGHT)
                         }
                     } else if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
                         if (event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) {
@@ -1622,14 +1671,14 @@ class GameScreenHelper(
                             lastAbsTouchUpY = event.getY(0)
 
                             // Stylus is left click
-                            conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+                            conn?.sendMouseButtonUp(BUTTON_LEFT)
                         } else if (event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER) {
                             lastAbsTouchUpTime = event.eventTime
                             lastAbsTouchUpX = event.getX(0)
                             lastAbsTouchUpY = event.getY(0)
 
                             // Eraser is right click
-                            conn?.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)
+                            conn?.sendMouseButtonUp(BUTTON_RIGHT)
                         }
                     }
                 }
@@ -1998,7 +2047,7 @@ class GameScreenHelper(
                     dialogText += "\n\n" + activity.getString(R.string.check_ports_msg) + "\n" +
                             StarBridge.stringifyPortFlags(portFlags, "\n")
                 }
-                if (portTestResult != StarBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
+                if (portTestResult != ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
                     dialogText += "\n\n" + activity.getString(R.string.nettest_text_blocked)
                 }
 
@@ -2052,7 +2101,7 @@ class GameScreenHelper(
 
         displayedFailureDialog = true
 
-        if (errorCode == StarBridge.ML_ERROR_GRACEFUL_TERMINATION) {
+        if (errorCode == ML_ERROR_GRACEFUL_TERMINATION) {
             info("User terminated connection")
             viewModel.navController.value?.popBackStack()
         } else {
@@ -2083,20 +2132,20 @@ class GameScreenHelper(
     // Helper function to build the error message
     private fun buildErrorMessage(errorCode: Int, portTestResult: Int, portFlags: Int): String {
         var message: String = when {
-            portTestResult != StarBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0 ->
+            portTestResult != ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0 ->
                 activity.resources.getString(R.string.nettest_text_blocked)
 
             else -> when (errorCode) {
-                StarBridge.ML_ERROR_NO_VIDEO_TRAFFIC ->
+                ML_ERROR_NO_VIDEO_TRAFFIC ->
                     activity.resources.getString(R.string.no_video_received_error)
 
-                StarBridge.ML_ERROR_NO_VIDEO_FRAME ->
+                ML_ERROR_NO_VIDEO_FRAME ->
                     activity.resources.getString(R.string.no_frame_received_error)
 
-                StarBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION, StarBridge.ML_ERROR_PROTECTED_CONTENT ->
+                ML_ERROR_UNEXPECTED_EARLY_TERMINATION, ML_ERROR_PROTECTED_CONTENT ->
                     activity.resources.getString(R.string.early_termination_error)
 
-                StarBridge.ML_ERROR_FRAME_CONVERSION ->
+                ML_ERROR_FRAME_CONVERSION ->
                     activity.resources.getString(R.string.frame_conversion_error)
 
                 else -> {
@@ -2133,7 +2182,7 @@ class GameScreenHelper(
             }
 
             when (status) {
-                StarBridge.CONN_STATUS_POOR -> {
+                CONN_STATUS_POOR -> {
                     val message = if (dataStoreConfiguration.bitrate > 20000) {
                         activity.resources.getString(R.string.slow_connection_msg)
                     } else {
@@ -2146,7 +2195,7 @@ class GameScreenHelper(
                     }
                 }
 
-                StarBridge.CONN_STATUS_OKAY -> {
+                CONN_STATUS_OKAY -> {
                     viewModel.setNotificationOverlay(false)
                     viewModel.setNotificationText("")
                 }
@@ -2317,9 +2366,9 @@ class GameScreenHelper(
     // Helper function to get the rotation degrees
     private fun getRotationDegrees(event: MotionEvent, pointerIndex: Int): Short {
 
-        val device = event.device ?: return StarBridge.LI_ROT_UNKNOWN
+        val device = event.device ?: return LI_ROT_UNKNOWN
         device.getMotionRange(MotionEvent.AXIS_ORIENTATION, event.source)
-            ?: return StarBridge.LI_ROT_UNKNOWN
+            ?: return LI_ROT_UNKNOWN
 
         var rotationDegrees =
             Math.toDegrees(event.getOrientation(pointerIndex).toDouble()).toInt()
@@ -2348,9 +2397,9 @@ class GameScreenHelper(
     private fun convertToolTypeToStylusToolType(event: MotionEvent, pointerIndex: Int): Byte {
         val toolType = event.getToolType(pointerIndex)
         return when (toolType) {
-            MotionEvent.TOOL_TYPE_ERASER -> StarBridge.LI_TOOL_TYPE_ERASER
-            MotionEvent.TOOL_TYPE_STYLUS -> StarBridge.LI_TOOL_TYPE_PEN
-            else -> StarBridge.LI_TOOL_TYPE_UNKNOWN
+            MotionEvent.TOOL_TYPE_ERASER -> LI_TOOL_TYPE_ERASER
+            MotionEvent.TOOL_TYPE_STYLUS -> LI_TOOL_TYPE_PEN
+            else -> LI_TOOL_TYPE_UNKNOWN
         }
     }
 

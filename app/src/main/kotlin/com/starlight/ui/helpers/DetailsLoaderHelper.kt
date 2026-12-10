@@ -18,16 +18,14 @@ import kotlinx.coroutines.withContext
  */
 
 class DetailsLoaderHelper(
-    computer: ComputerDetails, uniqueId: String,
+    private val computer: ComputerDetails,
+    private val uniqueId: String,
     context: Context
 ) {
 
-    private var computer: ComputerDetails? = null
-    private var uniqueId: String? = null
-
     // Cancel queued operations
     fun cancelQueuedOperations() {
-        loader!!.freeCacheMemory()
+        loader?.freeCacheMemory()
         loader?.destroy()
     }
 
@@ -40,8 +38,8 @@ class DetailsLoaderHelper(
         }
 
         loader = CachedAppAssetLoader(
-            computer!!,
-            NetworkAssetLoader(context, uniqueId!!),
+            computer,
+            NetworkAssetLoader(context, uniqueId),
             MemoryAssetLoader(),
             DiskAssetLoader(context),
             BitmapFactory.decodeResource(context.resources, R.drawable.no_app_image)
@@ -61,7 +59,7 @@ class DetailsLoaderHelper(
             return@withContext null
         }
 
-        return@withContext image!!
+        return@withContext image
     }
 
     // Get the video from the database
@@ -75,7 +73,7 @@ class DetailsLoaderHelper(
             return ""
         }
 
-        return videoUrl!!
+        return videoUrl ?: ""
     }
 
     // Get the slug from the database
@@ -83,20 +81,16 @@ class DetailsLoaderHelper(
         val dbHandler = GameDataBaseManager.getInstance(context)
         val appData = dbHandler?.getAppData(app?.id.toString())
 
-        val slug = if (appData?.slug != null) {
+        val slug = if (!appData?.slug.isNullOrEmpty()) {
             appData.slug
         } else {
             return ""
         }
 
-        return slug!!
+        return slug ?: ""
     }
 
     init {
-
-        this.computer = computer
-        this.uniqueId = uniqueId
-
         setLoader(context)
     }
 

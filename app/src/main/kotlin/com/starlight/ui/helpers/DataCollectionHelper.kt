@@ -128,14 +128,14 @@ class DataCollectionHelper(
             }
 
             // App list is the same or empty
-            if (details.rawAppList == null || details.rawAppList == lastRawApplist) {
+            if (details.rawAppList.isNullOrEmpty() || details.rawAppList == lastRawApplist) {
 
                 return@ComputerManagerListener
             }
 
             lastRawApplist = details.rawAppList
             applicationScope.launch(Dispatchers.Main) {
-                updateDatabaseWithAppList(details.rawAppList!!)
+                updateDatabaseWithAppList(details.rawAppList ?: "")
             }
         })
         if (poller == null) {

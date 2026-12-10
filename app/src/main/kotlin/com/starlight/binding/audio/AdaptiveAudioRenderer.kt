@@ -169,7 +169,7 @@ class AdaptiveAudioRenderer(
     }
 
     @Synchronized
-    override fun playPcm(data: ShortArray?) {
+    override fun playEncodedAudio(data: ShortArray?) {
         if (data == null) return
 
         if (StarBridge.getPendingAudioDuration() >= 150) {
@@ -180,7 +180,7 @@ class AdaptiveAudioRenderer(
         if (activeMode == AudioMode.AAUDIO) {
             AAudioRenderer.playDecodedAudio(data)
         } else {
-            audioTrackRenderer.playPcm(data)
+            audioTrackRenderer.playEncodedAudio(data)
         }
     }
 

@@ -10,15 +10,15 @@ import com.starlight.utils.AppComputerObject
 import kotlinx.coroutines.launch
 
 class GameViewModel(private val gameRepository: GameData) : ViewModel() {
-    private val _gameDetails = MutableLiveData<GameDetails>()
-    val gameDetails: LiveData<GameDetails> = _gameDetails
+    val gameDetails: LiveData<GameDetails>
+        field = MutableLiveData<GameDetails>()
 
     fun loadGame(app: AppComputerObject) {
 
         viewModelScope.launch {
             // The ViewModel asks the repository for data.
             val data: GameDetails = gameRepository.getGameDetailsFromSource(app)
-            _gameDetails.postValue(data)
+            gameDetails.postValue(data)
         }
     }
 }

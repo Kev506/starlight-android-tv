@@ -4,7 +4,6 @@ import android.content.ContentResolver
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import android.net.Uri
-import androidx.appcompat.app.AppCompatActivity
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.Translator
@@ -20,15 +19,12 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
 
-class GameData(private val context: Context, activity: AppCompatActivity) {
+class GameData(private val context: Context) {
 
     private var translator: Translator? = null
-    private var appCompatActivity: AppCompatActivity? = null
     private var game = GameDetails()
 
     init {
-        appCompatActivity = activity
-
         applicationScope.launch(Dispatchers.Main) {
             setUpTranslator()
         }

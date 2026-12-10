@@ -235,7 +235,7 @@ class NvHTTP(
         val details = ComputerDetails()
         details.name = getXmlString(serverInfo, "hostname", false)
 
-        if (details.name == null || details.name!!.isEmpty()) {
+        if (details.name.isNullOrEmpty()) {
             details.name = "UNKNOWN"
         }
 

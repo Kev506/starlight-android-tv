@@ -113,7 +113,7 @@ class AudioTrackRenderer(private val context: Context, private val enableAudioFx
     }
 
     @Synchronized
-    override fun playPcm(data: ShortArray?) {
+    override fun playEncodedAudio(data: ShortArray?) {
         val t = track ?: return
         if (data == null || data.isEmpty()) return
 

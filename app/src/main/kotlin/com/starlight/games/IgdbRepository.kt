@@ -84,7 +84,7 @@ class IgdbRepository(
             val tokenManager = TwitchTokenManager(activity.applicationContext)
             var validToken = tokenManager.getValidToken()
 
-            if (validToken == null) {
+            if (validToken.isNullOrEmpty()) {
 
                 if (!igdbConfig.clientId.isNullOrEmpty() && !igdbConfig.clientSecret.isNullOrEmpty()) {
                     val newTokenObj = TwitchAuthRepository.fetchNewToken(

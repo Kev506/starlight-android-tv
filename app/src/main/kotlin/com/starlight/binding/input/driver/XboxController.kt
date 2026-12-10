@@ -5,8 +5,24 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbEndpoint
 import android.os.SystemClock
-import com.starlight.nvstream.input.ControllerButtons
-import com.starlight.nvstream.jni.StarBridge
+import com.starlight.utils.Constants.A
+import com.starlight.utils.Constants.B
+import com.starlight.utils.Constants.BACK
+import com.starlight.utils.Constants.DOWN
+import com.starlight.utils.Constants.LB
+import com.starlight.utils.Constants.LEFT
+import com.starlight.utils.Constants.LI_CCAP_ANALOG_TRIGGERS
+import com.starlight.utils.Constants.LI_CCAP_RUMBLE
+import com.starlight.utils.Constants.LI_CTYPE_XBOX
+import com.starlight.utils.Constants.LS_CLICK
+import com.starlight.utils.Constants.PLAY
+import com.starlight.utils.Constants.RB
+import com.starlight.utils.Constants.RIGHT
+import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.START_SELECT
+import com.starlight.utils.Constants.UP
+import com.starlight.utils.Constants.X
+import com.starlight.utils.Constants.Y
 import com.starlight.utils.LimeLog.warning
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Job
@@ -34,15 +50,15 @@ abstract class XboxController(
     private var inputJob: Job? = null
 
     init {
-        this.type = StarBridge.LI_CTYPE_XBOX
+        this.type = LI_CTYPE_XBOX
         this.capabilities =
-            (StarBridge.LI_CCAP_ANALOG_TRIGGERS or StarBridge.LI_CCAP_RUMBLE)
+            (LI_CCAP_ANALOG_TRIGGERS or LI_CCAP_RUMBLE)
         buttonFlags =
-            ControllerButtons.A or ControllerButtons.B or ControllerButtons.X or ControllerButtons.Y or
-                    ControllerButtons.UP or ControllerButtons.DOWN or ControllerButtons.LEFT or ControllerButtons.RIGHT or
-                    ControllerButtons.LB or ControllerButtons.RB or
-                    ControllerButtons.LS_CLICK or ControllerButtons.RS_CLICK or
-                    ControllerButtons.BACK or ControllerButtons.PLAY or ControllerButtons.START_SELECT
+            A or B or X or Y or
+                    UP or DOWN or LEFT or RIGHT or
+                    LB or RB or
+                    LS_CLICK or RS_CLICK or
+                    BACK or PLAY or START_SELECT
     }
 
     private fun createInputJob(): Job {

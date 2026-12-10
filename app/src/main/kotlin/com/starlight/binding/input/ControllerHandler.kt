@@ -45,15 +45,72 @@ import com.starlight.binding.input.driver.Controller
 import com.starlight.binding.input.driver.UsbDriverListener
 import com.starlight.binding.input.driver.UsbDriverService
 import com.starlight.nvstream.NvConnection
-import com.starlight.nvstream.input.ControllerButtons
-import com.starlight.nvstream.input.MouseButtonPacket
-import com.starlight.nvstream.jni.StarBridge
 import com.starlight.nvstream.jni.StarBridge.guessControllerHasPaddles
 import com.starlight.nvstream.jni.StarBridge.guessControllerHasShareButton
 import com.starlight.nvstream.jni.StarBridge.guessControllerType
 import com.starlight.preferences.AnalogStickForScrolling
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.ui.streamview.GameGestures
+import com.starlight.utils.Constants.A
+import com.starlight.utils.Constants.B
+import com.starlight.utils.Constants.BACK
+import com.starlight.utils.Constants.BASE_SPEED
+import com.starlight.utils.Constants.BATTERY_RECHECK_INTERVAL_MS
+import com.starlight.utils.Constants.BUTTON_LEFT
+import com.starlight.utils.Constants.BUTTON_RIGHT
+import com.starlight.utils.Constants.DOWN
+import com.starlight.utils.Constants.EMULATING_SELECT
+import com.starlight.utils.Constants.EMULATING_SPECIAL
+import com.starlight.utils.Constants.EMULATING_TOUCHPAD
+import com.starlight.utils.Constants.HAT_THRESHOLD
+import com.starlight.utils.Constants.LB
+import com.starlight.utils.Constants.LEFT
+import com.starlight.utils.Constants.LI_BATTERY_PERCENTAGE_UNKNOWN
+import com.starlight.utils.Constants.LI_BATTERY_STATE_CHARGING
+import com.starlight.utils.Constants.LI_BATTERY_STATE_DISCHARGING
+import com.starlight.utils.Constants.LI_BATTERY_STATE_FULL
+import com.starlight.utils.Constants.LI_BATTERY_STATE_NOT_CHARGING
+import com.starlight.utils.Constants.LI_BATTERY_STATE_UNKNOWN
+import com.starlight.utils.Constants.LI_CCAP_ACCEL
+import com.starlight.utils.Constants.LI_CCAP_ANALOG_TRIGGERS
+import com.starlight.utils.Constants.LI_CCAP_BATTERY_STATE
+import com.starlight.utils.Constants.LI_CCAP_GYRO
+import com.starlight.utils.Constants.LI_CCAP_RGB_LED
+import com.starlight.utils.Constants.LI_CCAP_RUMBLE
+import com.starlight.utils.Constants.LI_CCAP_TOUCHPAD
+import com.starlight.utils.Constants.LI_CCAP_TRIGGER_RUMBLE
+import com.starlight.utils.Constants.LI_CTYPE_NINTENDO
+import com.starlight.utils.Constants.LI_CTYPE_PS
+import com.starlight.utils.Constants.LI_CTYPE_UNKNOWN
+import com.starlight.utils.Constants.LI_CTYPE_XBOX
+import com.starlight.utils.Constants.LI_ERR_UNSUPPORTED
+import com.starlight.utils.Constants.LI_MOTION_TYPE_ACCEL
+import com.starlight.utils.Constants.LI_MOTION_TYPE_GYRO
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_CANCEL
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_CANCEL_ALL
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_DOWN
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_MOVE
+import com.starlight.utils.Constants.LI_TOUCH_EVENT_UP
+import com.starlight.utils.Constants.LS_CLICK
+import com.starlight.utils.Constants.MAXIMUM_BUMPER_UP_DELAY_MS
+import com.starlight.utils.Constants.MAX_GAMEPADS
+import com.starlight.utils.Constants.MAX_STICK_VALUE
+import com.starlight.utils.Constants.MAX_TRIGGER_VALUE
+import com.starlight.utils.Constants.MISC
+import com.starlight.utils.Constants.PADDLE1
+import com.starlight.utils.Constants.PADDLE2
+import com.starlight.utils.Constants.PADDLE3
+import com.starlight.utils.Constants.PADDLE4
+import com.starlight.utils.Constants.PLAY
+import com.starlight.utils.Constants.RB
+import com.starlight.utils.Constants.RIGHT
+import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.START_DOWN_TIME_MOUSE_MODE_MS
+import com.starlight.utils.Constants.START_SELECT
+import com.starlight.utils.Constants.TOUCHPAD
+import com.starlight.utils.Constants.UP
+import com.starlight.utils.Constants.X
+import com.starlight.utils.Constants.Y
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.CloseableCoroutineDispatcher
@@ -654,7 +711,7 @@ class ControllerHandler(
         }
         context.ignoreBack = shouldIgnoreBack(dev)
 
-        if (devName != null) {
+        if (!devName.isNullOrEmpty()) {
             // For the Nexus Player (and probably other ATV devices), we should
             // use the back button as start since it doesn't have a start/menu button
             // on the controller
@@ -802,17 +859,17 @@ class ControllerHandler(
             !areBatteryCapacitiesEqual(currentBatteryCapacity, context.lastReportedBatteryCapacity)
         ) {
             val state: Byte = when (currentBatteryStatus) {
-                BatteryState.STATUS_UNKNOWN -> StarBridge.LI_BATTERY_STATE_UNKNOWN
-                BatteryState.STATUS_CHARGING -> StarBridge.LI_BATTERY_STATE_CHARGING
-                BatteryState.STATUS_DISCHARGING -> StarBridge.LI_BATTERY_STATE_DISCHARGING
-                BatteryState.STATUS_NOT_CHARGING -> StarBridge.LI_BATTERY_STATE_NOT_CHARGING
-                BatteryState.STATUS_FULL -> StarBridge.LI_BATTERY_STATE_FULL
+                BatteryState.STATUS_UNKNOWN -> LI_BATTERY_STATE_UNKNOWN
+                BatteryState.STATUS_CHARGING -> LI_BATTERY_STATE_CHARGING
+                BatteryState.STATUS_DISCHARGING -> LI_BATTERY_STATE_DISCHARGING
+                BatteryState.STATUS_NOT_CHARGING -> LI_BATTERY_STATE_NOT_CHARGING
+                BatteryState.STATUS_FULL -> LI_BATTERY_STATE_FULL
                 else -> {
                     return
                 }
             }
             val percentage: Byte = if (java.lang.Float.isNaN(currentBatteryCapacity)) {
-                StarBridge.LI_BATTERY_PERCENTAGE_UNKNOWN
+                LI_BATTERY_PERCENTAGE_UNKNOWN
             } else {
                 (currentBatteryCapacity * 100).toInt().toByte()
             }
@@ -984,34 +1041,34 @@ class ControllerHandler(
     // Helper function to handle mouse emulation
     private fun handleMouseEmulation(context: GenericControllerContext, inputMap: Int) {
         val changedMask = inputMap xor context.mouseEmulationLastInputMap
-        val aDown = inputMap and ControllerButtons.A != 0
-        val bDown = inputMap and ControllerButtons.B != 0
+        val aDown = inputMap and A != 0
+        val bDown = inputMap and B != 0
         context.mouseEmulationLastInputMap = inputMap
 
-        if (changedMask and ControllerButtons.A != 0) {
+        if (changedMask and A != 0) {
             if (aDown) {
-                conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT)
+                conn.sendMouseButtonDown(BUTTON_LEFT)
             } else {
-                conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+                conn.sendMouseButtonUp(BUTTON_LEFT)
             }
         }
-        if (changedMask and ControllerButtons.B != 0) {
+        if (changedMask and B != 0) {
             if (bDown) {
-                conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)
+                conn.sendMouseButtonDown(BUTTON_RIGHT)
             } else {
-                conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)
+                conn.sendMouseButtonUp(BUTTON_RIGHT)
             }
         }
-        if (changedMask and ControllerButtons.UP != 0 && inputMap and ControllerButtons.UP != 0) {
+        if (changedMask and UP != 0 && inputMap and UP != 0) {
             conn.sendMouseScroll(1.toByte())
         }
-        if (changedMask and ControllerButtons.DOWN != 0 && inputMap and ControllerButtons.DOWN != 0) {
+        if (changedMask and DOWN != 0 && inputMap and DOWN != 0) {
             conn.sendMouseScroll((-1).toByte())
         }
-        if (changedMask and ControllerButtons.RIGHT != 0 && inputMap and ControllerButtons.RIGHT != 0) {
+        if (changedMask and RIGHT != 0 && inputMap and RIGHT != 0) {
             conn.sendMouseHScroll(1.toByte())
         }
-        if (changedMask and ControllerButtons.LEFT != 0 && inputMap and ControllerButtons.LEFT != 0) {
+        if (changedMask and LEFT != 0 && inputMap and LEFT != 0) {
             conn.sendMouseHScroll((-1).toByte())
         }
     }
@@ -1354,22 +1411,22 @@ class ControllerHandler(
         if (context.hatXAxis != -1 && context.hatYAxis != -1) {
             // Use a more concise way to update inputMap
             context.inputMap =
-                context.inputMap and (ControllerButtons.LEFT or ControllerButtons.RIGHT).inv()
+                context.inputMap and (LEFT or RIGHT).inv()
             if (hatX < -HAT_THRESHOLD) {
-                context.inputMap = context.inputMap or ControllerButtons.LEFT
+                context.inputMap = context.inputMap or LEFT
                 context.isHatXAxisUsed = true
             } else if (hatX > HAT_THRESHOLD) {
-                context.inputMap = context.inputMap or ControllerButtons.RIGHT
+                context.inputMap = context.inputMap or RIGHT
                 context.isHatXAxisUsed = true
             }
 
             context.inputMap =
-                context.inputMap and (ControllerButtons.UP or ControllerButtons.DOWN).inv()
+                context.inputMap and (UP or DOWN).inv()
             if (hatY < -HAT_THRESHOLD) {
-                context.inputMap = context.inputMap or ControllerButtons.UP
+                context.inputMap = context.inputMap or UP
                 context.isHatYAxisUsed = true
             } else if (hatY > HAT_THRESHOLD) {
-                context.inputMap = context.inputMap or ControllerButtons.DOWN
+                context.inputMap = context.inputMap or DOWN
                 context.isHatYAxisUsed = true
             }
         }
@@ -1406,7 +1463,7 @@ class ControllerHandler(
             normalizedX,
             normalizedY,
             normalizedPressure
-        ) != StarBridge.LI_ERR_UNSUPPORTED
+        ) != LI_ERR_UNSUPPORTED
     }
 
     // Helper function to normalize values, handling null ranges
@@ -1433,13 +1490,13 @@ class ControllerHandler(
 
         // Handle touchpad events
         val touchType = when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> StarBridge.LI_TOUCH_EVENT_DOWN
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> LI_TOUCH_EVENT_DOWN
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
-                if (event.flags and MotionEvent.FLAG_CANCELED != 0) StarBridge.LI_TOUCH_EVENT_CANCEL
-                else StarBridge.LI_TOUCH_EVENT_UP
+                if (event.flags and MotionEvent.FLAG_CANCELED != 0) LI_TOUCH_EVENT_CANCEL
+                else LI_TOUCH_EVENT_UP
 
-            MotionEvent.ACTION_MOVE -> StarBridge.LI_TOUCH_EVENT_MOVE
-            MotionEvent.ACTION_CANCEL -> StarBridge.LI_TOUCH_EVENT_CANCEL_ALL
+            MotionEvent.ACTION_MOVE -> LI_TOUCH_EVENT_MOVE
+            MotionEvent.ACTION_CANCEL -> LI_TOUCH_EVENT_CANCEL_ALL
             MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE ->
                 return handleTouchpadButtonEvent(event, context)
 
@@ -1463,12 +1520,12 @@ class ControllerHandler(
     private fun handleMouseEvent(event: MotionEvent, context: InputDeviceContext): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                context.inputMap = context.inputMap or ControllerButtons.Extended.TOUCHPAD
+                context.inputMap = context.inputMap or TOUCHPAD
                 sendControllerInputPacket(context)
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                context.inputMap = context.inputMap and ControllerButtons.Extended.TOUCHPAD.inv()
+                context.inputMap = context.inputMap and TOUCHPAD.inv()
                 sendControllerInputPacket(context)
             }
 
@@ -1487,9 +1544,9 @@ class ControllerHandler(
         }
 
         if (event.actionMasked == MotionEvent.ACTION_BUTTON_PRESS) {
-            context.inputMap = context.inputMap or ControllerButtons.Extended.TOUCHPAD
+            context.inputMap = context.inputMap or TOUCHPAD
         } else {
-            context.inputMap = context.inputMap and ControllerButtons.Extended.TOUCHPAD.inv()
+            context.inputMap = context.inputMap and TOUCHPAD.inv()
         }
         sendControllerInputPacket(context)
         return !prefConfig.gamepadTouchpadAsMouse
@@ -1512,9 +1569,9 @@ class ControllerHandler(
     // Helper function to handle cancel event
     private fun handleCancelEvent(context: InputDeviceContext): Boolean {
         return conn.sendControllerTouchEvent(
-            context.controllerNumber.toByte(), StarBridge.LI_TOUCH_EVENT_CANCEL_ALL,
+            context.controllerNumber.toByte(), LI_TOUCH_EVENT_CANCEL_ALL,
             0, 0f, 0f, 0f
-        ) != StarBridge.LI_ERR_UNSUPPORTED
+        ) != LI_ERR_UNSUPPORTED
     }
 
     // Helper function to handle down/up events
@@ -1915,7 +1972,7 @@ class ControllerHandler(
                     val z = sensorEvent.values[zIndex] * zFactor
 
                     // Clearer conversion logic based on motion type.
-                    val convertedValues = if (motionType == StarBridge.LI_MOTION_TYPE_GYRO) {
+                    val convertedValues = if (motionType == LI_MOTION_TYPE_GYRO) {
                         floatArrayOf(x * radToDegFactor, y * radToDegFactor, z * radToDegFactor)
                     } else {
                         floatArrayOf(x, y, z)
@@ -2003,7 +2060,7 @@ class ControllerHandler(
 
                 // Handle specific sensor type
                 when (motionType) {
-                    StarBridge.LI_MOTION_TYPE_ACCEL -> {
+                    LI_MOTION_TYPE_ACCEL -> {
                         deviceContext.accelReportRateHz = cappedReportRateHz
                         deviceContext.accelJob?.cancel()
                         deviceContext.accelJob = handleSensor(
@@ -2012,7 +2069,7 @@ class ControllerHandler(
                         )
                     }
 
-                    StarBridge.LI_MOTION_TYPE_GYRO -> {
+                    LI_MOTION_TYPE_GYRO -> {
                         deviceContext.gyroReportRateHz = cappedReportRateHz
                         deviceContext.gyroJob?.cancel()
                         deviceContext.gyroJob = handleSensor(
@@ -2056,8 +2113,8 @@ class ControllerHandler(
         // Launch a new coroutine that will manage the sensor listener's lifecycle
         return applicationScope.launch(Dispatchers.Main) {
             val sensorType = when (motionType) {
-                StarBridge.LI_MOTION_TYPE_ACCEL -> Sensor.TYPE_ACCELEROMETER
-                StarBridge.LI_MOTION_TYPE_GYRO -> Sensor.TYPE_GYROSCOPE
+                LI_MOTION_TYPE_ACCEL -> Sensor.TYPE_ACCELEROMETER
+                LI_MOTION_TYPE_GYRO -> Sensor.TYPE_GYROSCOPE
                 else -> return@launch // Invalid type, exit coroutine
             }
 
@@ -2101,8 +2158,8 @@ class ControllerHandler(
         motionType: Byte
     ): KMutableProperty0<SensorEventListener?>? {
         return when (motionType) {
-            StarBridge.LI_MOTION_TYPE_ACCEL -> deviceContext::accelListener
-            StarBridge.LI_MOTION_TYPE_GYRO -> deviceContext::gyroListener
+            LI_MOTION_TYPE_ACCEL -> deviceContext::accelListener
+            LI_MOTION_TYPE_GYRO -> deviceContext::gyroListener
             else -> null
         }
     }
@@ -2175,10 +2232,10 @@ class ControllerHandler(
         // Check if we're emulating the select button
         if (context.emulatingButtonFlags and EMULATING_SELECT != 0) {
             // If either start or LB is up, select comes up too
-            if (context.inputMap and ControllerButtons.PLAY == 0 ||
-                context.inputMap and ControllerButtons.LB == 0
+            if (context.inputMap and PLAY == 0 ||
+                context.inputMap and LB == 0
             ) {
-                context.inputMap = context.inputMap and ControllerButtons.BACK.inv()
+                context.inputMap = context.inputMap and BACK.inv()
                 context.emulatingButtonFlags =
                     context.emulatingButtonFlags and EMULATING_SELECT.inv()
             }
@@ -2187,8 +2244,8 @@ class ControllerHandler(
         // Check if we're emulating the special button
         if (context.emulatingButtonFlags and EMULATING_SPECIAL != 0) {
             // If either start or select and RB is up, the special button comes up too
-            if (context.inputMap and ControllerButtons.PLAY == 0 || context.inputMap and ControllerButtons.BACK == 0 && context.inputMap and ControllerButtons.RB == 0) {
-                context.inputMap = context.inputMap and ControllerButtons.START_SELECT.inv()
+            if (context.inputMap and PLAY == 0 || context.inputMap and BACK == 0 && context.inputMap and RB == 0) {
+                context.inputMap = context.inputMap and START_SELECT.inv()
                 context.emulatingButtonFlags =
                     context.emulatingButtonFlags and EMULATING_SPECIAL.inv()
             }
@@ -2197,10 +2254,10 @@ class ControllerHandler(
         // Check if we're emulating the touchpad button
         if (context.emulatingButtonFlags and EMULATING_TOUCHPAD != 0) {
             // If either select or LB is up, touchpad comes up too
-            if (context.inputMap and ControllerButtons.BACK == 0 ||
-                context.inputMap and ControllerButtons.LB == 0
+            if (context.inputMap and BACK == 0 ||
+                context.inputMap and LB == 0
             ) {
-                context.inputMap = context.inputMap and ControllerButtons.Extended.TOUCHPAD.inv()
+                context.inputMap = context.inputMap and TOUCHPAD.inv()
                 context.emulatingButtonFlags =
                     context.emulatingButtonFlags and EMULATING_TOUCHPAD.inv()
             }
@@ -2215,29 +2272,29 @@ class ControllerHandler(
     ): Boolean {
         when (keyCode) {
             KeyEvent.KEYCODE_BUTTON_MODE -> context.inputMap =
-                context.inputMap and ControllerButtons.START_SELECT.inv()
+                context.inputMap and START_SELECT.inv()
 
             KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> {
                 // Sometimes we'll get a spurious key up event on controller disconnect.
                 // Make sure it's real by checking that the key is actually down before taking
                 // any action.
-                if (context.inputMap and ControllerButtons.PLAY != 0 && event.eventTime - context.startDownTime > START_DOWN_TIME_MOUSE_MODE_MS &&
+                if (context.inputMap and PLAY != 0 && event.eventTime - context.startDownTime > START_DOWN_TIME_MOUSE_MODE_MS &&
                     prefConfig.mouseEmulation
                 ) {
                     context.toggleMouseEmulation()
                 }
-                context.inputMap = context.inputMap and ControllerButtons.PLAY.inv()
+                context.inputMap = context.inputMap and PLAY.inv()
             }
 
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_SELECT -> context.inputMap =
-                context.inputMap and ControllerButtons.BACK.inv()
+                context.inputMap and BACK.inv()
 
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (context.isHatXAxisUsed) {
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap and ControllerButtons.LEFT.inv()
+                context.inputMap = context.inputMap and LEFT.inv()
             }
 
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -2245,7 +2302,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap and ControllerButtons.RIGHT.inv()
+                context.inputMap = context.inputMap and RIGHT.inv()
             }
 
             KeyEvent.KEYCODE_DPAD_UP -> {
@@ -2253,7 +2310,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap and ControllerButtons.UP.inv()
+                context.inputMap = context.inputMap and UP.inv()
             }
 
             KeyEvent.KEYCODE_DPAD_DOWN -> {
@@ -2261,7 +2318,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap and ControllerButtons.DOWN.inv()
+                context.inputMap = context.inputMap and DOWN.inv()
             }
 
             KeyEvent.KEYCODE_DPAD_UP_LEFT -> {
@@ -2270,7 +2327,7 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap and (ControllerButtons.UP or ControllerButtons.LEFT).inv()
+                    context.inputMap and (UP or LEFT).inv()
             }
 
             KeyEvent.KEYCODE_DPAD_UP_RIGHT -> {
@@ -2279,7 +2336,7 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap and (ControllerButtons.UP or ControllerButtons.RIGHT).inv()
+                    context.inputMap and (UP or RIGHT).inv()
             }
 
             KeyEvent.KEYCODE_DPAD_DOWN_LEFT -> {
@@ -2288,7 +2345,7 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap and (ControllerButtons.DOWN or ControllerButtons.LEFT).inv()
+                    context.inputMap and (DOWN or LEFT).inv()
             }
 
             KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> {
@@ -2297,42 +2354,42 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap and (ControllerButtons.DOWN or ControllerButtons.RIGHT).inv()
+                    context.inputMap and (DOWN or RIGHT).inv()
             }
 
             KeyEvent.KEYCODE_BUTTON_B -> context.inputMap =
-                context.inputMap and ControllerButtons.B.inv()
+                context.inputMap and B.inv()
 
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BUTTON_A -> context.inputMap =
-                context.inputMap and ControllerButtons.A.inv()
+                context.inputMap and A.inv()
 
             KeyEvent.KEYCODE_BUTTON_X -> context.inputMap =
-                context.inputMap and ControllerButtons.X.inv()
+                context.inputMap and X.inv()
 
             KeyEvent.KEYCODE_BUTTON_Y -> context.inputMap =
-                context.inputMap and ControllerButtons.Y.inv()
+                context.inputMap and Y.inv()
 
             KeyEvent.KEYCODE_BUTTON_L1 -> {
-                context.inputMap = context.inputMap and ControllerButtons.LB.inv()
+                context.inputMap = context.inputMap and LB.inv()
                 context.lastLbUpTime = event.eventTime
             }
 
             KeyEvent.KEYCODE_BUTTON_R1 -> {
-                context.inputMap = context.inputMap and ControllerButtons.RB.inv()
+                context.inputMap = context.inputMap and RB.inv()
                 context.lastRbUpTime = event.eventTime
             }
 
             KeyEvent.KEYCODE_BUTTON_THUMBL -> context.inputMap =
-                context.inputMap and ControllerButtons.LS_CLICK.inv()
+                context.inputMap and LS_CLICK.inv()
 
             KeyEvent.KEYCODE_BUTTON_THUMBR -> context.inputMap =
-                context.inputMap and ControllerButtons.RS_CLICK.inv()
+                context.inputMap and RS_CLICK.inv()
 
             KeyEvent.KEYCODE_MEDIA_RECORD ->  // Xbox Series X Share button
-                context.inputMap = context.inputMap and ControllerButtons.Extended.MISC.inv()
+                context.inputMap = context.inputMap and MISC.inv()
 
             KeyEvent.KEYCODE_BUTTON_1 ->  // PS4/PS5 touchpad button (prior to 4.10)
-                context.inputMap = context.inputMap and ControllerButtons.Extended.TOUCHPAD.inv()
+                context.inputMap = context.inputMap and TOUCHPAD.inv()
 
             KeyEvent.KEYCODE_BUTTON_L2 -> {
                 if (context.isLeftTriggerAxisUsed) {
@@ -2357,19 +2414,19 @@ class ControllerHandler(
                     when (event.scanCode) {
                         0x2c4 ->  // BTN_TRIGGER_HAPPY5
                             context.inputMap =
-                                context.inputMap and ControllerButtons.Extended.PADDLE1.inv()
+                                context.inputMap and PADDLE1.inv()
 
                         0x2c5 ->  // BTN_TRIGGER_HAPPY6
                             context.inputMap =
-                                context.inputMap and ControllerButtons.Extended.PADDLE2.inv()
+                                context.inputMap and PADDLE2.inv()
 
                         0x2c6 ->  // BTN_TRIGGER_HAPPY7
                             context.inputMap =
-                                context.inputMap and ControllerButtons.Extended.PADDLE3.inv()
+                                context.inputMap and PADDLE3.inv()
 
                         0x2c7 ->  // BTN_TRIGGER_HAPPY8
                             context.inputMap =
-                                context.inputMap and ControllerButtons.Extended.PADDLE4.inv()
+                                context.inputMap and PADDLE4.inv()
 
                         else -> {
                             return false
@@ -2415,8 +2472,8 @@ class ControllerHandler(
         event: KeyEvent
     ) {
         // Start+Back+LB+RB is the quit combo
-        if (context.inputMap == ControllerButtons.BACK or ControllerButtons.PLAY or
-            ControllerButtons.LB or ControllerButtons.RB
+        if (context.inputMap == BACK or PLAY or
+            LB or RB
         ) {
             // Wait for the combo to lift and then finish the activity
             context.isPendingExit = true
@@ -2424,18 +2481,18 @@ class ControllerHandler(
 
         // Start+LB acts like select for controllers with one button
         if (!context.hasSelect) {
-            if (context.inputMap == ControllerButtons.PLAY or ControllerButtons.LB || context.inputMap == ControllerButtons.PLAY && event.eventTime - context.lastLbUpTime <= MAXIMUM_BUMPER_UP_DELAY_MS) {
+            if (context.inputMap == PLAY or LB || context.inputMap == PLAY && event.eventTime - context.lastLbUpTime <= MAXIMUM_BUMPER_UP_DELAY_MS) {
                 context.inputMap =
-                    context.inputMap and (ControllerButtons.PLAY or ControllerButtons.LB).inv()
-                context.inputMap = context.inputMap or ControllerButtons.BACK
+                    context.inputMap and (PLAY or LB).inv()
+                context.inputMap = context.inputMap or BACK
                 context.emulatingButtonFlags = context.emulatingButtonFlags or EMULATING_SELECT
             }
         } else if (context.needsClickpadEmulation) {
             // Select+LB acts like the clickpad when we're faking a PS4 controller for motion support
-            if (context.inputMap == ControllerButtons.BACK or ControllerButtons.LB || context.inputMap == ControllerButtons.BACK && event.eventTime - context.lastLbUpTime <= MAXIMUM_BUMPER_UP_DELAY_MS) {
+            if (context.inputMap == BACK or LB || context.inputMap == BACK && event.eventTime - context.lastLbUpTime <= MAXIMUM_BUMPER_UP_DELAY_MS) {
                 context.inputMap =
-                    context.inputMap and (ControllerButtons.BACK or ControllerButtons.LB).inv()
-                context.inputMap = context.inputMap or ControllerButtons.Extended.TOUCHPAD
+                    context.inputMap and (BACK or LB).inv()
+                context.inputMap = context.inputMap or TOUCHPAD
                 context.emulatingButtonFlags = context.emulatingButtonFlags or EMULATING_TOUCHPAD
             }
         }
@@ -2444,17 +2501,17 @@ class ControllerHandler(
         // otherwise we'll use Start+RB.
         if (!context.hasMode) {
             if (context.hasSelect) {
-                if (context.inputMap == ControllerButtons.PLAY or ControllerButtons.BACK) {
+                if (context.inputMap == PLAY or BACK) {
                     context.inputMap =
-                        context.inputMap and (ControllerButtons.PLAY or ControllerButtons.BACK).inv()
-                    context.inputMap = context.inputMap or ControllerButtons.START_SELECT
+                        context.inputMap and (PLAY or BACK).inv()
+                    context.inputMap = context.inputMap or START_SELECT
                     context.emulatingButtonFlags = context.emulatingButtonFlags or EMULATING_SPECIAL
                 }
             } else {
-                if (context.inputMap == ControllerButtons.PLAY or ControllerButtons.RB || context.inputMap == ControllerButtons.PLAY && event.eventTime - context.lastRbUpTime <= MAXIMUM_BUMPER_UP_DELAY_MS) {
+                if (context.inputMap == PLAY or RB || context.inputMap == PLAY && event.eventTime - context.lastRbUpTime <= MAXIMUM_BUMPER_UP_DELAY_MS) {
                     context.inputMap =
-                        context.inputMap and (ControllerButtons.PLAY or ControllerButtons.RB).inv()
-                    context.inputMap = context.inputMap or ControllerButtons.START_SELECT
+                        context.inputMap and (PLAY or RB).inv()
+                    context.inputMap = context.inputMap or START_SELECT
                     context.emulatingButtonFlags = context.emulatingButtonFlags or EMULATING_SPECIAL
                 }
             }
@@ -2471,19 +2528,19 @@ class ControllerHandler(
         when (keyCode) {
             KeyEvent.KEYCODE_BUTTON_MODE -> {
                 context.hasMode = true
-                context.inputMap = context.inputMap or ControllerButtons.START_SELECT
+                context.inputMap = context.inputMap or START_SELECT
             }
 
             KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> {
                 if (event.repeatCount == 0) {
                     context.startDownTime = event.eventTime
                 }
-                context.inputMap = context.inputMap or ControllerButtons.PLAY
+                context.inputMap = context.inputMap or PLAY
             }
 
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_SELECT -> {
                 context.hasSelect = true
-                context.inputMap = context.inputMap or ControllerButtons.BACK
+                context.inputMap = context.inputMap or BACK
             }
 
             KeyEvent.KEYCODE_DPAD_LEFT -> {
@@ -2491,7 +2548,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap or ControllerButtons.LEFT
+                context.inputMap = context.inputMap or LEFT
             }
 
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -2499,7 +2556,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap or ControllerButtons.RIGHT
+                context.inputMap = context.inputMap or RIGHT
             }
 
             KeyEvent.KEYCODE_DPAD_UP -> {
@@ -2507,7 +2564,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap or ControllerButtons.UP
+                context.inputMap = context.inputMap or UP
             }
 
             KeyEvent.KEYCODE_DPAD_DOWN -> {
@@ -2515,7 +2572,7 @@ class ControllerHandler(
                     // Suppress this duplicate event if we have a hat
                     return true
                 }
-                context.inputMap = context.inputMap or ControllerButtons.DOWN
+                context.inputMap = context.inputMap or DOWN
             }
 
             KeyEvent.KEYCODE_DPAD_UP_LEFT -> {
@@ -2524,7 +2581,7 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap or (ControllerButtons.UP or ControllerButtons.LEFT)
+                    context.inputMap or (UP or LEFT)
             }
 
             KeyEvent.KEYCODE_DPAD_UP_RIGHT -> {
@@ -2533,7 +2590,7 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap or (ControllerButtons.UP or ControllerButtons.RIGHT)
+                    context.inputMap or (UP or RIGHT)
             }
 
             KeyEvent.KEYCODE_DPAD_DOWN_LEFT -> {
@@ -2542,7 +2599,7 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap or (ControllerButtons.DOWN or ControllerButtons.LEFT)
+                    context.inputMap or (DOWN or LEFT)
             }
 
             KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> {
@@ -2551,38 +2608,38 @@ class ControllerHandler(
                     return true
                 }
                 context.inputMap =
-                    context.inputMap or (ControllerButtons.DOWN or ControllerButtons.RIGHT)
+                    context.inputMap or (DOWN or RIGHT)
             }
 
             KeyEvent.KEYCODE_BUTTON_B -> context.inputMap =
-                context.inputMap or ControllerButtons.B
+                context.inputMap or B
 
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BUTTON_A -> context.inputMap =
-                context.inputMap or ControllerButtons.A
+                context.inputMap or A
 
             KeyEvent.KEYCODE_BUTTON_X -> context.inputMap =
-                context.inputMap or ControllerButtons.X
+                context.inputMap or X
 
             KeyEvent.KEYCODE_BUTTON_Y -> context.inputMap =
-                context.inputMap or ControllerButtons.Y
+                context.inputMap or Y
 
             KeyEvent.KEYCODE_BUTTON_L1 -> context.inputMap =
-                context.inputMap or ControllerButtons.LB
+                context.inputMap or LB
 
             KeyEvent.KEYCODE_BUTTON_R1 -> context.inputMap =
-                context.inputMap or ControllerButtons.RB
+                context.inputMap or RB
 
             KeyEvent.KEYCODE_BUTTON_THUMBL -> context.inputMap =
-                context.inputMap or ControllerButtons.LS_CLICK
+                context.inputMap or LS_CLICK
 
             KeyEvent.KEYCODE_BUTTON_THUMBR -> context.inputMap =
-                context.inputMap or ControllerButtons.RS_CLICK
+                context.inputMap or RS_CLICK
 
             KeyEvent.KEYCODE_MEDIA_RECORD ->  // Xbox Series X Share button
-                context.inputMap = context.inputMap or ControllerButtons.Extended.MISC
+                context.inputMap = context.inputMap or MISC
 
             KeyEvent.KEYCODE_BUTTON_1 ->  // PS4/PS5 touchpad button (prior to 4.10)
-                context.inputMap = context.inputMap or ControllerButtons.Extended.TOUCHPAD
+                context.inputMap = context.inputMap or TOUCHPAD
 
             KeyEvent.KEYCODE_BUTTON_L2 -> {
                 if (context.isLeftTriggerAxisUsed) {
@@ -2607,19 +2664,19 @@ class ControllerHandler(
                     when (event.scanCode) {
                         0x2c4 ->  // BTN_TRIGGER_HAPPY5
                             context.inputMap =
-                                context.inputMap or ControllerButtons.Extended.PADDLE1
+                                context.inputMap or PADDLE1
 
                         0x2c5 ->  // BTN_TRIGGER_HAPPY6
                             context.inputMap =
-                                context.inputMap or ControllerButtons.Extended.PADDLE2
+                                context.inputMap or PADDLE2
 
                         0x2c6 ->  // BTN_TRIGGER_HAPPY7
                             context.inputMap =
-                                context.inputMap or ControllerButtons.Extended.PADDLE3
+                                context.inputMap or PADDLE3
 
                         0x2c7 ->  // BTN_TRIGGER_HAPPY8
                             context.inputMap =
-                                context.inputMap or ControllerButtons.Extended.PADDLE4
+                                context.inputMap or PADDLE4
 
                         else -> {
                             return false
@@ -2878,14 +2935,14 @@ class ControllerHandler(
                 if (accelReportRateHz.toInt() != 0 && accelListener == null) {
                     handleSetMotionEventState(
                         controllerNumber,
-                        StarBridge.LI_MOTION_TYPE_ACCEL,
+                        LI_MOTION_TYPE_ACCEL,
                         accelReportRateHz
                     )
                 }
                 if (gyroReportRateHz.toInt() != 0 && gyroListener == null) {
                     handleSetMotionEventState(
                         controllerNumber,
-                        StarBridge.LI_MOTION_TYPE_GYRO,
+                        LI_MOTION_TYPE_GYRO,
                         gyroReportRateHz
                     )
                 }
@@ -2936,13 +2993,13 @@ class ControllerHandler(
         override fun sendControllerArrival() {
             val type = when (inputDevice!!.vendorId) {
                 0x045e ->  // Microsoft
-                    StarBridge.LI_CTYPE_XBOX
+                    LI_CTYPE_XBOX
 
                 0x054c ->  // Sony
-                    StarBridge.LI_CTYPE_PS
+                    LI_CTYPE_PS
 
                 0x057e ->  // Nintendo
-                    StarBridge.LI_CTYPE_NINTENDO
+                    LI_CTYPE_NINTENDO
 
                 else ->  // Consult SDL's controller type list to see if it knows
                     guessControllerType(inputDevice!!.vendorId, inputDevice!!.productId)
@@ -2957,21 +3014,21 @@ class ControllerHandler(
             // Add non-standard button flags that may not be mapped in the Android kl file
             if (hasPaddles) {
                 supportedButtonFlags =
-                    supportedButtonFlags or (ControllerButtons.Extended.PADDLE1 or
-                            ControllerButtons.Extended.PADDLE2 or
-                            ControllerButtons.Extended.PADDLE3 or
-                            ControllerButtons.Extended.PADDLE4)
+                    supportedButtonFlags or (PADDLE1 or
+                            PADDLE2 or
+                            PADDLE3 or
+                            PADDLE4)
             }
             if (hasShare) {
-                supportedButtonFlags = supportedButtonFlags or ControllerButtons.Extended.MISC
+                supportedButtonFlags = supportedButtonFlags or MISC
             }
             if (getMotionRangeForJoystickAxis(inputDevice, MotionEvent.AXIS_HAT_X) != null) {
                 supportedButtonFlags =
-                    supportedButtonFlags or (ControllerButtons.LEFT or ControllerButtons.RIGHT)
+                    supportedButtonFlags or (LEFT or RIGHT)
             }
             if (getMotionRangeForJoystickAxis(inputDevice, MotionEvent.AXIS_HAT_Y) != null) {
                 supportedButtonFlags =
-                    supportedButtonFlags or (ControllerButtons.UP or ControllerButtons.DOWN)
+                    supportedButtonFlags or (UP or DOWN)
             }
             var capabilities: Short = 0
 
@@ -2979,10 +3036,10 @@ class ControllerHandler(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (isQuadVibrators) {
                     capabilities =
-                        (capabilities.toInt() or (StarBridge.LI_CCAP_RUMBLE.toInt() or StarBridge.LI_CCAP_TRIGGER_RUMBLE.toInt())).toShort()
+                        (capabilities.toInt() or (LI_CCAP_RUMBLE.toInt() or LI_CCAP_TRIGGER_RUMBLE.toInt())).toShort()
                 } else if (vibratorManager != null || vibrator != null) {
                     capabilities =
-                        (capabilities.toInt() or StarBridge.LI_CCAP_RUMBLE.toInt()).toShort()
+                        (capabilities.toInt() or LI_CCAP_RUMBLE.toInt()).toShort()
                 }
 
                 // Calling InputDevice.getBatteryState() to see if a battery is present
@@ -2992,40 +3049,40 @@ class ControllerHandler(
                 // is actually present, we'll just report unknown battery state to the host.
                 if (isExternal) {
                     capabilities =
-                        (capabilities.toInt() or StarBridge.LI_CCAP_BATTERY_STATE.toInt()).toShort()
+                        (capabilities.toInt() or LI_CCAP_BATTERY_STATE.toInt()).toShort()
                 }
 
                 // Light.hasRgbControl() was totally broken prior to Android 14.
                 // It always returned true because LIGHT_CAPABILITY_RGB was defined as 0,
                 // so we will just guess RGB is supported if it's a PlayStation controller.
-                if (hasRgbLed && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU || type == StarBridge.LI_CTYPE_PS)) {
+                if (hasRgbLed && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU || type == LI_CTYPE_PS)) {
                     capabilities =
-                        (capabilities.toInt() or StarBridge.LI_CCAP_RGB_LED.toInt()).toShort()
+                        (capabilities.toInt() or LI_CCAP_RGB_LED.toInt()).toShort()
                 }
             }
 
             // Report analog triggers if we have at least one trigger axis
             if (leftTriggerAxis != -1 || rightTriggerAxis != -1) {
                 capabilities =
-                    (capabilities.toInt() or StarBridge.LI_CCAP_ANALOG_TRIGGERS.toInt()).toShort()
+                    (capabilities.toInt() or LI_CCAP_ANALOG_TRIGGERS.toInt()).toShort()
             }
 
             // Report sensors if the input device has them or we're using built-in sensors for a built-in controller
             if (sensorManager != null && sensorManager!!.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null) {
-                capabilities = (capabilities.toInt() or StarBridge.LI_CCAP_ACCEL.toInt()).toShort()
+                capabilities = (capabilities.toInt() or LI_CCAP_ACCEL.toInt()).toShort()
             }
             if (sensorManager != null && sensorManager!!.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null) {
-                capabilities = (capabilities.toInt() or StarBridge.LI_CCAP_GYRO.toInt()).toShort()
+                capabilities = (capabilities.toInt() or LI_CCAP_GYRO.toInt()).toShort()
             }
             val reportedType: Byte
-            if (type != StarBridge.LI_CTYPE_PS && sensorManager != null) {
+            if (type != LI_CTYPE_PS && sensorManager != null) {
                 // Override the detected controller type if we're emulating motion sensors on an Xbox controller
                 Toast.makeText(
                     activityContext,
                     activityContext.resources.getText(R.string.toast_controller_type_changed),
                     Toast.LENGTH_LONG
                 ).show()
-                reportedType = StarBridge.LI_CTYPE_UNKNOWN
+                reportedType = LI_CTYPE_UNKNOWN
 
                 // Remember that we should enable the clickpad emulation combo (Select+LB) for this device
                 needsClickpadEmulation = true
@@ -3036,22 +3093,22 @@ class ControllerHandler(
 
             // We can perform basic rumble with any vibrator
             if (vibrator != null) {
-                capabilities = (capabilities.toInt() or StarBridge.LI_CCAP_RUMBLE.toInt()).toShort()
+                capabilities = (capabilities.toInt() or LI_CCAP_RUMBLE.toInt()).toShort()
             }
 
             // Shield controllers use special APIs for rumble and battery state
             if (sceManager.isRecognizedDevice(inputDevice)) {
                 capabilities =
-                    (capabilities.toInt() or (StarBridge.LI_CCAP_RUMBLE.toInt() or StarBridge.LI_CCAP_BATTERY_STATE.toInt())).toShort()
+                    (capabilities.toInt() or (LI_CCAP_RUMBLE.toInt() or LI_CCAP_BATTERY_STATE.toInt())).toShort()
             }
             if (inputDevice!!.sources and InputDevice.SOURCE_TOUCHPAD == InputDevice.SOURCE_TOUCHPAD) {
                 capabilities =
-                    (capabilities.toInt() or StarBridge.LI_CCAP_TOUCHPAD.toInt()).toShort()
+                    (capabilities.toInt() or LI_CCAP_TOUCHPAD.toInt()).toShort()
 
                 // Use the platform API or internal heuristics to determine if this has a clickpad
                 if (hasButtonUnderTouchpad(inputDevice, type)) {
                     supportedButtonFlags =
-                        supportedButtonFlags or ControllerButtons.Extended.TOUCHPAD
+                        supportedButtonFlags or TOUCHPAD
                 }
             }
             conn.sendControllerArrivalEvent(
@@ -3110,7 +3167,7 @@ class ControllerHandler(
                 // Send a gyro event to ensure the virtual controller is stationary
                 conn.sendControllerMotionEvent(
                     controllerNumber.toByte(),
-                    StarBridge.LI_MOTION_TYPE_GYRO,
+                    LI_MOTION_TYPE_GYRO,
                     0f,
                     0f,
                     0f
@@ -3147,43 +3204,30 @@ class ControllerHandler(
 
     companion object {
 
-        private const val MAXIMUM_BUMPER_UP_DELAY_MS = 100
-        private const val START_DOWN_TIME_MOUSE_MODE_MS = 750
-        private const val MINIMUM_BUTTON_DOWN_TIME_MS = 25
-        private const val EMULATING_SPECIAL = 0x1
-        private const val EMULATING_SELECT = 0x2
-        private const val EMULATING_TOUCHPAD = 0x4
-        private const val MAX_GAMEPADS: Short = 16 // Limited by bits in activeGamepadMask
-        private const val BATTERY_RECHECK_INTERVAL_MS = 120 * 1000
-        private const val MAX_STICK_VALUE = 0x7FFE
-        private const val MAX_TRIGGER_VALUE = 0xFF
-        private const val HAT_THRESHOLD = 0.5f
-        private const val BASE_SPEED = 4.0
-
         private val ANDROID_TO_LI_BUTTON_MAP: Map<Int, Int> = mapOf(
-            KeyEvent.KEYCODE_BUTTON_A to ControllerButtons.A,
-            KeyEvent.KEYCODE_BUTTON_B to ControllerButtons.B,
-            KeyEvent.KEYCODE_BUTTON_X to ControllerButtons.X,
-            KeyEvent.KEYCODE_BUTTON_Y to ControllerButtons.Y,
-            KeyEvent.KEYCODE_DPAD_UP to ControllerButtons.UP,
-            KeyEvent.KEYCODE_DPAD_DOWN to ControllerButtons.DOWN,
-            KeyEvent.KEYCODE_DPAD_LEFT to ControllerButtons.LEFT,
-            KeyEvent.KEYCODE_DPAD_RIGHT to ControllerButtons.RIGHT,
-            KeyEvent.KEYCODE_DPAD_UP_LEFT to (ControllerButtons.UP or ControllerButtons.LEFT),
-            KeyEvent.KEYCODE_DPAD_UP_RIGHT to (ControllerButtons.UP or ControllerButtons.RIGHT),
-            KeyEvent.KEYCODE_DPAD_DOWN_LEFT to (ControllerButtons.DOWN or ControllerButtons.LEFT),
-            KeyEvent.KEYCODE_DPAD_DOWN_RIGHT to (ControllerButtons.DOWN or ControllerButtons.RIGHT),
-            KeyEvent.KEYCODE_BUTTON_L1 to ControllerButtons.LB,
-            KeyEvent.KEYCODE_BUTTON_R1 to ControllerButtons.RB,
-            KeyEvent.KEYCODE_BUTTON_THUMBL to ControllerButtons.LS_CLICK,
-            KeyEvent.KEYCODE_BUTTON_THUMBR to ControllerButtons.RS_CLICK,
-            KeyEvent.KEYCODE_BUTTON_START to ControllerButtons.PLAY,
-            KeyEvent.KEYCODE_MENU to ControllerButtons.PLAY,
-            KeyEvent.KEYCODE_BUTTON_SELECT to ControllerButtons.BACK,
-            KeyEvent.KEYCODE_BACK to ControllerButtons.BACK,
-            KeyEvent.KEYCODE_BUTTON_MODE to ControllerButtons.START_SELECT,
-            KeyEvent.KEYCODE_MEDIA_RECORD to ControllerButtons.Extended.MISC,
-            KeyEvent.KEYCODE_BUTTON_1 to ControllerButtons.Extended.TOUCHPAD
+            KeyEvent.KEYCODE_BUTTON_A to A,
+            KeyEvent.KEYCODE_BUTTON_B to B,
+            KeyEvent.KEYCODE_BUTTON_X to X,
+            KeyEvent.KEYCODE_BUTTON_Y to Y,
+            KeyEvent.KEYCODE_DPAD_UP to UP,
+            KeyEvent.KEYCODE_DPAD_DOWN to DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT to LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT to RIGHT,
+            KeyEvent.KEYCODE_DPAD_UP_LEFT to (UP or LEFT),
+            KeyEvent.KEYCODE_DPAD_UP_RIGHT to (UP or RIGHT),
+            KeyEvent.KEYCODE_DPAD_DOWN_LEFT to (DOWN or LEFT),
+            KeyEvent.KEYCODE_DPAD_DOWN_RIGHT to (DOWN or RIGHT),
+            KeyEvent.KEYCODE_BUTTON_L1 to LB,
+            KeyEvent.KEYCODE_BUTTON_R1 to RB,
+            KeyEvent.KEYCODE_BUTTON_THUMBL to LS_CLICK,
+            KeyEvent.KEYCODE_BUTTON_THUMBR to RS_CLICK,
+            KeyEvent.KEYCODE_BUTTON_START to PLAY,
+            KeyEvent.KEYCODE_MENU to PLAY,
+            KeyEvent.KEYCODE_BUTTON_SELECT to BACK,
+            KeyEvent.KEYCODE_BACK to BACK,
+            KeyEvent.KEYCODE_BUTTON_MODE to START_SELECT,
+            KeyEvent.KEYCODE_MEDIA_RECORD to MISC,
+            KeyEvent.KEYCODE_BUTTON_1 to TOUCHPAD
         )
 
         // Helper function to get the motion range for a joystick axis
@@ -3324,7 +3368,7 @@ class ControllerHandler(
         // Helper function to check if a device has a clickpad
         private fun hasButtonUnderTouchpad(dev: InputDevice?, type: Byte): Boolean {
             // It has to have a touchpad to have a button under it
-            return dev!!.sources and InputDevice.SOURCE_TOUCHPAD == InputDevice.SOURCE_TOUCHPAD && type == StarBridge.LI_CTYPE_PS
+            return dev!!.sources and InputDevice.SOURCE_TOUCHPAD == InputDevice.SOURCE_TOUCHPAD && type == LI_CTYPE_PS
         }
 
         // Helper function to check if a device is external

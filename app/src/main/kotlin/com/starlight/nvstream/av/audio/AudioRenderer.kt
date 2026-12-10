@@ -5,7 +5,7 @@ import com.starlight.nvstream.jni.StarBridge
 
 interface AudioRenderer {
     fun setup(sampleRate: Int, channels: StarBridge.AudioConfiguration, samplesPerFrame: Int): Int
-    fun playPcm(data: ShortArray?)
+    fun playEncodedAudio(data: ShortArray?)
     fun start()
     fun stop()
     fun cleanup()

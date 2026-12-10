@@ -161,7 +161,7 @@ class FavoritesHelper(
                 return@ComputerManagerListener
             }
 
-            if (details.rawAppList == null || details.rawAppList == lastRawApplist) {
+            if (details.rawAppList.isNullOrEmpty() || details.rawAppList == lastRawApplist) {
 
                 if (details.runningGameId != lastRunningAppId) {
                     lastRunningAppId = details.runningGameId
@@ -261,7 +261,7 @@ class FavoritesHelper(
             when (e) {
                 is IOException,
                 is XmlPullParserException ->
-                    if (lastRawApplist != null) {
+                    if (!lastRawApplist.isNullOrEmpty()) {
                         LimeLog.warning("Saved applist corrupted: $lastRawApplist")
                         // We'll need to load from the network
                         info("Loading applist from the network")
@@ -382,7 +382,7 @@ class FavoritesHelper(
                                     )
                                 }
                                 withContext(Dispatchers.IO) {
-                                    if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
+                                    if (getArrayList(FAVORITES_PREF).isNullOrEmpty()) {
                                         deleteArrayList(FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
                                             viewModel.setFavoritesVisibility(false)
@@ -404,7 +404,7 @@ class FavoritesHelper(
                                     )
                                 }
                                 withContext(Dispatchers.IO) {
-                                    if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
+                                    if (getArrayList(SUN_FAVORITES_PREF).isNullOrEmpty()) {
                                         deleteArrayList(SUN_FAVORITES_PREF)
                                         withContext(Dispatchers.Main) {
                                             viewModel.setFavoritesVisibility(false)
@@ -507,7 +507,7 @@ class FavoritesHelper(
 
                 applicationScope.launch {
                     saveArrayList(FAVORITES_PREF, favAppIds)
-                    if (getArrayList(FAVORITES_PREF)!!.isEmpty()) {
+                    if (getArrayList(FAVORITES_PREF).isNullOrEmpty()) {
                         deleteArrayList(FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
                             viewModel.setFavoritesVisibility(false)
@@ -555,7 +555,7 @@ class FavoritesHelper(
                 }
                 applicationScope.launch {
                     saveArrayList(SUN_FAVORITES_PREF, sunFavAppIds)
-                    if (getArrayList(SUN_FAVORITES_PREF)!!.isEmpty()) {
+                    if (getArrayList(SUN_FAVORITES_PREF).isNullOrEmpty()) {
                         deleteArrayList(SUN_FAVORITES_PREF)
                         withContext(Dispatchers.Main) {
                             viewModel.setFavoritesVisibility(false)

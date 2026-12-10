@@ -258,7 +258,7 @@ class TvChannelHelper(private val activity: AppCompatActivity) {
         // Check if database exists and is not empty
         if (doesDatabaseExist(activity) && !db!!.isDatabaseEmpty()) {
             val backgroundUrl = db.getAppData(app.id.toString()).background
-            if (backgroundUrl != null) {
+            if (!backgroundUrl.isNullOrEmpty()) {
                 hasPoster = true
                 return backgroundUrl.toUri()
             } else {

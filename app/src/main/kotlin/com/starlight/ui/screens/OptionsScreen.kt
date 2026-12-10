@@ -213,7 +213,7 @@ fun OptionsScreenContent(
                                             // Save the current route, we need to avoid the focus trap on back
                                             val currentRoute =
                                                 viewModel.navController.value?.currentDestination?.route
-                                            if (currentRoute != null) {
+                                            if (!currentRoute.isNullOrEmpty()) {
                                                 viewModel.setRoute(currentRoute)
                                             }
 

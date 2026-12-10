@@ -23,15 +23,32 @@ import androidx.core.hardware.display.DisplayManagerCompat
 import com.starlight.R
 import com.starlight.models.MainViewModel
 import com.starlight.nvstream.av.video.VideoDecoderRenderer
-import com.starlight.nvstream.jni.StarBridge
 import com.starlight.nvstream.jni.StarBridge.CAPABILITY_SLICES_PER_FRAME
 import com.starlight.nvstream.jni.StarBridge.getEstimatedRttInfo
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.preferences.FormatOption
+import com.starlight.utils.Constants.BUFFER_TYPE_PPS
+import com.starlight.utils.Constants.BUFFER_TYPE_SPS
+import com.starlight.utils.Constants.BUFFER_TYPE_VPS
+import com.starlight.utils.Constants.CAPABILITY_DIRECT_SUBMIT
+import com.starlight.utils.Constants.CAPABILITY_REFERENCE_FRAME_INVALIDATION_AV1
+import com.starlight.utils.Constants.CAPABILITY_REFERENCE_FRAME_INVALIDATION_AVC
+import com.starlight.utils.Constants.CAPABILITY_REFERENCE_FRAME_INVALIDATION_HEVC
+import com.starlight.utils.Constants.COLORSPACE_REC_2020
+import com.starlight.utils.Constants.COLORSPACE_REC_709
+import com.starlight.utils.Constants.COLOR_RANGE_FULL
+import com.starlight.utils.Constants.COLOR_RANGE_LIMITED
 import com.starlight.utils.Constants.CR_STABLE_FRAMES_TO_RESET
+import com.starlight.utils.Constants.DR_NEED_IDR
+import com.starlight.utils.Constants.DR_OK
 import com.starlight.utils.Constants.FRAME_PACING_BALANCED
 import com.starlight.utils.Constants.FRAME_PACING_CAP_FPS
 import com.starlight.utils.Constants.FRAME_PACING_MAX_SMOOTHNESS
+import com.starlight.utils.Constants.FRAME_TYPE_IDR
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_10BIT
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_AV1
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_H264
+import com.starlight.utils.Constants.VIDEO_FORMAT_MASK_H265
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.LimeLog.warning
@@ -493,13 +510,13 @@ class MediaCodecDecoderRenderer(
 
     // Get the preferred color space
     fun preferredColorSpace(): Int {
-        return StarBridge.COLORSPACE_REC_709
+        return COLORSPACE_REC_709
     }
 
     // Get the preferred color range
     fun preferredColorRange(): Int {
         return if (prefs.fullRange)
-            StarBridge.COLOR_RANGE_FULL else StarBridge.COLOR_RANGE_LIMITED
+            COLOR_RANGE_FULL else COLOR_RANGE_LIMITED
     }
 
     // Notify the renderer that the video is foregrounded
@@ -523,7 +540,7 @@ class MediaCodecDecoderRenderer(
             videoFormat.setInteger(MediaFormat.KEY_MAX_HEIGHT, initialHeight)
         }
 
-        val colorRange = if (preferredColorRange() == StarBridge.COLOR_RANGE_FULL) {
+        val colorRange = if (preferredColorRange() == COLOR_RANGE_FULL) {
             MediaFormat.COLOR_RANGE_FULL
         } else {
             MediaFormat.COLOR_RANGE_LIMITED
@@ -531,15 +548,15 @@ class MediaCodecDecoderRenderer(
         videoFormat.setInteger(MediaFormat.KEY_COLOR_RANGE, colorRange)
 
         // If the stream is HDR-capable, the decoder will detect transitions in color standards
-        if (activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_10BIT == 0) {
+        if (activeVideoFormat and VIDEO_FORMAT_MASK_10BIT == 0) {
             videoFormat.setInteger(
                 MediaFormat.KEY_COLOR_TRANSFER,
                 MediaFormat.COLOR_TRANSFER_SDR_VIDEO
             )
 
             val colorStandard = when (preferredColorSpace()) {
-                StarBridge.COLORSPACE_REC_709 -> MediaFormat.COLOR_STANDARD_BT709
-                StarBridge.COLORSPACE_REC_2020 -> MediaFormat.COLOR_STANDARD_BT2020
+                COLORSPACE_REC_709 -> MediaFormat.COLOR_STANDARD_BT709
+                COLORSPACE_REC_2020 -> MediaFormat.COLOR_STANDARD_BT2020
                 else -> null // Handle the default case or throw an exception if needed
             }
             colorStandard?.let {
@@ -690,7 +707,7 @@ class MediaCodecDecoderRenderer(
     private fun initializeDecoder(throwOnCodecError: Boolean): Int {
 
         val [mimeType, selectedDecoderInfo] = when {
-            activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_H264 != 0 -> {
+            activeVideoFormat and VIDEO_FORMAT_MASK_H264 != 0 -> {
                 "video/avc" to avcDecoder.also {
                     if (it == null) {
                         severe("No available AVC decoder!")
@@ -703,14 +720,14 @@ class MediaCodecDecoderRenderer(
                 }
             }
 
-            activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_H265 != 0 -> "video/hevc" to hevcDecoder.also {
+            activeVideoFormat and VIDEO_FORMAT_MASK_H265 != 0 -> "video/hevc" to hevcDecoder.also {
                 if (it == null) {
                     severe("No available HEVC decoder!")
                     return -2
                 }
             }
 
-            activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_AV1 != 0 -> "video/av01" to av1Decoder.also {
+            activeVideoFormat and VIDEO_FORMAT_MASK_AV1 != 0 -> "video/av01" to av1Decoder.also {
                 if (it == null) {
                     severe("No available AV1 decoder!")
                     return -2
@@ -1587,7 +1604,7 @@ class MediaCodecDecoderRenderer(
 
     // Helper function to reset CSD data for each IDR frame
     private fun resetCsdData(frameNumber: Int, frameType: Int) {
-        if (frameType == StarBridge.FRAME_TYPE_IDR && lastFrameNumber != frameNumber) {
+        if (frameType == FRAME_TYPE_IDR && lastFrameNumber != frameNumber) {
             vpsBuffers.clear()
             spsBuffers.clear()
             ppsBuffers.clear()
@@ -1751,7 +1768,7 @@ class MediaCodecDecoderRenderer(
         // Batch the SPS for later submission
         spsBuffers.add(naluBuffer)
 
-        return StarBridge.DR_OK
+        return DR_OK
     }
 
     // Helper function to handle VPS buffer
@@ -1759,7 +1776,7 @@ class MediaCodecDecoderRenderer(
         // Batch this to submit together with other CSD per AOSP docs
         val naluBuffer = decodeUnitData.copyOfRange(0, decodeUnitLength)
         vpsBuffers.add(naluBuffer)
-        return StarBridge.DR_OK
+        return DR_OK
     }
 
     // Helper function to handle SPS buffer
@@ -1767,7 +1784,7 @@ class MediaCodecDecoderRenderer(
         // Batch this to submit together with other CSD per AOSP docs
         val naluBuffer = decodeUnitData.copyOfRange(0, decodeUnitLength)
         spsBuffers.add(naluBuffer)
-        return StarBridge.DR_OK
+        return DR_OK
     }
 
     // Helper function to handle PPS buffer
@@ -1775,7 +1792,7 @@ class MediaCodecDecoderRenderer(
         // Batch this to submit together with other CSD per AOSP docs
         val naluBuffer = decodeUnitData.copyOfRange(0, decodeUnitLength)
         ppsBuffers.add(naluBuffer)
-        return StarBridge.DR_OK
+        return DR_OK
     }
 
     // Helper function to handle non-IDR frames
@@ -1786,14 +1803,14 @@ class MediaCodecDecoderRenderer(
         if (!submittedCsd && !fusedIdrFrame) {
 
             if (!fetchNextInputBuffer()) {
-                starBridgeFrameType = StarBridge.DR_NEED_IDR
+                starBridgeFrameType = DR_NEED_IDR
             }
 
             // Submit all CSD when we receive the first non-CSD blob in an IDR frame
             submitCsdBlobs()
 
             if (!queueNextInputBuffer(0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)) {
-                starBridgeFrameType = StarBridge.DR_NEED_IDR
+                starBridgeFrameType = DR_NEED_IDR
             }
 
             // Remember that we already submitted CSD for this frame, so we don't do it again in the fused IDR case below.
@@ -1804,7 +1821,7 @@ class MediaCodecDecoderRenderer(
             if (needsBaselineSpsHack) {
                 needsBaselineSpsHack = false
                 if (!replaySps()) {
-                    starBridgeFrameType = StarBridge.DR_NEED_IDR
+                    starBridgeFrameType = DR_NEED_IDR
                 }
                 info("SPS replay complete")
             }
@@ -1828,10 +1845,10 @@ class MediaCodecDecoderRenderer(
     ): Int {
         var starBridgeFrameType = 0
 
-        if (frameType == StarBridge.FRAME_TYPE_IDR) {
+        if (frameType == FRAME_TYPE_IDR) {
             starBridgeFrameType = when (decodeUnitType) {
-                StarBridge.BUFFER_TYPE_SPS -> {
-                    if (activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_H264 != 0) {
+                BUFFER_TYPE_SPS -> {
+                    if (activeVideoFormat and VIDEO_FORMAT_MASK_H264 != 0) {
                         numSpsIn++
                         handleH264Sps(decodeUnitData, decodeUnitLength)
                     } else {
@@ -1840,21 +1857,21 @@ class MediaCodecDecoderRenderer(
                     }
                 }
 
-                StarBridge.BUFFER_TYPE_VPS -> {
+                BUFFER_TYPE_VPS -> {
                     numVpsIn++
                     handleVpsBuffer(decodeUnitData, decodeUnitLength)
                 }
 
-                StarBridge.BUFFER_TYPE_PPS -> {
+                BUFFER_TYPE_PPS -> {
                     numPpsIn++
                     handlePpsBuffer(decodeUnitData, decodeUnitLength)
                 }
 
                 else -> {
-                    if (activeVideoFormat and (StarBridge.VIDEO_FORMAT_MASK_H264 or StarBridge.VIDEO_FORMAT_MASK_H265) != 0) {
+                    if (activeVideoFormat and (VIDEO_FORMAT_MASK_H264 or VIDEO_FORMAT_MASK_H265) != 0) {
                         handleNonIdrFrame(frameType)
                     } else {
-                        StarBridge.DR_OK
+                        DR_OK
                     }
                 }
             }
@@ -1903,7 +1920,7 @@ class MediaCodecDecoderRenderer(
 
         if (stopping) {
             // Don't bother if we're stopping
-            return StarBridge.DR_OK
+            return DR_OK
         }
 
         // Submit the NLU frame
@@ -1916,7 +1933,7 @@ class MediaCodecDecoderRenderer(
         flipStats()
 
         // Handle IDR frames
-        if (frameType == StarBridge.FRAME_TYPE_IDR) {
+        if (frameType == FRAME_TYPE_IDR) {
             handleStarBridgeFrameType(frameType, decodeUnitData, decodeUnitLength, decodeUnitType)
         }
 
@@ -1924,7 +1941,7 @@ class MediaCodecDecoderRenderer(
         updateVideoStats(frameHostProcessingLatency, receiveTimeUs, enqueueTimeUs)
 
         if (!fetchNextInputBuffer()) {
-            return StarBridge.DR_NEED_IDR
+            return DR_NEED_IDR
         }
 
         // Get the codec flags
@@ -1933,14 +1950,14 @@ class MediaCodecDecoderRenderer(
         // Copy data from our buffer list into the input buffer
         nextInputBuffer!!.put(decodeUnitData, 0, decodeUnitLength)
         return if (!queueNextInputBuffer(timestampUs, codecFlags)) {
-            StarBridge.DR_NEED_IDR
-        } else StarBridge.DR_OK
+            DR_NEED_IDR
+        } else DR_OK
     }
 
     // Helper function to pair the frame type, enqueue time, and decode unit length
     private fun pair(frameType: Int, enqueueTimeUs: Long, decodeUnitLength: Int): Pair<Int, Long> {
 
-        val codecFlags = if (frameType == StarBridge.FRAME_TYPE_IDR) {
+        val codecFlags = if (frameType == FRAME_TYPE_IDR) {
             MediaCodec.BUFFER_FLAG_KEY_FRAME.also {
                 // If we are using fused IDR frames, submit the CSD with each IDR frame
                 if (fusedIdrFrame && !csdSubmittedForThisFrame) {
@@ -1948,7 +1965,7 @@ class MediaCodecDecoderRenderer(
                 }
             }
         } else {
-            StarBridge.DR_OK
+            DR_OK
         }
 
 
@@ -1985,9 +2002,9 @@ class MediaCodecDecoderRenderer(
 
     // Helper function to get the decoder string
     private fun getDecoderName(): String = when {
-        activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_H264 != 0 -> (avcDecoder?.name + " (H264)")
-        activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_H265 != 0 -> (hevcDecoder?.name + " (HEVC)")
-        activeVideoFormat and StarBridge.VIDEO_FORMAT_MASK_AV1 != 0 -> (av1Decoder?.name + " (AV1)")
+        activeVideoFormat and VIDEO_FORMAT_MASK_H264 != 0 -> (avcDecoder?.name + " (H264)")
+        activeVideoFormat and VIDEO_FORMAT_MASK_H265 != 0 -> (hevcDecoder?.name + " (HEVC)")
+        activeVideoFormat and VIDEO_FORMAT_MASK_AV1 != 0 -> (av1Decoder?.name + " (AV1)")
         else -> "(unknown)"
     }
 
@@ -2023,13 +2040,13 @@ class MediaCodecDecoderRenderer(
         // Use bitwise OR assignments for conciseness
         var capabilities = CAPABILITY_SLICES_PER_FRAME(optimalSlicesPerFrame)
         if (refFrameInvalidationAvc) capabilities =
-            capabilities or StarBridge.CAPABILITY_REFERENCE_FRAME_INVALIDATION_AVC
+            capabilities or CAPABILITY_REFERENCE_FRAME_INVALIDATION_AVC
         if (refFrameInvalidationHevc) capabilities =
-            capabilities or StarBridge.CAPABILITY_REFERENCE_FRAME_INVALIDATION_HEVC
+            capabilities or CAPABILITY_REFERENCE_FRAME_INVALIDATION_HEVC
         if (refFrameInvalidationAv1) capabilities =
-            capabilities or StarBridge.CAPABILITY_REFERENCE_FRAME_INVALIDATION_AV1
+            capabilities or CAPABILITY_REFERENCE_FRAME_INVALIDATION_AV1
 
-        if (directSubmit) capabilities = capabilities or StarBridge.CAPABILITY_DIRECT_SUBMIT
+        if (directSubmit) capabilities = capabilities or CAPABILITY_DIRECT_SUBMIT
 
         return capabilities
     }

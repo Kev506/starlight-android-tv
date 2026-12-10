@@ -2,7 +2,8 @@ package com.starlight.binding.input.touch
 
 import android.view.View
 import com.starlight.nvstream.NvConnection
-import com.starlight.nvstream.input.MouseButtonPacket
+import com.starlight.utils.Constants.BUTTON_LEFT
+import com.starlight.utils.Constants.BUTTON_RIGHT
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,8 +92,8 @@ class AbsoluteTouchContext(
             cancelTapDownTimer()
 
             when {
-                isLongPressConfirmed -> connection.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)
-                isTapConfirmed -> connection.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+                isLongPressConfirmed -> connection.sendMouseButtonUp(BUTTON_RIGHT)
+                isTapConfirmed -> connection.sendMouseButtonUp(BUTTON_LEFT)
                 else -> {
                     // Tap completed within the touch down deadzone time
                     confirmTap()
@@ -101,7 +102,7 @@ class AbsoluteTouchContext(
                     leftButtonUpJob?.cancel() // Cancel any pending button-up
                     leftButtonUpJob = applicationScope.launch(Dispatchers.Main) {
                         delay(100.milliseconds)
-                        connection.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+                        connection.sendMouseButtonUp(BUTTON_LEFT)
                     }
                 }
             }
@@ -124,9 +125,9 @@ class AbsoluteTouchContext(
             // Switch from a left click to a right click after a long press
             isLongPressConfirmed = true
             if (isTapConfirmed) {
-                connection.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+                connection.sendMouseButtonUp(BUTTON_LEFT)
             }
-            connection.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)
+            connection.sendMouseButtonDown(BUTTON_RIGHT)
         }
     }
 
@@ -166,7 +167,7 @@ class AbsoluteTouchContext(
         ) {
             updatePosition(lastTouchDownX, lastTouchDownY)
         }
-        connection.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT)
+        connection.sendMouseButtonDown(BUTTON_LEFT)
     }
 
     override fun touchMoveEvent(eventX: Int, eventY: Int, eventTime: Long): Boolean {
@@ -209,9 +210,9 @@ class AbsoluteTouchContext(
         leftButtonUpJob?.cancel()
 
         if (isLongPressConfirmed) {
-            connection.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)
+            connection.sendMouseButtonUp(BUTTON_RIGHT)
         } else if (isTapConfirmed) {
-            connection.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)
+            connection.sendMouseButtonUp(BUTTON_LEFT)
         }
     }
 

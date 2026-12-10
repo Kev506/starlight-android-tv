@@ -3,7 +3,21 @@ package com.starlight.binding.input.driver
 import android.hardware.usb.UsbConstants
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
-import com.starlight.nvstream.input.ControllerButtons
+import com.starlight.utils.Constants.A
+import com.starlight.utils.Constants.B
+import com.starlight.utils.Constants.BACK
+import com.starlight.utils.Constants.DOWN
+import com.starlight.utils.Constants.LB
+import com.starlight.utils.Constants.LEFT
+import com.starlight.utils.Constants.LS_CLICK
+import com.starlight.utils.Constants.PLAY
+import com.starlight.utils.Constants.RB
+import com.starlight.utils.Constants.RIGHT
+import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.START_SELECT
+import com.starlight.utils.Constants.UP
+import com.starlight.utils.Constants.X
+import com.starlight.utils.Constants.Y
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.LimeLog.warning
 import java.nio.ByteBuffer
@@ -31,32 +45,32 @@ class Xbox360Controller(
 
         // DPAD
         var b = buffer.get()
-        setButtonFlag(ControllerButtons.LEFT, b.toInt() and 0x04)
-        setButtonFlag(ControllerButtons.RIGHT, b.toInt() and 0x08)
-        setButtonFlag(ControllerButtons.UP, b.toInt() and 0x01)
-        setButtonFlag(ControllerButtons.DOWN, b.toInt() and 0x02)
+        setButtonFlag(LEFT, b.toInt() and 0x04)
+        setButtonFlag(RIGHT, b.toInt() and 0x08)
+        setButtonFlag(UP, b.toInt() and 0x01)
+        setButtonFlag(DOWN, b.toInt() and 0x02)
 
         // Start/Select
-        setButtonFlag(ControllerButtons.PLAY, b.toInt() and 0x10)
-        setButtonFlag(ControllerButtons.BACK, b.toInt() and 0x20)
+        setButtonFlag(PLAY, b.toInt() and 0x10)
+        setButtonFlag(BACK, b.toInt() and 0x20)
 
         // LS/RS
-        setButtonFlag(ControllerButtons.LS_CLICK, b.toInt() and 0x40)
-        setButtonFlag(ControllerButtons.RS_CLICK, b.toInt() and 0x80)
+        setButtonFlag(LS_CLICK, b.toInt() and 0x40)
+        setButtonFlag(RS_CLICK, b.toInt() and 0x80)
 
         // ABXY buttons
         b = buffer.get()
-        setButtonFlag(ControllerButtons.A, b.toInt() and 0x10)
-        setButtonFlag(ControllerButtons.B, b.toInt() and 0x20)
-        setButtonFlag(ControllerButtons.X, b.toInt() and 0x40)
-        setButtonFlag(ControllerButtons.Y, b.toInt() and 0x80)
+        setButtonFlag(A, b.toInt() and 0x10)
+        setButtonFlag(B, b.toInt() and 0x20)
+        setButtonFlag(X, b.toInt() and 0x40)
+        setButtonFlag(Y, b.toInt() and 0x80)
 
         // LB/RB
-        setButtonFlag(ControllerButtons.LB, b.toInt() and 0x01)
-        setButtonFlag(ControllerButtons.RB, b.toInt() and 0x02)
+        setButtonFlag(LB, b.toInt() and 0x01)
+        setButtonFlag(RB, b.toInt() and 0x02)
 
         // Xbox button
-        setButtonFlag(ControllerButtons.START_SELECT, b.toInt() and 0x04)
+        setButtonFlag(START_SELECT, b.toInt() and 0x04)
 
         // Triggers
         leftTrigger = toUnsignedInt(buffer.get()) / 255.0f
