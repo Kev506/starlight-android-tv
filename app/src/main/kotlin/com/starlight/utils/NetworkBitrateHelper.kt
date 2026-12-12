@@ -102,9 +102,9 @@ object NetworkBitrateHelper {
                 )
             }
 
-            // If sysfs is blocked by SELinux, trust NetworkCapabilities only when it differs
-            // from AOSP's hardcoded 100 Mbps placeholder (e.g., OEM explicitly reported 1 Gbps).
-            downstreamKbps > AOSP_DEFAULT_ETHERNET_KBPS -> {
+            // Without a sysfs reading, use positive reported bandwidth conservatively,
+            // including AOSP's 100 Mbps placeholder, rather than assuming a faster link.
+            downstreamKbps > 0 -> {
                 val speedMbps = downstreamKbps / 1000
                 linkSpeedMbps = speedMbps
                 maxBitrateKbps = computeMaxBitrateKbps(
