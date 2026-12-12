@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Giocare</string>
@@ -10,10 +11,16 @@
 Se hai aggiunto il gioco manualmente, controlla il titolo e aggiorna il database.
 
 Se l\'elemento selezionato è un\'applicazione desktop, non saranno disponibili dettagli.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Rimorchi</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC eliminato</string>
@@ -169,6 +176,12 @@ Anche l\'utilizzo del software desktop remoto può causare questo errore. Prova 
     <string name="title_seekbar_bitrate">Bitrate video</string>
     <string name="summary_seekbar_bitrate">Aumentare per una migliore qualità dell\'immagine. Diminuire per migliorare le prestazioni su connessioni più lente.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbit/s</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wifi</string>
+    <string name="network_type_cellular">Cellulare</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Max: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Max: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Massimo: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Allunga il video a schermo intero</string>
     <string name="title_stretch_video">Video di stretching</string>
     <string name="resolution_prefix_native">Nativo</string>

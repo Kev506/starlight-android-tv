@@ -18,6 +18,8 @@ import com.starlight.utils.Constants.RS_CLICK
 import com.starlight.utils.Constants.START_SELECT
 import com.starlight.utils.Constants.UP
 import com.starlight.utils.Constants.X
+import com.starlight.utils.Constants.XB1_IFACE_PROTOCOL
+import com.starlight.utils.Constants.XB1_IFACE_SUBCLASS
 import com.starlight.utils.Constants.Y
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.LimeLog.warning
@@ -177,8 +179,6 @@ class XboxOneController(
     )
 
     companion object {
-        private const val XB1_IFACE_SUBCLASS = 71
-        private const val XB1_IFACE_PROTOCOL = 208
         private val SUPPORTED_VENDORS = intArrayOf(
             0x045e,  // Microsoft
             0x0738,  // Mad Catz

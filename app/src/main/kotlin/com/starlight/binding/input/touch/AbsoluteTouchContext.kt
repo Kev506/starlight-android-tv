@@ -4,6 +4,13 @@ import android.view.View
 import com.starlight.nvstream.NvConnection
 import com.starlight.utils.Constants.BUTTON_LEFT
 import com.starlight.utils.Constants.BUTTON_RIGHT
+import com.starlight.utils.Constants.DOUBLE_TAP_DISTANCE_THRESHOLD
+import com.starlight.utils.Constants.DOUBLE_TAP_TIME_THRESHOLD
+import com.starlight.utils.Constants.LONG_PRESS_DISTANCE_THRESHOLD
+import com.starlight.utils.Constants.LONG_PRESS_TIME_THRESHOLD
+import com.starlight.utils.Constants.SCROLL_SPEED_FACTOR
+import com.starlight.utils.Constants.TOUCH_DOWN_DEAD_ZONE_DISTANCE_THRESHOLD
+import com.starlight.utils.Constants.TOUCH_DOWN_DEAD_ZONE_TIME_THRESHOLD
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -220,15 +227,5 @@ class AbsoluteTouchContext(
         if (actionIndex == 0 && pointerCount > 1) {
             cancelTouch()
         }
-    }
-
-    companion object {
-        private const val SCROLL_SPEED_FACTOR = 3
-        private const val LONG_PRESS_TIME_THRESHOLD = 650
-        private const val LONG_PRESS_DISTANCE_THRESHOLD = 30
-        private const val DOUBLE_TAP_TIME_THRESHOLD = 250
-        private const val DOUBLE_TAP_DISTANCE_THRESHOLD = 60
-        private const val TOUCH_DOWN_DEAD_ZONE_TIME_THRESHOLD = 100
-        private const val TOUCH_DOWN_DEAD_ZONE_DISTANCE_THRESHOLD = 20
     }
 }

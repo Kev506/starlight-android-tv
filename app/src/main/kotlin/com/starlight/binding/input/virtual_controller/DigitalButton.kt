@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
 import androidx.core.content.res.ResourcesCompat
+import com.starlight.utils.Constants.LONG_CLICK_TIMEOUT
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -201,9 +202,5 @@ open class DigitalButton(
             }
         }
         return true
-    }
-
-    companion object {
-        private const val LONG_CLICK_TIMEOUT = 3000L
     }
 }

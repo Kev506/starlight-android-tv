@@ -3,11 +3,16 @@ package com.starlight.binding.input.touch
 import android.view.View
 import com.starlight.nvstream.NvConnection
 import com.starlight.preferences.DataStoreConfiguration
+import com.starlight.utils.Constants.ABSCROLL_SPEED_FACTOR
 import com.starlight.utils.Constants.BUTTON_LEFT
 import com.starlight.utils.Constants.BUTTON_MIDDLE
 import com.starlight.utils.Constants.BUTTON_RIGHT
 import com.starlight.utils.Constants.BUTTON_X1
 import com.starlight.utils.Constants.BUTTON_X2
+import com.starlight.utils.Constants.DRAG_TIME_THRESHOLD
+import com.starlight.utils.Constants.TAP_DISTANCE_THRESHOLD
+import com.starlight.utils.Constants.TAP_MOVEMENT_THRESHOLD
+import com.starlight.utils.Constants.TAP_TIME_THRESHOLD
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -232,7 +237,7 @@ class RelativeTouchContext(
 
                 if (pointerCount == 2) {
                     if (confirmedScroll) {
-                        conn.sendMouseHighResScroll((deltaY * SCROLL_SPEED_FACTOR).toShort())
+                        conn.sendMouseHighResScroll((deltaY * ABSCROLL_SPEED_FACTOR).toShort())
                     }
                 } else {
                     if (prefConfig.absoluteMouseMode) {
@@ -281,13 +286,5 @@ class RelativeTouchContext(
         if (pointerCount > maxPointerCountInGesture) {
             maxPointerCountInGesture = pointerCount
         }
-    }
-
-    companion object {
-        private const val TAP_MOVEMENT_THRESHOLD = 20
-        private const val TAP_DISTANCE_THRESHOLD = 25
-        private const val TAP_TIME_THRESHOLD = 250
-        private const val DRAG_TIME_THRESHOLD = 650
-        private const val SCROLL_SPEED_FACTOR = 5
     }
 }

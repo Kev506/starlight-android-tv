@@ -2,6 +2,9 @@ package com.starlight.binding.input.virtual_controller
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.starlight.utils.Constants.CLICK_BYTE
+import com.starlight.utils.Constants.EID_LT
+import com.starlight.utils.Constants.RELEASE_BYTE
 
 @SuppressLint("ViewConstructor")
 class LeftTrigger(controller: VirtualController, layer: Int, context: Context?) :
@@ -23,10 +26,5 @@ class LeftTrigger(controller: VirtualController, layer: Int, context: Context?) 
                 controller.sendControllerInputContext()
             }
         })
-    }
-
-    companion object {
-        private const val CLICK_BYTE = 0xFF.toByte()
-        private const val RELEASE_BYTE = 0x00.toByte()
     }
 }

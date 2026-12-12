@@ -1,0 +1,7 @@
+- Disable producer throttling on the video surface - Future Ready.
+- Added support for SCUF Envision Pro V2 controllers.
+- Handle D-PAD Center on HDMI CEC Devices.
+- Added NetworkBitrateHelper.kt for Dynamic max bitrate detection to calculate and safely cap bitrate based on device capabilities.
+- Refactored SeekBarDialog.kt to use the new Dynamic max bitrate detection and display device max bitrate setting.
+- Updated strings and translations for the new values.
+- Further code refactor and improvements.

@@ -1,7 +1,7 @@
 package com.starlight.ui.grids.assets
 
 import android.content.Context
-import com.starlight.binding.PlatformBinding
+import com.starlight.binding.crypto.AndroidCryptoProvider
 import com.starlight.nvstream.http.NvHTTP
 import com.starlight.ui.helpers.ServerHelper
 import com.starlight.utils.LimeLog.info
@@ -17,7 +17,7 @@ class NetworkAssetLoader(private val context: Context, private val uniqueId: Str
                 ServerHelper.getCurrentAddressFromComputer(tuple.computer),
                 tuple.computer.httpsPort,
                 uniqueId, tuple.computer.serverCert,
-                PlatformBinding.getCryptoProvider(context)
+                AndroidCryptoProvider.getCryptoProvider(context, null, null)
             )
             val inputStream = http.getBoxArt(tuple.app)
             info("Network asset load complete: $tuple)")

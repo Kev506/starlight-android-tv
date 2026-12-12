@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">遊ぶ</string>
@@ -10,10 +11,16 @@
 ゲームを手動で追加した場合は、タイトルを確認し、データベースをクリアして更新してください。
 
 選択したアイテムがデスクトップアプリケーションの場合、表示できる詳細情報はありません。</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">予告編</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PCが削除されました</string>
@@ -169,6 +176,12 @@
     <string name="title_seekbar_bitrate">ビデオのビットレート</string>
     <string name="summary_seekbar_bitrate">画質を向上させるには大きくします。速度を下げると、低速接続でのパフォーマンスが向上します。</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">イーサネット</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">セルラー</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • 最大: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • 最大: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">最大: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">ビデオを全画面に拡大する</string>
     <string name="title_stretch_video">ストレッチビデオ</string>
     <string name="resolution_prefix_native">ネイティブ</string>

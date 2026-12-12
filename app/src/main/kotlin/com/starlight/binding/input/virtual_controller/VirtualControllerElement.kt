@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import com.starlight.utils.Constants.PRINT_DEBUG_INFORMATION
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -230,25 +231,6 @@ abstract class VirtualControllerElement protected constructor(
     }
 
     companion object {
-
-        protected var PRINT_DEBUG_INFORMATION = false
-
-        const val EID_DPAD = 1
-        const val EID_LT = 2
-        const val EID_RT = 3
-        const val EID_LB = 4
-        const val EID_RB = 5
-        const val EID_A = 6
-        const val EID_B = 7
-        const val EID_X = 8
-        const val EID_Y = 9
-        const val EID_BACK = 10
-        const val EID_START = 11
-        const val EID_LS = 12
-        const val EID_RS = 13
-        const val EID_LSB = 14
-        const val EID_RSB = 15
-
         @JvmStatic
         protected fun logDbg(text: String?) {
             if (PRINT_DEBUG_INFORMATION) {

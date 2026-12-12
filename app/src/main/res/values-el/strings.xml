@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Παίζω</string>
@@ -9,10 +10,16 @@
 
 Εάν προσθέσατε το παιχνίδι χειροκίνητα, ελέγξτε τον τίτλο και ενημερώστε εκκαθαριστικά τη βάση δεδομένων.
 Εάν το επιλεγμένο στοιχείο είναι μια εφαρμογή για υπολογιστή, δεν θα υπάρχουν λεπτομέρειες προς εμφάνιση.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Ρυμουλκούμενα</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">Ο υπολογιστής διαγράφηκε</string>
@@ -168,6 +175,12 @@
     <string name="title_seekbar_bitrate">Ρυθμός bit βίντεο</string>
     <string name="summary_seekbar_bitrate">Αύξηση για καλύτερη ποιότητα εικόνας. Μειώστε για να βελτιώσετε την απόδοση σε πιο αργές συνδέσεις.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Κυτταρικός</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Μέγιστο: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Μέγιστο: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Μέγιστο: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Επεκτείνετε το βίντεο σε πλήρη οθόνη</string>
     <string name="title_stretch_video">Stretch βίντεο</string>
     <string name="resolution_prefix_native">Ντόπιος</string>

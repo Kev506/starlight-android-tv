@@ -37,8 +37,8 @@ import androidx.core.view.postDelayed
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import com.starlight.R
-import com.starlight.binding.PlatformBinding
 import com.starlight.binding.audio.AudioRendererFactory
+import com.starlight.binding.crypto.AndroidCryptoProvider
 import com.starlight.binding.input.ControllerHandler
 import com.starlight.binding.input.KeyboardTranslator
 import com.starlight.binding.input.capture.InputCaptureManager
@@ -298,12 +298,14 @@ class GameScreenHelper(
 
         // Initialize the app
         if (!viewModel.appId.value.isNullOrEmpty()) {
-            viewModel.setApp(NvApp(
-                viewModel.appName.value ?: "",
-                viewModel.appId.value?.toInt() ?: INVALID_APP_ID,
-                viewModel.isHdrSupported.value,
-                true
-            ))
+            viewModel.setApp(
+                NvApp(
+                    viewModel.appName.value ?: "",
+                    viewModel.appId.value?.toInt() ?: INVALID_APP_ID,
+                    viewModel.isHdrSupported.value,
+                    true
+                )
+            )
         }
 
         // Initialize the server certificate
@@ -437,7 +439,7 @@ class GameScreenHelper(
             httpsPort,
             uniqueId,
             config,
-            PlatformBinding.getCryptoProvider(activity),
+            AndroidCryptoProvider.getCryptoProvider(activity, null, null),
             serverCert
         )
         controllerHandler = ControllerHandler(activity, conn!!, this, dataStoreConfiguration)
@@ -776,28 +778,38 @@ class GameScreenHelper(
             activity.packageManager.hasSystemFeature("com.samsung.android.view.SemWindowManager")
 
         if (sManager) {
-            try {
-                val semWindowManager = Class.forName("com.samsung.android.view.SemWindowManager")
-                val getInstanceMethod = semWindowManager.getMethod("getInstance")
-                val manager = getInstanceMethod.invoke(null)
-                if (manager != null) {
-                    val parameterTypes = arrayOfNulls<Class<*>?>(2)
-                    parameterTypes[0] = ComponentName::class.java
-                    parameterTypes[1] = Boolean::class.javaPrimitiveType
-                    val requestMetaKeyEventMethod =
-                        semWindowManager.getDeclaredMethod("requestMetaKeyEvent", *parameterTypes)
-                    requestMetaKeyEventMethod.invoke(manager, activity.componentName, enabled)
-                } else {
-                    warning("SemWindowManager.getInstance() returned null")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+                val windowLayoutParams: WindowManager.LayoutParams = activity.window.attributes
+                windowLayoutParams.setKeyboardCaptureEnabled(enabled)
+                activity.window.attributes = windowLayoutParams
+            } else {
+                try {
+                    val semWindowManager =
+                        Class.forName("com.samsung.android.view.SemWindowManager")
+                    val getInstanceMethod = semWindowManager.getMethod("getInstance")
+                    val manager = getInstanceMethod.invoke(null)
+                    if (manager != null) {
+                        val parameterTypes = arrayOfNulls<Class<*>?>(2)
+                        parameterTypes[0] = ComponentName::class.java
+                        parameterTypes[1] = Boolean::class.javaPrimitiveType
+                        val requestMetaKeyEventMethod =
+                            semWindowManager.getDeclaredMethod(
+                                "requestMetaKeyEvent",
+                                *parameterTypes
+                            )
+                        requestMetaKeyEventMethod.invoke(manager, activity.componentName, enabled)
+                    } else {
+                        warning("SemWindowManager.getInstance() returned null")
+                    }
+                } catch (e: ClassNotFoundException) {
+                    e.printStackTrace()
+                } catch (e: NoSuchMethodException) {
+                    e.printStackTrace()
+                } catch (e: InvocationTargetException) {
+                    e.printStackTrace()
+                } catch (e: IllegalAccessException) {
+                    e.printStackTrace()
                 }
-            } catch (e: ClassNotFoundException) {
-                e.printStackTrace()
-            } catch (e: NoSuchMethodException) {
-                e.printStackTrace()
-            } catch (e: InvocationTargetException) {
-                e.printStackTrace()
-            } catch (e: IllegalAccessException) {
-                e.printStackTrace()
             }
         }
     }
@@ -1177,7 +1189,30 @@ class GameScreenHelper(
         return modifierFlags.toByte()
     }
 
+    // Helper function to remap the CEC select key to enter
+    private fun remapCecSelectToEnter(event: KeyEvent): KeyEvent {
+        return KeyEvent(
+            event.downTime,
+            event.eventTime,
+            event.action,
+            KeyEvent.KEYCODE_ENTER,
+            event.repeatCount,
+            event.metaState,
+            event.deviceId,
+            event.scanCode,
+            event.flags,
+            event.source
+        )
+    }
+
     override fun handleKeyDown(event: KeyEvent): Boolean {
+
+        if (event.source == InputDevice.SOURCE_HDMI &&
+            event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+        ) {
+            return handleKeyDown(remapCecSelectToEnter(event))
+        }
+
         // Pass-through virtual navigation keys
         if (event.flags and KeyEvent.FLAG_VIRTUAL_HARD_KEY != 0) {
             return false
@@ -1242,6 +1277,13 @@ class GameScreenHelper(
     }
 
     override fun handleKeyUp(event: KeyEvent): Boolean {
+
+        if (event.source == InputDevice.SOURCE_HDMI &&
+            event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+        ) {
+            return handleKeyUp(remapCecSelectToEnter(event))
+        }
+
         // Pass-through virtual navigation keys
         if (event.flags and KeyEvent.FLAG_VIRTUAL_HARD_KEY != 0) {
             return false
@@ -2232,7 +2274,10 @@ class GameScreenHelper(
                 relevantFavAppIds.forEach { app ->
                     if (app.id == viewModel.appId.value?.toInt()) {
                         withContext(Dispatchers.Main) {
-                            shortcutHelper.reportGameAddedToHome(viewModel.computer.value, viewModel.app.value)
+                            shortcutHelper.reportGameAddedToHome(
+                                viewModel.computer.value,
+                                viewModel.app.value
+                            )
                         }
                     }
                 }
