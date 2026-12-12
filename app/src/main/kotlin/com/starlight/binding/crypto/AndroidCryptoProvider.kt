@@ -54,6 +54,11 @@ class AndroidCryptoProvider(
         val dataPath = context.filesDir.absolutePath
         certFile = File(dataPath + File.separator + "client.crt")
         keyFile = File(dataPath + File.separator + "client.key")
+        cert?.let {
+            val strWriter = StringWriter()
+            JcaPEMWriter(strWriter).use { pemWriter -> pemWriter.writeObject(it) }
+            pemCertBytes = strWriter.toString().replace("\r", "").toByteArray(Charsets.UTF_8)
+        }
     }
 
     private fun loadFileToBytes(f: File): ByteArray? {
