@@ -675,6 +675,10 @@ class ControllerHandler(
                 {
                     info("Detected SCUF Envision Pro V2")
                     context.isScufEnvision = true
+                    context.leftTriggerAxis = MotionEvent.AXIS_RX
+                    context.rightTriggerAxis = MotionEvent.AXIS_RY
+                    context.rightStickXAxis = MotionEvent.AXIS_Z
+                    context.rightStickYAxis = MotionEvent.AXIS_RZ
                 }
 
                 // Triggers always idle negative on axes that are centered at zero
