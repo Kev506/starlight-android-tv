@@ -42,9 +42,6 @@ object NetworkBitrateHelper {
     private const val WIFI_USABLE_RATIO = 0.60
     private const val CELLULAR_USABLE_RATIO = 0.70
 
-    // AOSP EthernetTracker defaults to 100 Mbps when OEM overlays omit link speed
-    private const val AOSP_DEFAULT_ETHERNET_KBPS = 100_000
-
     // Round dynamic max caps to clean 5 Mbps increments (exact multiple of 500 Kbps & 1000 Kbps)
     private const val CAP_ROUNDING_STEP_KBPS = 5_000
 
