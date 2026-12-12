@@ -214,22 +214,14 @@ object NetworkBitrateHelper {
     private fun extractBestWifiSpeedMbps(wifiInfo: WifiInfo?): Int? {
         if (wifiInfo == null) return null
 
-        val candidates = mutableListOf<Int>()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val maxSupportedRx = wifiInfo.maxSupportedRxLinkSpeedMbps
-            if (maxSupportedRx != WifiInfo.LINK_SPEED_UNKNOWN && maxSupportedRx > 0) {
-                candidates += maxSupportedRx
-            }
-        }
         val rxSpeed = wifiInfo.rxLinkSpeedMbps
         if (rxSpeed != WifiInfo.LINK_SPEED_UNKNOWN && rxSpeed > 0) {
-            candidates += rxSpeed
+            return rxSpeed
         }
-        val txSpeed = wifiInfo.linkSpeed
-        if (txSpeed != WifiInfo.LINK_SPEED_UNKNOWN && txSpeed > 0) {
-            candidates += txSpeed
+
+        return wifiInfo.linkSpeed.takeIf {
+            it != WifiInfo.LINK_SPEED_UNKNOWN && it > 0
         }
-        return candidates.maxOrNull()
     }
 
     private fun inferWifiCapFromStandard(wifiInfo: WifiInfo?): Int? {
