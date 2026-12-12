@@ -12,7 +12,7 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.SystemClock
 import androidx.compose.runtime.Stable
-import com.starlight.binding.PlatformBinding
+import com.starlight.binding.crypto.AndroidCryptoProvider
 import com.starlight.computers.ComputerDatabaseManager.Companion.getInstance
 import com.starlight.discovery.DiscoveryService
 import com.starlight.discovery.DiscoveryService.DiscoveryServiceBinder
@@ -538,7 +538,7 @@ class ComputerManagerService : Service() {
                     httpsPort,
                     idManager!!.uniqueId,
                     details.serverCert,
-                    PlatformBinding.getCryptoProvider(this@ComputerManagerService)
+                    AndroidCryptoProvider.getCryptoProvider(this@ComputerManagerService, null, null)
                 )
 
                 val isCurrentlyOnline =
@@ -779,7 +779,11 @@ class ComputerManagerService : Service() {
                                 computer.httpsPort,
                                 idManager!!.uniqueId,
                                 computer.serverCert,
-                                PlatformBinding.getCryptoProvider(this@ComputerManagerService)
+                                AndroidCryptoProvider.getCryptoProvider(
+                                    this@ComputerManagerService,
+                                    null,
+                                    null
+                                )
                             )
                             getString(tuple, http)
                         }

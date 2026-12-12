@@ -210,13 +210,14 @@ fun ComputerScreenContent(
     val selectedPc by viewModel.selectedPc.observeAsState(null)
     val icon by viewModel.image.observeAsState(R.drawable.baseline_error_outline_24)
     var showLoader by remember { mutableStateOf(false) }
+    val navController by viewModel.navController.observeAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
     val listState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
     val composeView = LocalView.current
     val context = LocalContext.current
 
-    val savedStateHandle = viewModel.navController.value?.currentBackStackEntry?.savedStateHandle
+    val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
 
     LifecycleResumeEffect(key1 = lifecycleOwner) {
 
@@ -445,7 +446,7 @@ fun ComputerScreenContent(
                     if (isHelp) {
                         viewModel.setUrl(TROUBLESHOOTING_URL)
                         coroutineScope.launch {
-                            viewModel.navController.value
+                            navController
                                 ?.navigate(Screens.HelpScreen.route)
                         }
                         viewModel.setDialogValue(false)

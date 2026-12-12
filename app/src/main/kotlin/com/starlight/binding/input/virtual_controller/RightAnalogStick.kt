@@ -2,16 +2,13 @@ package com.starlight.binding.input.virtual_controller
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.EID_RS
+import com.starlight.utils.Constants.MAX_ANALOG_VALUE
+import com.starlight.utils.Constants.RS_CLICK_FLAG
 
 @SuppressLint("ViewConstructor")
 class RightAnalogStick(controller: VirtualController, context: Context?) :
     AnalogStick(controller, context, EID_RS) {
-
-    companion object {
-        private const val MAX_ANALOG_VALUE = 0x7FFE
-        private const val RS_CLICK_FLAG = RS_CLICK
-    }
 
     init {
         addAnalogStickListener(object : AnalogStickListener {

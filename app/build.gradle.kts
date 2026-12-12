@@ -79,8 +79,8 @@ android {
         minSdk = 29
         targetSdk = 37
 
-        versionName = ("15.0.0")
-        versionCode = 89
+        versionName = ("15.1.0")
+        versionCode = 90
         applicationId = ("com.github.kev506.starlight")
 
         externalNativeBuild {
@@ -190,7 +190,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.11.1")
     implementation("androidx.appcompat:appcompat:1.8.0")
 
-    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-crashlytics-ktx:19.4.4")
     implementation("com.google.firebase:firebase-analytics-ktx:22.5.0")
     implementation("com.google.firebase:firebase-config-ktx:22.1.2")

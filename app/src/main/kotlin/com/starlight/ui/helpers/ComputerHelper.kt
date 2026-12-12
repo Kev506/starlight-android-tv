@@ -8,7 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.starlight.R
-import com.starlight.binding.PlatformBinding
 import com.starlight.binding.crypto.AndroidCryptoProvider
 import com.starlight.computers.ComputerManagerService
 import com.starlight.models.MainViewModel
@@ -63,7 +62,7 @@ class ComputerHelper(
                     startComputerUpdates()
 
                     // Force a keypair to be generated early to avoid discovery delays
-                    AndroidCryptoProvider(activity).clientCertificate
+                    AndroidCryptoProvider(activity, null, null).clientCertificate
                 }
             }
 
@@ -154,7 +153,7 @@ class ComputerHelper(
                     ServerHelper.getCurrentAddressFromComputer(computer),
                     computer.httpsPort, manager.uniqueId,
                     computer.serverCert,
-                    PlatformBinding.getCryptoProvider(activity)
+                    AndroidCryptoProvider.getCryptoProvider(activity, null, null)
                 )
 
                 when (httpConn.pairState()) {

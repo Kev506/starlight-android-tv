@@ -5,7 +5,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.starlight.R
 import com.starlight.activities.MainView
-import com.starlight.binding.PlatformBinding
+import com.starlight.binding.crypto.AndroidCryptoProvider
 import com.starlight.computers.ComputerManagerService
 import com.starlight.models.MainViewModel
 import com.starlight.navigation.Screens
@@ -163,7 +163,7 @@ object ServerHelper {
                     computer.httpsPort,
                     binder.uniqueId,
                     computer.serverCert,
-                    PlatformBinding.getCryptoProvider(parent)
+                    AndroidCryptoProvider.getCryptoProvider(parent, null, null)
                 )
 
                 message = if (!isAppRunning) {

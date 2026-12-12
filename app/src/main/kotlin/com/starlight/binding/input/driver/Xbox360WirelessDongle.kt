@@ -6,6 +6,8 @@ import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.view.InputDevice
+import com.starlight.utils.Constants.XB360W_IFACE_PROTOCOL
+import com.starlight.utils.Constants.XB360W_IFACE_SUBCLASS
 import com.starlight.utils.LimeLog.warning
 
 class Xbox360WirelessDongle(
@@ -89,8 +91,6 @@ class Xbox360WirelessDongle(
     }
 
     companion object {
-        private const val XB360W_IFACE_SUBCLASS = 93
-        private const val XB360W_IFACE_PROTOCOL = 129
         private val SUPPORTED_VENDORS = intArrayOf(0x045e)
 
         fun canClaimDevice(device: UsbDevice): Boolean {

@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Hrát si</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">Omlouváme se, ale nezobrazují se žádné podrobnosti.
 Pokud jste hru přidali ručně, zkontrolujte prosím název a vymažte/aktualizujte databázi.
 Pokud je vybraná položka desktopová aplikace, nebudou k dispozici žádné podrobnosti.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Přívěsy</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC smazáno</string>
@@ -167,6 +174,12 @@ Tuto chybu může způsobit také použití softwaru pro vzdálenou plochu. Zkus
     <string name="title_seekbar_bitrate">Datový tok videa</string>
     <string name="summary_seekbar_bitrate">Zvýšit pro lepší kvalitu obrazu. Snížením zvýšíte výkon na pomalejších připojeních.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mb/s</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Mobilní</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mb/s) • Max.: %3$d Mb/s</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Max.: %2$d Mb/s</string>
+    <string name="seekbar_bitrate_max_default">Max.: %1$d Mb/s</string>
     <string name="title_checkbox_stretch_video">Roztáhněte video na celou obrazovku</string>
     <string name="title_stretch_video">Roztáhnout video</string>
     <string name="resolution_prefix_native">Rodák</string>

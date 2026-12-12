@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Grać</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">Przepraszamy, brak szczegółów do wyświetlenia.
 Jeśli dodałeś grę ręcznie, sprawdź tytuł i wyczyść bazę danych.
 Jeśli wybrany element to aplikacja komputerowa, nie będzie żadnych szczegółów do wyświetlenia.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Przyczepy</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">Komputer usunięty</string>
@@ -167,6 +174,12 @@ Korzystanie z oprogramowania do zdalnego pulpitu może również powodować ten 
     <string name="title_seekbar_bitrate">Szybkość transmisji wideo</string>
     <string name="summary_seekbar_bitrate">Zwiększ, aby uzyskać lepszą jakość obrazu. Zmniejsz, aby poprawić wydajność na wolniejszych połączeniach.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mb/s</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Komórkowy</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mb/s) • Maks.: %3$d Mb/s</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Maks.: %2$d Mb/s</string>
+    <string name="seekbar_bitrate_max_default">Maks.: %1$d Mb/s</string>
     <string name="title_checkbox_stretch_video">Rozciągnij wideo na pełny ekran</string>
     <string name="title_stretch_video">Rozciąganie wideo</string>
     <string name="resolution_prefix_native">Rodzinny</string>

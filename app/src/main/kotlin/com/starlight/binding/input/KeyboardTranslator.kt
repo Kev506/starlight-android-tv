@@ -8,6 +8,31 @@ import android.util.SparseArray
 import android.view.InputDevice
 import android.view.KeyEvent
 import androidx.annotation.RequiresApi
+import com.starlight.utils.Constants.KEY_PREFIX
+import com.starlight.utils.Constants.VK_0
+import com.starlight.utils.Constants.VK_A
+import com.starlight.utils.Constants.VK_BACK_QUOTE
+import com.starlight.utils.Constants.VK_BACK_SPACE
+import com.starlight.utils.Constants.VK_CAPS_LOCK
+import com.starlight.utils.Constants.VK_CLEAR
+import com.starlight.utils.Constants.VK_DOWN
+import com.starlight.utils.Constants.VK_END
+import com.starlight.utils.Constants.VK_ESCAPE
+import com.starlight.utils.Constants.VK_F1
+import com.starlight.utils.Constants.VK_F13
+import com.starlight.utils.Constants.VK_HOME
+import com.starlight.utils.Constants.VK_LEFT
+import com.starlight.utils.Constants.VK_NUMPAD0
+import com.starlight.utils.Constants.VK_NUM_LOCK
+import com.starlight.utils.Constants.VK_PAGE_DOWN
+import com.starlight.utils.Constants.VK_PAGE_UP
+import com.starlight.utils.Constants.VK_PAUSE
+import com.starlight.utils.Constants.VK_PRINTSCREEN
+import com.starlight.utils.Constants.VK_RIGHT
+import com.starlight.utils.Constants.VK_SCROLL_LOCK
+import com.starlight.utils.Constants.VK_SPACE
+import com.starlight.utils.Constants.VK_TAB
+import com.starlight.utils.Constants.VK_UP
 
 /**
  * Class to translate a Android key code into the codes GFE is expecting
@@ -104,6 +129,13 @@ class KeyboardTranslator : InputDeviceListener {
             in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> keycode - KeyEvent.KEYCODE_A + VK_A
             in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> keycode - KeyEvent.KEYCODE_NUMPAD_0 + VK_NUMPAD0
             in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12 -> keycode - KeyEvent.KEYCODE_F1 + VK_F1
+
+            in KeyEvent.KEYCODE_F13..KeyEvent.KEYCODE_F24 -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                keycode - KeyEvent.KEYCODE_F13 + VK_F13
+            } else {
+                keycode
+            }
+
             KeyEvent.KEYCODE_ALT_LEFT -> 0xA4
             KeyEvent.KEYCODE_ALT_RIGHT -> 0xA5
             KeyEvent.KEYCODE_BACKSLASH -> 0xdc
@@ -152,6 +184,8 @@ class KeyboardTranslator : InputDeviceListener {
             KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 0x6D
             KeyEvent.KEYCODE_NUMPAD_ADD -> 0x6B
             KeyEvent.KEYCODE_NUMPAD_DOT -> 0x6E
+            KeyEvent.KEYCODE_PRINT -> 0x2A
+            KeyEvent.KEYCODE_SCREENSHOT -> 0x2C
             else -> 0 // Return 0 for unknown keycodes.
         }
     }
@@ -178,45 +212,5 @@ class KeyboardTranslator : InputDeviceListener {
                 keyboardMappings.put(index, KeyboardMapping(device))
             }
         }
-    }
-
-    companion object {
-
-        private const val KEY_PREFIX = 0x80.toShort()
-
-        // Constants for Windows VK codes.
-        private const val VK_0 = 48
-        private const val VK_9 = 57
-        private const val VK_A = 65
-        private const val VK_Z = 90
-        private const val VK_NUMPAD0 = 96
-        private const val VK_BACK_SLASH = 92
-        private const val VK_CAPS_LOCK = 20
-        private const val VK_CLEAR = 12
-        private const val VK_COMMA = 44
-        private const val VK_BACK_SPACE = 8
-        private const val VK_EQUALS = 61
-        private const val VK_ESCAPE = 27
-        private const val VK_F1 = 112
-        private const val VK_END = 35
-        private const val VK_HOME = 36
-        private const val VK_NUM_LOCK = 144
-        private const val VK_PAGE_UP = 33
-        private const val VK_PAGE_DOWN = 34
-        private const val VK_PLUS = 521
-        private const val VK_CLOSE_BRACKET = 93
-        private const val VK_SCROLL_LOCK = 145
-        private const val VK_SEMICOLON = 59
-        private const val VK_SLASH = 47
-        private const val VK_SPACE = 32
-        private const val VK_PRINTSCREEN = 154
-        private const val VK_TAB = 9
-        private const val VK_LEFT = 37
-        private const val VK_RIGHT = 39
-        private const val VK_UP = 38
-        private const val VK_DOWN = 40
-        private const val VK_BACK_QUOTE = 192
-        private const val VK_QUOTE = 222
-        private const val VK_PAUSE = 19
     }
 }

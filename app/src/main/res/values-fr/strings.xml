@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Jouer</string>
@@ -10,10 +11,16 @@
 Si vous avez ajouté le jeu manuellement, veuillez vérifier le titre et mettre à jour la base de données.
 
 S\'il s\'agit d\'une application de bureau, aucun détail ne sera affiché.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Remorques</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC supprimé</string>
@@ -169,6 +176,12 @@ L\'utilisation d\'un logiciel de bureau à distance peut également provoquer ce
     <string name="title_seekbar_bitrate">Bitrate vidéo</string>
     <string name="summary_seekbar_bitrate">Augmentez pour une meilleure qualité d’image. Diminuez-le pour améliorer les performances sur les connexions plus lentes.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbit/s</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Cellulaire</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Max : %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Max : %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Max : %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Étirer la vidéo en plein écran</string>
     <string name="title_stretch_video">Vidéo d\'étirement</string>
     <string name="resolution_prefix_native">Indigène</string>

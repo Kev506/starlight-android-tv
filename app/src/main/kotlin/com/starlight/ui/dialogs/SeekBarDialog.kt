@@ -5,6 +5,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Slider
@@ -13,7 +15,6 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,7 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -34,6 +37,11 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.starlight.R
+import com.starlight.utils.ConnectionType
+import com.starlight.utils.NetworkBitrateHelper
+import com.starlight.utils.NetworkBitrateInfo
+import kotlin.math.roundToInt
 
 /**
  * Created by Kevin Andrews on 03/03/2026.
@@ -48,20 +56,57 @@ fun SeekBarDialog(
     dismiss: String,
     icon: Int,
     dialogTitle: String,
+    networkBitrateInfo: NetworkBitrateInfo? = null,
 ) {
-    var pendingValue by remember { mutableFloatStateOf(currentPrefValue.toFloat()) }
+    val context = LocalContext.current
+    val bitrateInfo = remember(context, networkBitrateInfo) {
+        networkBitrateInfo ?: NetworkBitrateHelper.detectMaxBitrate(context)
+    }
 
-    val min = 500f
-    val max = 350000f
+    val min = NetworkBitrateHelper.MIN_BITRATE_KBPS.toFloat()
+    val max = bitrateInfo.maxBitrateKbps.toFloat()
     val dPadStep = 1000f
     val visualStep = 500f
 
-    val internalSteps = ((max - min) / visualStep).toInt() - 1
+    val initialValue = remember(currentPrefValue, min, max) {
+        currentPrefValue.toFloat().coerceIn(min, max)
+    }
+
+    val maxMbps = bitrateInfo.maxBitrateKbps / 1000
+    val connectionLabel = when (bitrateInfo.connectionType) {
+        ConnectionType.ETHERNET -> stringResource(R.string.network_type_ethernet)
+        ConnectionType.WIFI -> stringResource(R.string.network_type_wifi)
+        ConnectionType.CELLULAR -> stringResource(R.string.network_type_cellular)
+        ConnectionType.UNKNOWN -> null
+    }
+    val maxSubtitle = when {
+        connectionLabel != null && bitrateInfo.detectedLinkSpeedMbps != null -> {
+            stringResource(
+                R.string.seekbar_bitrate_max_with_speed,
+                connectionLabel,
+                bitrateInfo.detectedLinkSpeedMbps,
+                maxMbps
+            )
+        }
+
+        connectionLabel != null -> {
+            stringResource(
+                R.string.seekbar_bitrate_max_with_type,
+                connectionLabel,
+                maxMbps
+            )
+        }
+
+        else -> {
+            stringResource(R.string.seekbar_bitrate_max_default, maxMbps)
+        }
+    }
 
     val interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
     val sliderState = rememberSliderState(
-        value = pendingValue,
-        steps = internalSteps, trackRange = min..max
+        value = initialValue,
+        steps = 0,
+        trackRange = min..max
     )
     val focusRequester = remember { FocusRequester() }
     var isFocused by remember { mutableStateOf(false) }
@@ -92,9 +137,18 @@ fun SeekBarDialog(
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White
                 )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = maxSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.75f)
+                )
                 Slider(
                     state = sliderState,
-                    onValueChange = { sliderState.value = it },
+                    onValueChange = { rawValue ->
+                        sliderState.value =
+                            ((rawValue / visualStep).roundToInt() * visualStep).coerceIn(min, max)
+                    },
                     modifier = Modifier
                         .onKeyEvent { event ->
                             event.type == KeyEventType.KeyDown && when (event.nativeKeyEvent.keyCode) {

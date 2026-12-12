@@ -605,6 +605,11 @@ class ControllerHandler(
             // DS4 has Select and Mode buttons (possibly mapped non-standard)
             context.hasSelect = true
             context.hasMode = true
+        } else if (context.isScufEnvision) {
+            // The Envision is a generic HID gamepad that uses RX and RY for triggers.
+            // The right stick is on Z and RZ, which will be picked up below.
+            context.leftTriggerAxis = MotionEvent.AXIS_RX
+            context.rightTriggerAxis = MotionEvent.AXIS_RY
         } else {
             // If it's not a non-standard DS4 controller, it's probably an Xbox controller or
             // other sane controller that uses RX and RY for right stick and Z and RZ for triggers.
@@ -663,6 +668,13 @@ class ControllerHandler(
                         info("Detected DualShock 4 (Linux standard mapping)")
                         context.usesLinuxGamepadStandardFaceButtons = true
                     }
+                } else if (dev.vendorId == 0x1b1c && // Corsair
+                    (dev.productId == 0x3a05 || // SCUF Envision Pro V2 - USB
+                            dev.productId == 0x3a08)
+                ) // SCUF Envision Pro V2 - Wireless receiver
+                {
+                    info("Detected SCUF Envision Pro V2")
+                    context.isScufEnvision = true
                 }
 
                 // Triggers always idle negative on axes that are centered at zero
@@ -1181,6 +1193,10 @@ class ControllerHandler(
             }
         }
 
+        if (context.isScufEnvision) {
+            return remapScufEnvisionController(event.scanCode)
+        }
+
         // Handle gamepad with share button
         if (context.hasShare && event.keyCode == KeyEvent.KEYCODE_UNKNOWN && event.scanCode == 167) {
             return KeyEvent.KEYCODE_MEDIA_RECORD
@@ -1248,6 +1264,21 @@ class ControllerHandler(
             0x13A -> KeyEvent.KEYCODE_BUTTON_THUMBL
             0x13B -> KeyEvent.KEYCODE_BUTTON_THUMBR
             0x13D -> KeyEvent.KEYCODE_BUTTON_MODE
+            else -> REMAP_CONSUME
+        }
+    }
+
+    private fun remapScufEnvisionController(scanCode: Int): Int {
+        return when (scanCode) {
+            306 -> KeyEvent.KEYCODE_BUTTON_X
+            307 -> KeyEvent.KEYCODE_BUTTON_Y
+            308 -> KeyEvent.KEYCODE_BUTTON_L1
+            309 -> KeyEvent.KEYCODE_BUTTON_R1
+            310 -> KeyEvent.KEYCODE_BUTTON_SELECT
+            311 -> KeyEvent.KEYCODE_BUTTON_START
+            312 -> KeyEvent.KEYCODE_BUTTON_THUMBL
+            313 -> KeyEvent.KEYCODE_BUTTON_THUMBR
+            314 -> KeyEvent.KEYCODE_BUTTON_MODE
             else -> REMAP_CONSUME
         }
     }
@@ -2886,6 +2917,7 @@ class ControllerHandler(
         var usesLinuxGamepadStandardFaceButtons = false
         var isNonStandardXboxBtController = false
         var isServal = false
+        var isScufEnvision: Boolean = false
         var backIsStart = false
         var modeIsSelect = false
         var searchIsMode = false

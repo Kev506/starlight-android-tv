@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Spille</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">Beklager, ingen detaljer å vise.
 Hvis du la til spillet manuelt, må du sjekke tittelen og oppdatere databasen.
 Hvis det valgte elementet er et skrivebordsprogram, vil det ikke være noen detaljer å vise.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Tilhengere</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC slettet</string>
@@ -167,6 +174,12 @@ Bruk av eksternt skrivebordsprogramvare kan også forårsake denne feilen. Prøv
     <string name="title_seekbar_bitrate">Video bitrate</string>
     <string name="summary_seekbar_bitrate">Øk for bedre bildekvalitet. Reduser for å forbedre ytelsen på tregere tilkoblinger.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Mobil</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Maks: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Maks: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Maks: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Strekk video til fullskjerm</string>
     <string name="title_stretch_video">Strekkvideo</string>
     <string name="resolution_prefix_native">Innfødt</string>

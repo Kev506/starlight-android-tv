@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">грати</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">Вибачте, деталі не відображаються.
 Якщо ви додали гру вручну, перевірте назву та оновіть базу даних.
 Якщо вибраний елемент є настільною програмою, деталі не відображатимуться.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Причепи</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">ПК видалено</string>
@@ -167,6 +174,12 @@
     <string name="title_seekbar_bitrate">Бітрейт відео</string>
     <string name="summary_seekbar_bitrate">Збільште для кращої якості зображення. Зменшіть, щоб покращити продуктивність на повільніших з’єднаннях.</string>
     <string name="suffix_seekbar_bitrate_mbps">Мбіт/с</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Стільниковий зв\'язок</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Мбіт/с) • Макс.: %3$d Мбіт/с</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Макс.: %2$d Мбіт/с</string>
+    <string name="seekbar_bitrate_max_default">Макс.: %1$d Мбіт/с</string>
     <string name="title_checkbox_stretch_video">Розтягнути відео на весь екран</string>
     <string name="title_stretch_video">Розтягнути відео</string>
     <string name="resolution_prefix_native">Рідна</string>

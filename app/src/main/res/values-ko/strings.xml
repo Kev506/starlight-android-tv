@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">놀다</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">죄송합니다. 표시할 세부 정보가 없습니다.
 게임을 수동으로 추가하셨다면, 제목을 확인하고 데이터베이스를 완전히 업데이트해 주세요.
 선택하신 항목이 데스크톱 애플리케이션인 경우, 표시할 세부 정보가 없습니다.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">트레일러</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC가 삭제되었습니다.</string>
@@ -167,6 +174,12 @@
     <string name="title_seekbar_bitrate">비디오 비트레이트</string>
     <string name="summary_seekbar_bitrate">더 나은 이미지 품질을 얻으려면 높이세요. 느린 연결에서 성능을 향상시키려면 이 값을 줄이세요.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">이더넷</string>
+    <string name="network_type_wifi">와이파이</string>
+    <string name="network_type_cellular">세포</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • 최대: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • 최대: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">최대: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">비디오를 전체 화면으로 늘이기</string>
     <string name="title_stretch_video">스트레칭 비디오</string>
     <string name="resolution_prefix_native">토종의</string>
