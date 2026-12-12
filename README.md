@@ -34,7 +34,7 @@ The code for Starlight is available here, released under the GPLv3 license. We w
 
 
 ## 🔗 Downloads
-* Play Store - Coming Soon
+* Play Store - [Testers Needed](https://github.com/Kev506/starlight-android-tv/blob/main/.github/docs/TESTERS.md)
 * [Official APK](https://github.com/Kev506/starlight-android/releases/tag/14.1.0)
 
 ## 🛠️ Contribution & Local Build Setup
