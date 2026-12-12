@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Играть</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">К сожалению, подробная информация не отображается.
 Если вы добавили игру вручную, пожалуйста, проверьте название и обновите базу данных.
 Если выбранный элемент является настольным приложением, подробная информация отображаться не будет.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Прицепы</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">ПК удален</string>
@@ -167,6 +174,12 @@
     <string name="title_seekbar_bitrate">Битрейт видео</string>
     <string name="summary_seekbar_bitrate">Увеличьте для лучшего качества изображения. Уменьшите, чтобы улучшить производительность при более медленных соединениях.</string>
     <string name="suffix_seekbar_bitrate_mbps">Мбит/с</string>
+    <string name="network_type_ethernet">ЭН</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Клеточный</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Мбит/с) • Макс: %3$d Мбит/с</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Макс.: %2$d Мбит/с</string>
+    <string name="seekbar_bitrate_max_default">Макс.: %1$d Мбит/с</string>
     <string name="title_checkbox_stretch_video">Растянуть видео на весь экран</string>
     <string name="title_stretch_video">Растянуть видео</string>
     <string name="resolution_prefix_native">Родной</string>

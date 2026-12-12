@@ -130,6 +130,7 @@ fun AddComputerScreenContent(
     val showLoader = viewModel.showLoaderState.observeAsState(false)
     val canGoBack by viewModel.canGoBack.observeAsState(true)
     val isFavs by viewModel.isFavs.observeAsState(false)
+    val navController by viewModel.navController.observeAsState()
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(showLoader.value) {
@@ -321,7 +322,7 @@ fun AddComputerScreenContent(
                             AlertDialog(
                                 onDismissRequest = {
                                     viewModel.setUrl(TROUBLESHOOTING_URL)
-                                    viewModel.navController.value?.navigate(Screens.HelpScreen.route)
+                                    navController?.navigate(Screens.HelpScreen.route)
                                     viewModel.setDialogValue(false)
                                 },
                                 onConfirmation = {

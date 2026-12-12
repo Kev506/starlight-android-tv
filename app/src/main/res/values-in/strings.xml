@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Bermain</string>
@@ -9,10 +10,16 @@
 
 Jika Anda menambahkan game secara manual, harap periksa judulnya dan perbarui basis data.
 Jika item yang dipilih adalah aplikasi desktop, tidak akan ada detail yang ditampilkan.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Trailer</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC dihapus</string>
@@ -168,6 +175,12 @@ Menggunakan perangkat lunak desktop jarak jauh juga dapat menyebabkan kesalahan 
     <string name="title_seekbar_bitrate">Kecepatan bit video</string>
     <string name="summary_seekbar_bitrate">Tingkatkan untuk kualitas gambar yang lebih baik. Penurunan untuk meningkatkan kinerja pada koneksi yang lebih lambat.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Seluler</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Maks: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Maks: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Maksimum: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Regangkan video ke layar penuh</string>
     <string name="title_stretch_video">Video peregangan</string>
     <string name="resolution_prefix_native">Warga asli</string>

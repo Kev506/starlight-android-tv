@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Joaca</string>
@@ -10,10 +11,16 @@
 Dacă ați adăugat jocul manual, vă rugăm să verificați titlul și să actualizați baza de date.
 
 Dacă elementul selectat este o aplicație desktop, nu vor exista detalii de afișat.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Remorci</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC-ul a fost șters</string>
@@ -169,6 +176,12 @@ Utilizarea software-ului pentru desktop la distanță poate provoca, de asemenea
     <string name="title_seekbar_bitrate">Rata de transfer video</string>
     <string name="summary_seekbar_bitrate">Măriți pentru o calitate mai bună a imaginii. Reduceți pentru a îmbunătăți performanța la conexiunile mai lente.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wifi</string>
+    <string name="network_type_cellular">Celular</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Maxim: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Maxim: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Maxim: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Întindeți videoclipul pe ecran complet</string>
     <string name="title_stretch_video">Videoclip extensibil</string>
     <string name="resolution_prefix_native">Nativ</string>

@@ -40,18 +40,25 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-class AndroidCryptoProvider(c: Context) : StarlightCryptoProvider {
+class AndroidCryptoProvider(
+    context: Context,
+    private var cert: X509Certificate?,
+    private var key: PrivateKey?
+) : StarlightCryptoProvider {
 
     private val certFile: File
     private val keyFile: File
-    private var cert: X509Certificate? = null
-    private var key: PrivateKey? = null
     private lateinit var pemCertBytes: ByteArray
 
     init {
-        val dataPath = c.filesDir.absolutePath
+        val dataPath = context.filesDir.absolutePath
         certFile = File(dataPath + File.separator + "client.crt")
         keyFile = File(dataPath + File.separator + "client.key")
+        cert?.let {
+            val strWriter = StringWriter()
+            JcaPEMWriter(strWriter).use { pemWriter -> pemWriter.writeObject(it) }
+            pemCertBytes = strWriter.toString().replace("\r", "").toByteArray(Charsets.UTF_8)
+        }
     }
 
     private fun loadFileToBytes(f: File): ByteArray? {
@@ -236,5 +243,13 @@ class AndroidCryptoProvider(c: Context) : StarlightCryptoProvider {
 
     companion object {
         private val bcProvider: Provider = BouncyCastleProvider()
+
+        fun getCryptoProvider(
+            context: Context,
+            cert: X509Certificate?,
+            key: PrivateKey?
+        ): StarlightCryptoProvider {
+            return AndroidCryptoProvider(context, cert, key)
+        }
     }
 }

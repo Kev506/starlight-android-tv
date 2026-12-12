@@ -135,6 +135,7 @@ fun GameScreen(
         val perfOverlayText by viewModel.perfOverlayText.observeAsState("")
         val noticeOverlay by viewModel.notificationOverlay.observeAsState(false)
         val noticeOverlayText by viewModel.notificationOverlayText.observeAsState("")
+        val navController by viewModel.navController.observeAsState()
         val coroutineScope = rememberCoroutineScope()
         val lifecycleOwner = LocalLifecycleOwner.current
         val tvHelper by viewModel.tvHelper.observeAsState()
@@ -296,6 +297,10 @@ fun GameScreen(
                                         )
                                     }
 
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+                                        holder.surface.isProducerThrottlingEnabled = false
+                                    }
+
                                     try {
                                         activity.window.setSustainedPerformanceMode(true)
                                     } catch (_: Throwable) {
@@ -414,7 +419,7 @@ fun GameScreen(
                                     }
                                 } else if (error) {
                                     try {
-                                        viewModel.navController.value?.popBackStack()
+                                        navController?.popBackStack()
                                         viewModel.setDialogValue(false)
                                     } catch (e: Exception) {
                                         warning("${e.message}")

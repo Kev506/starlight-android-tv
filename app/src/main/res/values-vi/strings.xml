@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Chơi</string>
@@ -10,10 +11,16 @@
 Nếu bạn đã thêm trò chơi thủ công, vui lòng kiểm tra tiêu đề và cập nhật lại cơ sở dữ liệu.
 
 Nếu mục đã chọn là ứng dụng máy tính để bàn, sẽ không có thông tin chi tiết nào để hiển thị.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Trailer</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC đã bị xóa</string>
@@ -169,6 +176,12 @@ Sử dụng phần mềm máy tính từ xa cũng có thể gây ra lỗi này. 
     <string name="title_seekbar_bitrate">Tốc độ bit của video</string>
     <string name="summary_seekbar_bitrate">Tăng để có chất lượng hình ảnh tốt hơn. Giảm để cải thiện hiệu suất trên các kết nối chậm hơn.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mb/giây</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Tế bào</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Tối đa: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Tối đa: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Tối đa: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Kéo dài video ra toàn màn hình</string>
     <string name="title_stretch_video">Video giãn cơ</string>
     <string name="resolution_prefix_native">Tự nhiên</string>

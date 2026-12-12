@@ -12,7 +12,7 @@ object InputCaptureManager {
     fun getInputCaptureProvider(
         activity: AppCompatActivity,
         view: View
-    ): InputCaptureProvider {
+    ): InputCaptureProvider? {
         return when {
             AndroidNativePointerCaptureProvider.isCaptureProviderSupported -> {
                 info(TAG + "Using Android O+ native mouse capture")
@@ -39,7 +39,7 @@ object InputCaptureManager {
 
             else -> {
                 info(TAG + "Mouse capture not available")
-                NullCaptureProvider()
+                null
             }
         }
     }

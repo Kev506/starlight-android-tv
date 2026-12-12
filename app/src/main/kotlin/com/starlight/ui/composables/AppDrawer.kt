@@ -73,6 +73,7 @@ fun AppDrawer(
     val isMainView by viewModel.isMainView.observeAsState(false)
     val isMenuRequired by viewModel.isMenuRequired.observeAsState(true)
     val isBackInProgress by viewModel.isBackInProgress.observeAsState(false)
+    val navController by viewModel.navController.observeAsState()
     val isFavs by viewModel.isFavs.observeAsState(false)
     val coroutineScope = rememberCoroutineScope()
     var focusedIndex by remember { mutableIntStateOf(-1) }
@@ -177,7 +178,7 @@ fun AppDrawer(
                             selected = isCurrentlyFocused,
                             onClick = {
                                 navItem.route?.let {
-                                    viewModel.navController.value?.navigate(it) {
+                                    navController?.navigate(it) {
                                         launchSingleTop = true
                                         restoreState = true
                                     }

@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Spielen</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">Es sind leider keine Details verfügbar.
 Wenn Sie das Spiel manuell hinzugefügt haben, überprüfen Sie bitte den Titel und aktualisieren Sie die Datenbank.
 Wenn es sich bei dem ausgewählten Element um eine Desktop-Anwendung handelt, werden keine Details angezeigt.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Anhänger</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC gelöscht</string>
@@ -167,6 +174,12 @@ Auch die Verwendung von Remote-Desktop-Software kann diesen Fehler verursachen. 
     <string name="title_seekbar_bitrate">Video-Bitrate</string>
     <string name="summary_seekbar_bitrate">Erhöhen Sie den Wert für eine bessere Bildqualität. Verringern Sie die Geschwindigkeit, um die Leistung bei langsameren Verbindungen zu verbessern.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbit/s</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">W-lan</string>
+    <string name="network_type_cellular">Mobilfunk</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbit/s) • Max: %3$d Mbit/s</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Max: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Max: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Video auf Vollbild strecken</string>
     <string name="title_stretch_video">Stretch-Video</string>
     <string name="resolution_prefix_native">Einheimisch</string>

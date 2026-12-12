@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Jogar</string>
@@ -9,10 +10,16 @@
 Se você adicionou o jogo manualmente, verifique o título e limpe e atualize o banco de dados.
 
 Se o item selecionado for um aplicativo para desktop, não haverá detalhes para exibir.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Reboques</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC excluído</string>
@@ -168,6 +175,12 @@ O uso de software de área de trabalho remota também pode causar esse erro. Ten
     <string name="title_seekbar_bitrate">Taxa de bits de vídeo</string>
     <string name="summary_seekbar_bitrate">Aumente para melhor qualidade de imagem. Diminua para melhorar o desempenho em conexões mais lentas.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-fi</string>
+    <string name="network_type_cellular">Celular</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Máx.: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Máx.: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Máximo: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Esticar o vídeo para tela cheia</string>
     <string name="title_stretch_video">Vídeo de alongamento</string>
     <string name="resolution_prefix_native">Nativo</string>

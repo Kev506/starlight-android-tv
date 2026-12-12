@@ -8,6 +8,7 @@ import android.widget.Toast
 import com.starlight.R
 import com.starlight.binding.input.ControllerHandler
 import com.starlight.preferences.DataStoreConfiguration
+import com.starlight.utils.Constants.PRINT_DEBUG_INFORMATION
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
@@ -183,8 +184,6 @@ class VirtualController(
     }
 
     companion object {
-
-        private const val PRINT_DEBUG_INFORMATION = false
         private fun logDbg(text: String) {
             if (PRINT_DEBUG_INFORMATION) {
                 info("VirtualController: $text")

@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.view.MotionEvent
+import com.starlight.utils.Constants.TIME0UT_DOUBLE_CLICK
+import com.starlight.utils.Constants.TIMEOUT_DEADZONE
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.sin
@@ -223,12 +225,6 @@ open class AnalogStick(controller: VirtualController?, context: Context?, elemen
     }
 
     companion object {
-
-        //const val SIZE_RADIUS_COMPLETE = 90
-        //const val SIZE_RADIUS_ANALOG_STICK = 90
-        //const val SIZE_RADIUS_DEADZONE = 90
-        const val TIME0UT_DOUBLE_CLICK: Long = 350
-        const val TIMEOUT_DEADZONE: Long = 150
 
         private fun getMovementRadius(x: Float, y: Float): Double {
             return sqrt((x * x + y * y).toDouble())

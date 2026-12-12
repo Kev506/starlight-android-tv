@@ -325,6 +325,129 @@ object Constants {
     const val PADDLE4 = 0x080000
     const val TOUCHPAD = 0x100000 // Touchpad buttons on Sony controllers
     const val MISC = 0x200000 // Share/Mic/Capture/Mute buttons on various controllers
+
+    // USB constants
+    const val XB360_INTERFACE_SUBCLASS = 93
+    const val XB360_INTERFACE_PROTOCOL = 1 // Wired only
+    const val XB360W_IFACE_SUBCLASS = 93
+    const val XB360W_IFACE_PROTOCOL = 129
+    const val XB1_IFACE_SUBCLASS = 71
+    const val XB1_IFACE_PROTOCOL = 208
+
+    // Absolute touch constants
+    const val SCROLL_SPEED_FACTOR = 3
+    const val LONG_PRESS_TIME_THRESHOLD = 650
+    const val LONG_PRESS_DISTANCE_THRESHOLD = 30
+    const val DOUBLE_TAP_TIME_THRESHOLD = 250
+    const val DOUBLE_TAP_DISTANCE_THRESHOLD = 60
+    const val TOUCH_DOWN_DEAD_ZONE_TIME_THRESHOLD = 100
+    const val TOUCH_DOWN_DEAD_ZONE_DISTANCE_THRESHOLD = 20
+
+    const val TAP_MOVEMENT_THRESHOLD = 20
+    const val TAP_DISTANCE_THRESHOLD = 25
+    const val TAP_TIME_THRESHOLD = 250
+    const val DRAG_TIME_THRESHOLD = 650
+    const val ABSCROLL_SPEED_FACTOR = 5
+
+    // ANALOG STICK
+    const val TIME0UT_DOUBLE_CLICK: Long = 350
+    const val TIMEOUT_DEADZONE: Long = 150
+
+    // DIGITAL BUTTON
+    const val LONG_CLICK_TIMEOUT = 3000L
+
+    // DIGITAL PAD
+    const val DIGITAL_PAD_DIRECTION_NO_DIRECTION = 0
+    const val DIGITAL_PAD_DIRECTION_LEFT = 1
+    const val DIGITAL_PAD_DIRECTION_UP = 2
+    const val DIGITAL_PAD_DIRECTION_RIGHT = 4
+    const val DIGITAL_PAD_DIRECTION_DOWN = 8
+    const val DPAD_MARGIN = 5
+
+    // LEFT ANALOG STICK
+    const val MAX_ANALOG_VALUE = 0x7FFE
+    const val LS_CLICK_FLAG = LS_CLICK
+
+    // RIGHT ANALOG STICK
+    const val RS_CLICK_FLAG = RS_CLICK
+
+    // LEFT TRIGGER / RIGHT TRIGGER
+    const val CLICK_BYTE = 0xFF.toByte()
+    const val RELEASE_BYTE = 0x00.toByte()
+
+    // VIRTUAL CONTROLLER
+    const val PRINT_DEBUG_INFORMATION = false
+    const val DEFAULT_PERCENT = 100f
+    const val DEFAULT_SCREEN_HEIGHT = 72
+    const val TRIGGER_L_BASE_X = 1
+    const val TRIGGER_R_BASE_X = 92
+    const val TRIGGER_DISTANCE = 23
+    const val TRIGGER_BASE_Y = 31
+    const val TRIGGER_WIDTH = 12
+    const val TRIGGER_HEIGHT = 9
+
+    // Face buttons are defined based on the Y button (button number 9)
+    const val BUTTON_BASE_X = 106
+    const val BUTTON_BASE_Y = 1
+    const val BUTTON_SIZE = 10
+    const val DPAD_BASE_X = 4
+    const val DPAD_BASE_Y = 41
+    const val DPAD_SIZE = 30
+    const val ANALOG_L_BASE_X = 6
+    const val ANALOG_L_BASE_Y = 4
+    const val ANALOG_R_BASE_X = 98
+    const val ANALOG_R_BASE_Y = 42
+    const val ANALOG_SIZE = 26
+    const val L3_R3_BASE_Y = 60
+    const val START_X = 83
+    const val BACK_X = 34
+    const val START_BACK_Y = 64
+    const val START_BACK_WIDTH = 12
+    const val START_BACK_HEIGHT = 7
+    const val EID_DPAD = 1
+    const val EID_LT = 2
+    const val EID_RT = 3
+    const val EID_LB = 4
+    const val EID_RB = 5
+    const val EID_A = 6
+    const val EID_B = 7
+    const val EID_X = 8
+    const val EID_Y = 9
+    const val EID_BACK = 10
+    const val EID_START = 11
+    const val EID_LS = 12
+    const val EID_RS = 13
+    const val EID_LSB = 14
+    const val EID_RSB = 15
+
+    // KEYBOARD TRANSLATOR
+    const val KEY_PREFIX = 0x80.toShort()
+
+    // Constants for Windows VK codes.
+    const val VK_0 = 48
+    const val VK_A = 65
+    const val VK_NUMPAD0 = 96
+    const val VK_CAPS_LOCK = 20
+    const val VK_CLEAR = 12
+    const val VK_BACK_SPACE = 8
+    const val VK_ESCAPE = 27
+    const val VK_F1 = 112
+    const val VK_END = 35
+    const val VK_HOME = 36
+    const val VK_NUM_LOCK = 144
+    const val VK_PAGE_UP = 33
+    const val VK_PAGE_DOWN = 34
+    const val VK_SCROLL_LOCK = 145
+    const val VK_SPACE = 32
+    const val VK_PRINTSCREEN = 154
+    const val VK_TAB = 9
+    const val VK_LEFT = 37
+    const val VK_RIGHT = 39
+    const val VK_UP = 38
+    const val VK_DOWN = 40
+    const val VK_BACK_QUOTE = 192
+    const val VK_PAUSE = 19
+    const val VK_F13: Int = 0x7C
 }
 
 fun normalizeLanguageCode(langPref: String): String {

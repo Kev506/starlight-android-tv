@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Играйте</string>
@@ -8,10 +9,16 @@
     <string name="No_Details">За съжаление няма подробности за показване.
 Ако сте добавили играта ръчно, моля, проверете заглавието и изчистете/актуализирайте базата данни.
 Ако избраният елемент е настолно приложение, няма да има подробности за показване.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Ремаркета</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">Компютърът е изтрит</string>
@@ -167,6 +174,12 @@
     <string name="title_seekbar_bitrate">Видео битрейт</string>
     <string name="summary_seekbar_bitrate">Увеличете за по-добро качество на изображението. Намалете, за да подобрите производителността при по-бавни връзки.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Клетъчна мрежа</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Макс.: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Макс.: %2$d Мб/с</string>
+    <string name="seekbar_bitrate_max_default">Макс.: %1$d Мб/с</string>
     <string name="title_checkbox_stretch_video">Разтеглете видео на цял екран</string>
     <string name="title_stretch_video">Разтягане на видеото</string>
     <string name="resolution_prefix_native">Местен</string>

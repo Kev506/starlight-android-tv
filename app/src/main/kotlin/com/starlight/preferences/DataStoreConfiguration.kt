@@ -132,6 +132,7 @@ import com.starlight.utils.Constants.VIDEO_FORMAT_PREF_STRING
 import com.starlight.utils.Constants.VIDEO_SELECTED_POSITION
 import com.starlight.utils.Constants.VIDEO_SR_STRING
 import com.starlight.utils.LimeLog.warning
+import com.starlight.utils.NetworkBitrateHelper
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.Starlight.Companion.dataStore
 import com.starlight.utils.Starlight.Companion.instance
@@ -427,8 +428,12 @@ object PreferenceKeys {
         return isSquarishScreen(displayMode.physicalWidth, displayMode.physicalHeight)
     }
 
-    // Calculate the default bitrate from bridge
-    fun calculateBitrate(resString: String, fpsString: String): Int {
+    // Calculate the default bitrate from bridge, clamped to the device's detected network capability
+    fun calculateBitrate(
+        resString: String,
+        fpsString: String,
+        context: Context = instance
+    ): Int {
         val width = getWidthFromResString(resString) ?: 1280
         val height = getHeightFromResString(resString) ?: 720
         val fps = fpsString.toIntOrNull() ?: 60
@@ -436,7 +441,7 @@ object PreferenceKeys {
         val frameRateFactor = if (fps <= 60) {
             fps / 30.0
         } else {
-            sqrt(fps / 60.0)
+            2.0 * sqrt(fps / 60.0)
         }
 
         val pixelVals = intArrayOf(
@@ -479,7 +484,9 @@ object PreferenceKeys {
             }
         }
 
-        return (resolutionFactor * frameRateFactor).roundToInt() * 1000
+        val calculatedBitrate = (resolutionFactor * frameRateFactor).roundToInt() * 1000
+        val maxBitrate = NetworkBitrateHelper.detectMaxBitrate(context).maxBitrateKbps
+        return calculatedBitrate.coerceIn(NetworkBitrateHelper.MIN_BITRATE_KBPS, maxBitrate)
     }
 
     // Get the width from a resolution string

@@ -158,6 +158,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
     val showLoader by viewModel.showLoaderState.observeAsState(false)
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
+    val navController by viewModel.navController.observeAsState()
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
     val unlockFpsValue by context.unlockFpsFlow.collectAsStateWithLifecycle(false)
     val resolutionValue by context.resolutionFlow.collectAsStateWithLifecycle(DEFAULT_RESOLUTION)
@@ -439,7 +440,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
                         },
                         onClick = {
                             viewModel.setUrl(PRIVACY_URL)
-                            viewModel.navController.value?.navigate(Screens.HelpScreen.route)
+                            navController?.navigate(Screens.HelpScreen.route)
                         },
                         selected = false,
                         scale = ListItemDefaults.scale(
@@ -2280,7 +2281,7 @@ fun SettingsScreen(viewModel: MainViewModel) {
                                 onDismissRequest = {
                                     if (isHelp.value) {
                                         viewModel.setUrl(TROUBLESHOOTING_URL)
-                                        viewModel.navController.value
+                                        navController
                                             ?.navigate(Screens.HelpScreen.route)
                                         openAlertDialog.value = false
                                         isHelp.value = false
@@ -2714,7 +2715,11 @@ private fun resetBitrateToDefault(
     coroutineScope.launch {
         context.dataStore.edit { preferences ->
             preferences[intPreferencesKey(name = BITRATE_PREF_STRING)] =
-                PreferenceKeys.calculateBitrate(resString = resolutionValue, fpsString = fpsValue)
+                PreferenceKeys.calculateBitrate(
+                    resString = resolutionValue,
+                    fpsString = fpsValue,
+                    context = context
+                )
         }
     }
 }

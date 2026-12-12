@@ -196,6 +196,7 @@ fun GameDetailsContent(
     viewModel: MainViewModel
 ) {
     val playButtonRequester = remember { FocusRequester() }
+    val navController by viewModel.navController.observeAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
@@ -588,20 +589,20 @@ fun GameDetailsContent(
                         when {
                             detailsLoader.getGameTrailer(app!!.app, context).isNotEmpty() -> {
                                 viewModel.setVideoId(state.video)
-                                viewModel.navController.value
+                                navController
                                     ?.navigate(Screens.TrailerPlayerScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
 
                             detailsLoader.getGameSlug(app.app, context).isNotEmpty() -> {
                                 viewModel.setUrl("${IGDB_URL}games/${state.slug}")
-                                viewModel.navController.value?.navigate(Screens.HelpScreen.route)
+                                navController?.navigate(Screens.HelpScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
 
                             else -> {
                                 viewModel.setUrl(IGDB_URL)
-                                viewModel.navController.value?.navigate(Screens.HelpScreen.route)
+                                navController?.navigate(Screens.HelpScreen.route)
                                 viewModel.setIsMenuRequired(false)
                             }
                         }

@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">玩</string>
@@ -10,10 +11,16 @@
 如果您是手动添加的游戏，请检查游戏标题并清除并更新数据库。
 
 如果所选项目是桌面应用程序，则不会显示任何详细信息。</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">预告片</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">电脑已删除</string>
@@ -169,6 +176,12 @@
     <string name="title_seekbar_bitrate">视频比特率</string>
     <string name="summary_seekbar_bitrate">增加以获得更好的图像质量。减少以提高较慢连接的性能。</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">以太网</string>
+    <string name="network_type_wifi">无线上网</string>
+    <string name="network_type_cellular">细胞</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • 最大值：%3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • 最大值：%2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">最大值：%1$d Mbps</string>
     <string name="title_checkbox_stretch_video">将视频拉伸至全屏</string>
     <string name="title_stretch_video">拉伸视频</string>
     <string name="resolution_prefix_native">本国的</string>

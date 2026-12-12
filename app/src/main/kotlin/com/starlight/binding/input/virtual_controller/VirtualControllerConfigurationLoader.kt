@@ -6,9 +6,38 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.starlight.binding.input.virtual_controller.DigitalButton.DigitalButtonListener
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.utils.Constants.A
+import com.starlight.utils.Constants.ANALOG_L_BASE_X
+import com.starlight.utils.Constants.ANALOG_L_BASE_Y
+import com.starlight.utils.Constants.ANALOG_R_BASE_X
+import com.starlight.utils.Constants.ANALOG_R_BASE_Y
+import com.starlight.utils.Constants.ANALOG_SIZE
 import com.starlight.utils.Constants.B
 import com.starlight.utils.Constants.BACK
+import com.starlight.utils.Constants.BACK_X
+import com.starlight.utils.Constants.BUTTON_BASE_X
+import com.starlight.utils.Constants.BUTTON_BASE_Y
+import com.starlight.utils.Constants.BUTTON_SIZE
+import com.starlight.utils.Constants.DEFAULT_PERCENT
+import com.starlight.utils.Constants.DEFAULT_SCREEN_HEIGHT
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_DOWN
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_LEFT
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_RIGHT
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_UP
 import com.starlight.utils.Constants.DOWN
+import com.starlight.utils.Constants.DPAD_BASE_X
+import com.starlight.utils.Constants.DPAD_BASE_Y
+import com.starlight.utils.Constants.DPAD_SIZE
+import com.starlight.utils.Constants.EID_A
+import com.starlight.utils.Constants.EID_B
+import com.starlight.utils.Constants.EID_BACK
+import com.starlight.utils.Constants.EID_LB
+import com.starlight.utils.Constants.EID_LSB
+import com.starlight.utils.Constants.EID_RB
+import com.starlight.utils.Constants.EID_RSB
+import com.starlight.utils.Constants.EID_START
+import com.starlight.utils.Constants.EID_X
+import com.starlight.utils.Constants.EID_Y
+import com.starlight.utils.Constants.L3_R3_BASE_Y
 import com.starlight.utils.Constants.LB
 import com.starlight.utils.Constants.LEFT
 import com.starlight.utils.Constants.LS_CLICK
@@ -16,6 +45,16 @@ import com.starlight.utils.Constants.PLAY
 import com.starlight.utils.Constants.RB
 import com.starlight.utils.Constants.RIGHT
 import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.START_BACK_HEIGHT
+import com.starlight.utils.Constants.START_BACK_WIDTH
+import com.starlight.utils.Constants.START_BACK_Y
+import com.starlight.utils.Constants.START_X
+import com.starlight.utils.Constants.TRIGGER_BASE_Y
+import com.starlight.utils.Constants.TRIGGER_DISTANCE
+import com.starlight.utils.Constants.TRIGGER_HEIGHT
+import com.starlight.utils.Constants.TRIGGER_L_BASE_X
+import com.starlight.utils.Constants.TRIGGER_R_BASE_X
+import com.starlight.utils.Constants.TRIGGER_WIDTH
 import com.starlight.utils.Constants.UP
 import com.starlight.utils.Constants.X
 import com.starlight.utils.Constants.Y
@@ -46,22 +85,22 @@ object VirtualControllerConfigurationLoader {
             val inputContext = controller.controllerInputContext
             inputContext.inputMap = inputContext.inputMap.toInt().let { currentMap ->
                 var newMap = currentMap
-                newMap = if (direction and DigitalPad.DIGITAL_PAD_DIRECTION_LEFT != 0) {
+                newMap = if (direction and DIGITAL_PAD_DIRECTION_LEFT != 0) {
                     newMap or LEFT
                 } else {
                     newMap and LEFT.inv()
                 }
-                newMap = if (direction and DigitalPad.DIGITAL_PAD_DIRECTION_RIGHT != 0) {
+                newMap = if (direction and DIGITAL_PAD_DIRECTION_RIGHT != 0) {
                     newMap or RIGHT
                 } else {
                     newMap and RIGHT.inv()
                 }
-                newMap = if (direction and DigitalPad.DIGITAL_PAD_DIRECTION_UP != 0) {
+                newMap = if (direction and DIGITAL_PAD_DIRECTION_UP != 0) {
                     newMap or UP
                 } else {
                     newMap and UP.inv()
                 }
-                newMap = if (direction and DigitalPad.DIGITAL_PAD_DIRECTION_DOWN != 0) {
+                newMap = if (direction and DIGITAL_PAD_DIRECTION_DOWN != 0) {
                     newMap or DOWN
                 } else {
                     newMap and DOWN.inv()
@@ -132,34 +171,6 @@ object VirtualControllerConfigurationLoader {
         return RightAnalogStick(controller, context)
     }
 
-    private const val DEFAULT_PERCENT = 100f
-    private const val DEFAULT_SCREEN_HEIGHT = 72
-    private const val TRIGGER_L_BASE_X = 1
-    private const val TRIGGER_R_BASE_X = 92
-    private const val TRIGGER_DISTANCE = 23
-    private const val TRIGGER_BASE_Y = 31
-    private const val TRIGGER_WIDTH = 12
-    private const val TRIGGER_HEIGHT = 9
-
-    // Face buttons are defined based on the Y button (button number 9)
-    private const val BUTTON_BASE_X = 106
-    private const val BUTTON_BASE_Y = 1
-    private const val BUTTON_SIZE = 10
-    private const val DPAD_BASE_X = 4
-    private const val DPAD_BASE_Y = 41
-    private const val DPAD_SIZE = 30
-    private const val ANALOG_L_BASE_X = 6
-    private const val ANALOG_L_BASE_Y = 4
-    private const val ANALOG_R_BASE_X = 98
-    private const val ANALOG_R_BASE_Y = 42
-    private const val ANALOG_SIZE = 26
-    private const val L3_R3_BASE_Y = 60
-    private const val START_X = 83
-    private const val BACK_X = 34
-    private const val START_BACK_Y = 64
-    private const val START_BACK_WIDTH = 12
-    private const val START_BACK_HEIGHT = 7
-
     fun createDefaultLayout(
         controller: VirtualController,
         context: Context,
@@ -183,7 +194,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_A,
+                    EID_A,
                     if (!config.flipFaceButtons) A else B,
                     0,
                     1,
@@ -199,7 +210,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_B,
+                    EID_B,
                     if (config.flipFaceButtons) A else B,
                     0,
                     1,
@@ -215,7 +226,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_X,
+                    EID_X,
                     if (!config.flipFaceButtons) X else Y,
                     0,
                     1,
@@ -231,7 +242,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_Y,
+                    EID_Y,
                     if (config.flipFaceButtons) X else Y,
                     0,
                     1,
@@ -265,7 +276,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_LB,
+                    EID_LB,
                     LB, 0, 1, "LB", -1, controller, context
                 ),
                 screenScale(TRIGGER_L_BASE_X + TRIGGER_DISTANCE, height),
@@ -275,7 +286,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_RB,
+                    EID_RB,
                     RB, 0, 1, "RB", -1, controller, context
                 ),
                 screenScale(TRIGGER_R_BASE_X, height) + rightDisplacement,
@@ -299,7 +310,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_BACK,
+                    EID_BACK,
                     BACK, 0, 2, "BACK", -1, controller, context
                 ),
                 screenScale(BACK_X, height),
@@ -309,7 +320,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_START,
+                    EID_START,
                     PLAY, 0, 3, "START", -1, controller, context
                 ),
                 screenScale(START_X, height) + rightDisplacement,
@@ -320,7 +331,7 @@ object VirtualControllerConfigurationLoader {
         } else {
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_LSB,
+                    EID_LSB,
                     LS_CLICK, 0, 1, "L3", -1, controller, context
                 ),
                 screenScale(TRIGGER_L_BASE_X, height),
@@ -330,7 +341,7 @@ object VirtualControllerConfigurationLoader {
             )
             controller.addElement(
                 createDigitalButton(
-                    VirtualControllerElement.EID_RSB,
+                    EID_RSB,
                     RS_CLICK, 0, 1, "R3", -1, controller, context
                 ),
                 screenScale(TRIGGER_R_BASE_X + TRIGGER_DISTANCE, height) + rightDisplacement,

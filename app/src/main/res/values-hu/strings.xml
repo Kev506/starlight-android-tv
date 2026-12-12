@@ -1,5 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-
+    
+    
 
     <!--Game details-->
     <string name="play">Játék</string>
@@ -10,10 +11,16 @@
 Ha manuálisan adtad hozzá a játékot, kérlek ellenőrizd a címét, és frissítsd az adatbázist.
 
 Ha a kiválasztott elem egy asztali alkalmazás, akkor nem lesznek megjeleníthető részletek.</string>
-
-
+    
+    
+    
+    
+    
+    
     <string name="trailers">Pótkocsik</string>
-
+    
+    
+    
 
     <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC törölve</string>
@@ -169,6 +176,12 @@ A távoli asztali szoftver használata is okozhatja ezt a hibát. Próbálja új
     <string name="title_seekbar_bitrate">Videó bitráta</string>
     <string name="summary_seekbar_bitrate">Növelje a jobb képminőség érdekében. Csökkentse a teljesítmény javítása érdekében lassabb kapcsolatokon.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="network_type_ethernet">Ethernet</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_cellular">Sejtes</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Max: %3$d Mbps</string>
+    <string name="seekbar_bitrate_max_with_type">%1$s • Max.: %2$d Mbps</string>
+    <string name="seekbar_bitrate_max_default">Max: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Nyújtsa ki a videót teljes képernyőre</string>
     <string name="title_stretch_video">Nyújtott videó</string>
     <string name="resolution_prefix_native">Anyanyelvi</string>

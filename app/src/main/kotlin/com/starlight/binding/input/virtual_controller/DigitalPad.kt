@@ -6,6 +6,13 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.view.MotionEvent
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_DOWN
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_LEFT
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_NO_DIRECTION
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_RIGHT
+import com.starlight.utils.Constants.DIGITAL_PAD_DIRECTION_UP
+import com.starlight.utils.Constants.DPAD_MARGIN
+import com.starlight.utils.Constants.EID_DPAD
 
 @SuppressLint("ViewConstructor")
 class DigitalPad(controller: VirtualController?, context: Context?) :
@@ -172,14 +179,5 @@ class DigitalPad(controller: VirtualController?, context: Context?) :
 
     fun interface DigitalPadListener {
         fun onDirectionChange(direction: Int)
-    }
-
-    companion object {
-        const val DIGITAL_PAD_DIRECTION_NO_DIRECTION = 0
-        const val DIGITAL_PAD_DIRECTION_LEFT = 1
-        const val DIGITAL_PAD_DIRECTION_UP = 2
-        const val DIGITAL_PAD_DIRECTION_RIGHT = 4
-        const val DIGITAL_PAD_DIRECTION_DOWN = 8
-        private const val DPAD_MARGIN = 5
     }
 }

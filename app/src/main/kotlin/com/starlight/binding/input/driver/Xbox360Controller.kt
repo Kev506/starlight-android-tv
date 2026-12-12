@@ -17,6 +17,8 @@ import com.starlight.utils.Constants.RS_CLICK
 import com.starlight.utils.Constants.START_SELECT
 import com.starlight.utils.Constants.UP
 import com.starlight.utils.Constants.X
+import com.starlight.utils.Constants.XB360_INTERFACE_PROTOCOL
+import com.starlight.utils.Constants.XB360_INTERFACE_SUBCLASS
 import com.starlight.utils.Constants.Y
 import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.LimeLog.warning
@@ -125,8 +127,6 @@ class Xbox360Controller(
     }
 
     companion object {
-        private const val XB360_INTERFACE_SUBCLASS = 93
-        private const val XB360_INTERFACE_PROTOCOL = 1 // Wired only
 
         private val SUPPORTED_VENDORS = intArrayOf(
             0x0079,  // GPD Win 2
