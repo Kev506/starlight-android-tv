@@ -177,7 +177,7 @@ Uzak masaüstü yazılımının kullanılması da bu hataya neden olabilir. Maki
     <string name="network_type_ethernet">Ethernet</string>
     <string name="network_type_wifi">Wifi</string>
     <string name="network_type_cellular">Hücresel</string>
-    <string name="seekbar_bitrate_max_with_speed">%1s (%2d Mbps) • Maks: %3d Mbps</string>
+    <string name="seekbar_bitrate_max_with_speed">%1$s (%2$d Mbps) • Maks: %3$d Mbps</string>
     <string name="seekbar_bitrate_max_with_type">%1$s • Maks: %2$d Mbps</string>
     <string name="seekbar_bitrate_max_default">Maks: %1$d Mbps</string>
     <string name="title_checkbox_stretch_video">Videoyu tam ekrana genişlet</string>
