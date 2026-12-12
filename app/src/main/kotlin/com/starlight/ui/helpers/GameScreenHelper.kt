@@ -125,6 +125,7 @@ import com.starlight.utils.ExtendedServiceConnection
 import com.starlight.utils.LimeLog
 import com.starlight.utils.LimeLog.info
 import com.starlight.utils.LimeLog.warning
+import com.starlight.utils.NetworkBitrateHelper
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.Starlight.Companion.dataStore
 import com.starlight.utils.StreamLocation
@@ -415,7 +416,11 @@ class GameScreenHelper(
             .launchRefreshRate(dataStoreConfiguration.fps)
             .refreshRate(dataStoreConfiguration.fps)
             .app(app)
-            .bitrate(dataStoreConfiguration.bitrate)
+            .bitrate(
+                dataStoreConfiguration.bitrate.coerceAtMost(
+                    NetworkBitrateHelper.detectMaxBitrate(activity).maxBitrateKbps
+                )
+            )
             .enableLocalAudioPlayback(dataStoreConfiguration.playHostAudio)
             .maxPacketSize(1392)
             .streamLocation(StreamLocation.AUTO)
