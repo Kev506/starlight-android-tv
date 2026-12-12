@@ -1270,6 +1270,8 @@ class ControllerHandler(
 
     private fun remapScufEnvisionController(scanCode: Int): Int {
         return when (scanCode) {
+            304 -> KeyEvent.KEYCODE_BUTTON_A
+            305 -> KeyEvent.KEYCODE_BUTTON_B
             306 -> KeyEvent.KEYCODE_BUTTON_X
             307 -> KeyEvent.KEYCODE_BUTTON_Y
             308 -> KeyEvent.KEYCODE_BUTTON_L1
