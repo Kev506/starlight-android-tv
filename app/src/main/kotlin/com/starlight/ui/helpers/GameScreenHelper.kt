@@ -1210,7 +1210,7 @@ class GameScreenHelper(
         if (event.source == InputDevice.SOURCE_HDMI &&
             event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
         ) {
-            remapCecSelectToEnter(event)
+            return handleKeyDown(remapCecSelectToEnter(event))
         }
 
         // Pass-through virtual navigation keys
@@ -1281,7 +1281,7 @@ class GameScreenHelper(
         if (event.source == InputDevice.SOURCE_HDMI &&
             event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
         ) {
-            remapCecSelectToEnter(event)
+            return handleKeyUp(remapCecSelectToEnter(event))
         }
 
         // Pass-through virtual navigation keys
