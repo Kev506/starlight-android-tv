@@ -228,6 +228,8 @@ Auch die Verwendung von Remote-Desktop-Software kann diesen Fehler verursachen. 
     <string name="summary_checkbox_absolute_mouse_mode">Dies kann dazu führen, dass sich die Mausbeschleunigung bei der Remote-Desktop-Nutzung natürlicher verhält, ist jedoch mit vielen Spielen nicht kompatibel.</string>
     <string name="title_checkbox_mouse_nav_buttons">Aktivieren Sie die Vor- und Zurück-Maustasten</string>
     <string name="summary_checkbox_mouse_nav_buttons">Das Aktivieren dieser Option kann bei einigen fehlerhaften Geräten dazu führen, dass das Klicken mit der rechten Maustaste nicht funktioniert</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Belegen Sie die Auswahltaste der Fernbedienung mit der Leertaste.</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Sendet beim Drücken der mittleren Taste des Steuerkreuzes auf TV-Fernbedienungen die Leertaste anstelle der Eingabetaste. Nützlich zum Pausieren und Abspielen von Videos auf Fernbedienungen ohne separate Medientasten.</string>
 
     <string name="category_on_screen_controls_settings">Einstellungen für die Bildschirmsteuerung</string>
     <string name="title_checkbox_show_onscreen_controls">Steuerelemente auf dem Bildschirm anzeigen</string>

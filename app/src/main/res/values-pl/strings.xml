@@ -228,6 +228,8 @@ Korzystanie z oprogramowania do zdalnego pulpitu może również powodować ten 
     <string name="summary_checkbox_absolute_mouse_mode">Może to sprawić, że przyspieszenie myszy będzie zachowywać się bardziej naturalnie w przypadku korzystania ze zdalnego pulpitu, ale jest to niezgodne z wieloma grami.</string>
     <string name="title_checkbox_mouse_nav_buttons">Włącz przyciski myszy wstecz i do przodu</string>
     <string name="summary_checkbox_mouse_nav_buttons">Włączenie tej opcji może spowodować uszkodzenie kliknięcia prawym przyciskiem myszy na niektórych wadliwych urządzeniach</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Zmień przypisanie przycisku wyboru pilota na spację</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Wysyła spację zamiast Enter po naciśnięciu środka pada kierunkowego na pilocie telewizora. Przydatne do wstrzymywania i odtwarzania filmów na pilotach bez dedykowanych przycisków multimedialnych.</string>
 
     <string name="category_on_screen_controls_settings">Ustawienia elementów sterujących na ekranie</string>
     <string name="title_checkbox_show_onscreen_controls">Pokaż elementy sterujące na ekranie</string>

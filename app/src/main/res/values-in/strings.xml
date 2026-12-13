@@ -229,6 +229,8 @@ Menggunakan perangkat lunak desktop jarak jauh juga dapat menyebabkan kesalahan 
     <string name="summary_checkbox_absolute_mouse_mode">Hal ini dapat membuat akselerasi mouse berperilaku lebih alami untuk penggunaan desktop jarak jauh, namun tidak kompatibel dengan banyak game.</string>
     <string name="title_checkbox_mouse_nav_buttons">Aktifkan tombol mundur dan maju mouse</string>
     <string name="summary_checkbox_mouse_nav_buttons">Mengaktifkan opsi ini dapat menyebabkan gangguan klik kanan pada beberapa perangkat yang bermasalah</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Ubah fungsi tombol pilih jarak jauh menjadi Spasi.</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Mengirimkan tombol Spasi sebagai pengganti Enter saat menekan bagian tengah D-pad pada remote TV. Berguna untuk menjeda dan memutar video pada remote yang tidak memiliki tombol media khusus.</string>
 
     <string name="category_on_screen_controls_settings">Pengaturan Kontrol di Layar</string>
     <string name="title_checkbox_show_onscreen_controls">Tampilkan kontrol di layar</string>

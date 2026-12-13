@@ -1,0 +1,4 @@
+- Improved Handling on D-PAD Center on HDMI CEC Devices to include standard Bluetooth and IR connected tv remotes.
+- Added toggle remap Keycode in settings for remotes with no dedicated media keys, remaps ENTER to SPACE.
+- Add MediaSession to GameScreenHelper.kt to control play, pause etc on remotes with dedicated media keys.
+- Updated KeyboardTranslator.kt to map media keys to allow play, pause etc on remotes with dedicated media keys.

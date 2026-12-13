@@ -230,6 +230,8 @@ Het gebruik van externe desktopsoftware kan deze fout ook veroorzaken. Probeer u
     <string name="summary_checkbox_absolute_mouse_mode">Hierdoor kan de muisversnelling zich natuurlijker gedragen bij gebruik op een extern bureaublad, maar dit is niet compatibel met veel games.</string>
     <string name="title_checkbox_mouse_nav_buttons">Schakel de muisknoppen achteruit en vooruit in</string>
     <string name="summary_checkbox_mouse_nav_buttons">Als u deze optie inschakelt, kan het klikken met de rechtermuisknop op sommige apparaten met fouten worden verbroken</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Wijs de selectieknop op de afstandsbediening opnieuw toe aan de spatiebalk.</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Verstuurt een spatie in plaats van een enter-toets wanneer je de middelste D-pad op een tv-afstandsbediening indrukt. Handig voor het pauzeren en afspelen van video op afstandsbedieningen zonder aparte mediatoetsen.</string>
 
     <string name="category_on_screen_controls_settings">Instellingen voor bedieningselementen op het scherm</string>
     <string name="title_checkbox_show_onscreen_controls">Toon bedieningselementen op het scherm</string>

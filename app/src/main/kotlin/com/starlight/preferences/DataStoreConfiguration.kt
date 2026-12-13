@@ -63,6 +63,7 @@ import com.starlight.utils.Constants.DEFAULT_MOUSE_NAV_BUTTONS
 import com.starlight.utils.Constants.DEFAULT_MULTI_CONTROLLER
 import com.starlight.utils.Constants.DEFAULT_OPACITY
 import com.starlight.utils.Constants.DEFAULT_REDUCE_REFRESH_RATE
+import com.starlight.utils.Constants.DEFAULT_REMAP_DPAD_CENTER_TO_SPACE
 import com.starlight.utils.Constants.DEFAULT_RENDERER_PREF
 import com.starlight.utils.Constants.DEFAULT_RESOLUTION
 import com.starlight.utils.Constants.DEFAULT_STRETCH
@@ -113,6 +114,7 @@ import com.starlight.utils.Constants.OSC_OPACITY_PREF_STRING
 import com.starlight.utils.Constants.PREF_KEY_CRASH_COUNT
 import com.starlight.utils.Constants.PREF_KEY_LAST_NOTIFIED_CRASH_COUNT
 import com.starlight.utils.Constants.REDUCE_REFRESH_RATE_PREF_STRING
+import com.starlight.utils.Constants.REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING
 import com.starlight.utils.Constants.RENDERER_PREF
 import com.starlight.utils.Constants.RESOLUTION_PREF_STRING
 import com.starlight.utils.Constants.SQUARISH_SCREEN_ASPECT_RATIO_THRESHOLD
@@ -191,6 +193,7 @@ data class DataStoreConfiguration(
     val gamepadTouchpadAsMouse: Boolean = DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE,
     val gamepadMotionSensorsFallbackToDevice: Boolean = DEFAULT_GAMEPAD_MOTION_FALLBACK,
     val mouseNavButtons: Boolean = DEFAULT_MOUSE_NAV_BUTTONS,
+    val remapDpadCenterToSpace: Boolean = DEFAULT_REMAP_DPAD_CENTER_TO_SPACE,
     val unlockFps: Boolean = DEFAULT_UNLOCK_FPS,
     val vibrateOsc: Boolean = DEFAULT_VIBRATE_OSC,
     val vibrateFallbackToDevice: Boolean = DEFAULT_VIBRATE_FALLBACK,
@@ -276,6 +279,8 @@ object PreferenceKeys {
                 ?: DEFAULT_MOUSE_EMULATION,
             mouseNavButtons = this[booleanPreferencesKey(MOUSE_NAV_BUTTONS_STRING)]
                 ?: DEFAULT_MOUSE_NAV_BUTTONS,
+            remapDpadCenterToSpace = this[booleanPreferencesKey(REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING)]
+                ?: DEFAULT_REMAP_DPAD_CENTER_TO_SPACE,
             vibrateOsc = this[booleanPreferencesKey(VIBRATE_OSC_PREF_STRING)]
                 ?: DEFAULT_VIBRATE_OSC,
             vibrateFallbackToDevice = this[booleanPreferencesKey(VIBRATE_FALLBACK_PREF_STRING)]

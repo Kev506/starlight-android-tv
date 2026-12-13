@@ -106,7 +106,9 @@ class KeyboardTranslator : InputDeviceListener {
     fun translate(keycode: Int, deviceId: Int): Short {
         // Get the QWERTY keycode if a mapping is available.
         val qwertyKeyCode = if (deviceId >= 0) {
-            keyboardMappings[deviceId]?.getQwertyKeyCodeForDeviceKeyCode(keycode)
+            keyboardMappings[deviceId]
+                ?.getQwertyKeyCodeForDeviceKeyCode(keycode)
+                ?.takeIf { it != KeyEvent.KEYCODE_UNKNOWN }
         } else {
             null
         } ?: keycode // Use original keycode if no mapping is found.
@@ -186,6 +188,14 @@ class KeyboardTranslator : InputDeviceListener {
             KeyEvent.KEYCODE_NUMPAD_DOT -> 0x6E
             KeyEvent.KEYCODE_PRINT -> 0x2A
             KeyEvent.KEYCODE_SCREENSHOT -> 0x2C
+
+            // Map remote media keys to standard non-extended keys; Sunshine/Apollo drop
+            // KEYEVENTF_EXTENDEDKEY for VK_MEDIA_* scancodes, which causes them to type letters.
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> VK_SPACE
+            KeyEvent.KEYCODE_MEDIA_PLAY -> VK_SPACE
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> VK_SPACE
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> VK_RIGHT
+            KeyEvent.KEYCODE_MEDIA_REWIND -> VK_LEFT
             else -> 0 // Return 0 for unknown keycodes.
         }
     }

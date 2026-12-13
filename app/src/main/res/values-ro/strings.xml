@@ -230,6 +230,8 @@ Utilizarea software-ului pentru desktop la distanță poate provoca, de asemenea
     <string name="summary_checkbox_absolute_mouse_mode">Acest lucru poate face ca accelerarea mouse-ului să se comporte mai natural pentru utilizarea desktopului la distanță, dar este incompatibilă cu multe jocuri.</string>
     <string name="title_checkbox_mouse_nav_buttons">Activați butoanele mouse-ului înapoi și înainte</string>
     <string name="summary_checkbox_mouse_nav_buttons">Activarea acestei opțiuni poate întrerupe clic dreapta pe unele dispozitive cu erori</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Remapează butonul de selectare a telecomenzii la Spațiu</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Trimite spațiu în loc de Enter când se apasă centrul D-pad-ului de pe telecomenzile televizorului. Util pentru întreruperea și redarea videoclipurilor pe telecomenzi fără taste media dedicate.</string>
 
     <string name="category_on_screen_controls_settings">Setări de comenzi de pe ecran</string>
     <string name="title_checkbox_show_onscreen_controls">Afișați comenzile de pe ecran</string>

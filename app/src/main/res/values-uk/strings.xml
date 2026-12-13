@@ -228,6 +228,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">Це може зробити прискорення миші більш природним для використання віддаленого робочого столу, але воно несумісне з багатьма іграми.</string>
     <string name="title_checkbox_mouse_nav_buttons">Увімкніть кнопки миші назад і вперед</string>
     <string name="summary_checkbox_mouse_nav_buttons">Якщо ввімкнути цей параметр, на деяких пристроях із помилками клацання правою кнопкою миші може порушити роботу</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Перепризначте кнопку вибору пульта дистанційного керування на пробіл</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Надсилає пробіл замість Enter під час натискання центральної кнопки D-pad на пультах дистанційного керування телевізора. Корисно для паузи та відтворення відео на пультах дистанційного керування без спеціальних медіаклавіш.</string>
 
     <string name="category_on_screen_controls_settings">Налаштування елементів керування на екрані</string>
     <string name="title_checkbox_show_onscreen_controls">Показати елементи керування на екрані</string>

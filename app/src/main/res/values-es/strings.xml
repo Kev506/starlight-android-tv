@@ -230,6 +230,8 @@ El uso de software de escritorio remoto también puede provocar este error. Inte
     <string name="summary_checkbox_absolute_mouse_mode">Esto puede hacer que la aceleración del mouse se comporte de manera más natural para el uso de escritorio remoto, pero es incompatible con muchos juegos.</string>
     <string name="title_checkbox_mouse_nav_buttons">Habilitar los botones del mouse hacia atrás y hacia adelante</string>
     <string name="summary_checkbox_mouse_nav_buttons">Habilitar esta opción puede impedir que se haga clic derecho en algunos dispositivos con errores</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Reasignar el botón de selección remota a la función Espacio</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Envía la barra espaciadora en lugar de la tecla Enter al presionar el centro del mando a distancia del televisor. Útil para pausar y reproducir vídeos en mandos a distancia sin teclas multimedia dedicadas.</string>
 
     <string name="category_on_screen_controls_settings">Configuración de controles en pantalla</string>
     <string name="title_checkbox_show_onscreen_controls">Mostrar controles en pantalla</string>

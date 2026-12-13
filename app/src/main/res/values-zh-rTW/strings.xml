@@ -230,6 +230,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">這可以使滑鼠加速在遠端桌面使用中表現得更自然，但它與許多遊戲不相容。</string>
     <string name="title_checkbox_mouse_nav_buttons">啟用後退和前進滑鼠按鈕</string>
     <string name="summary_checkbox_mouse_nav_buttons">啟用此選項可能會破壞某些有問題的裝置上的右鍵單擊</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">將遙控器選擇按鈕重新對應到空白鍵</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">使用電視遙控器時，按下方向鍵中央會發送空白鍵而不是回車鍵。這對於沒有專用媒體鍵的遙控器來說，可以輕鬆暫停和播放影片。</string>
 
     <string name="category_on_screen_controls_settings">螢幕控制設定</string>
     <string name="title_checkbox_show_onscreen_controls">顯示螢幕控制項</string>

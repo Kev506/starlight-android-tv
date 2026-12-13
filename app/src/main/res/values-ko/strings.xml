@@ -228,6 +228,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">이렇게 하면 원격 데스크톱 사용 시 마우스 가속이 보다 자연스럽게 작동할 수 있지만 많은 게임과 호환되지 않습니다.</string>
     <string name="title_checkbox_mouse_nav_buttons">뒤로 및 앞으로 마우스 버튼 활성화</string>
     <string name="summary_checkbox_mouse_nav_buttons">이 옵션을 활성화하면 일부 버그가 있는 장치에서 마우스 오른쪽 버튼 클릭이 중단될 수 있습니다.</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">원격 선택 버튼을 스페이스바로 재매핑</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">TV 리모컨의 방향키 중앙을 누르면 엔터 키 대신 스페이스 키가 전송됩니다. 미디어 전용 키가 없는 리모컨에서 비디오를 일시 정지하거나 재생할 때 유용합니다.</string>
 
     <string name="category_on_screen_controls_settings">화면 컨트롤 설정</string>
     <string name="title_checkbox_show_onscreen_controls">화면 컨트롤 표시</string>

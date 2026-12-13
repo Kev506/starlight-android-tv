@@ -233,6 +233,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</string>
     <string name="title_checkbox_mouse_nav_buttons">Enable back and forward mouse buttons</string>
     <string name="summary_checkbox_mouse_nav_buttons">Enabling this option may break right clicking on some buggy devices</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Remap remote select button to Space</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Sends Space instead of Enter when pressing D-pad center on TV remotes. Useful for pausing and playing video on remotes without dedicated media keys.</string>
 
     <string name="category_on_screen_controls_settings">On-screen Controls Settings</string>
     <string name="title_checkbox_show_onscreen_controls">Show on-screen controls</string>

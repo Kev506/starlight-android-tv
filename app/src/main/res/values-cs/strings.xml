@@ -228,6 +228,8 @@ Tuto chybu může způsobit také použití softwaru pro vzdálenou plochu. Zkus
     <string name="summary_checkbox_absolute_mouse_mode">Díky tomu se může akcelerace myši chovat přirozeněji při použití vzdálené plochy, ale není kompatibilní s mnoha hrami.</string>
     <string name="title_checkbox_mouse_nav_buttons">Povolit tlačítka myši zpět a vpřed</string>
     <string name="summary_checkbox_mouse_nav_buttons">Povolení této možnosti může přerušit kliknutí pravým tlačítkem na některých zařízeních s chybou</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Přemapovat tlačítko výběru na dálkovém ovladači na prostor</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Při stisknutí středu směrového ovladače na televizních ovladačích se místo klávesy Enter odešle mezera. Užitečné pro pozastavení a přehrávání videa na ovladačích bez vyhrazených mediálních kláves.</string>
 
     <string name="category_on_screen_controls_settings">Nastavení ovládacích prvků na obrazovce</string>
     <string name="title_checkbox_show_onscreen_controls">Zobrazit ovládací prvky na obrazovce</string>
