@@ -207,7 +207,7 @@ class GameScreenHelper(
     var decoderRenderer: MediaCodecDecoderRenderer? = null
     private var mediaSession: MediaSession? = null
 
-    private var remappedSelectKeyCode = KeyEvent.KEYCODE_UNKNOWN
+    private val remappedSelectKeyCodes = mutableMapOf<Int, Pair<Long, Int>>()
     private var displayedFailureDialog = false
     private var connecting = false
     var autoEnterPip = false
@@ -1213,10 +1213,12 @@ class GameScreenHelper(
             return keyCode
         }
 
-        if (event.action == KeyEvent.ACTION_UP && remappedSelectKeyCode != KeyEvent.KEYCODE_UNKNOWN) {
-            val remapped = remappedSelectKeyCode
-            remappedSelectKeyCode = KeyEvent.KEYCODE_UNKNOWN
-            return remapped
+        val cachedRemapping = remappedSelectKeyCodes[event.deviceId]
+        if (cachedRemapping?.first == event.downTime) {
+            if (event.action == KeyEvent.ACTION_UP) {
+                remappedSelectKeyCodes.remove(event.deviceId)
+            }
+            return cachedRemapping.second
         }
 
         if ((event.source and InputDevice.SOURCE_HDMI) == InputDevice.SOURCE_HDMI ||
@@ -1228,7 +1230,7 @@ class GameScreenHelper(
                 KeyEvent.KEYCODE_ENTER
             }
             if (event.action == KeyEvent.ACTION_DOWN) {
-                remappedSelectKeyCode = targetKeyCode
+                remappedSelectKeyCodes[event.deviceId] = event.downTime to targetKeyCode
             }
             return targetKeyCode
         }
