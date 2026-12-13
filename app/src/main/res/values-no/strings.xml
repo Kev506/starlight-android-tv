@@ -228,6 +228,8 @@ Bruk av eksternt skrivebordsprogramvare kan også forårsake denne feilen. Prøv
     <string name="summary_checkbox_absolute_mouse_mode">Dette kan få museakselerasjon til å oppføre seg mer naturlig for eksternt skrivebordsbruk, men det er inkompatibelt med mange spill.</string>
     <string name="title_checkbox_mouse_nav_buttons">Aktiver tilbake og forover museknapper</string>
     <string name="summary_checkbox_mouse_nav_buttons">Aktivering av dette alternativet kan avbryte høyreklikking på enkelte buggy-enheter</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Tilordne fjernkontrollens valgknapp til Space</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Sender mellomrom i stedet for Enter når du trykker på D-pad-en i midten på TV-fjernkontrollene. Nyttig for å sette video på pause og spille den av på fjernkontroller uten dedikerte medietaster.</string>
 
     <string name="category_on_screen_controls_settings">Innstillinger for kontroller på skjermen</string>
     <string name="title_checkbox_show_onscreen_controls">Vis kontroller på skjermen</string>

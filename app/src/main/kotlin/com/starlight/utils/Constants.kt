@@ -106,6 +106,7 @@ object Constants {
     const val BIND_ALL_USB_STRING = "checkbox_usb_bind_all"
     const val MOUSE_EMULATION_STRING = "checkbox_mouse_emulation"
     const val MOUSE_NAV_BUTTONS_STRING = "checkbox_mouse_nav_buttons"
+    const val REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING = "checkbox_remap_dpad_center_to_space"
     const val VIBRATE_OSC_PREF_STRING = "checkbox_vibrate_osc"
     const val VIBRATE_FALLBACK_PREF_STRING = "checkbox_vibrate_fallback"
     const val FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons"
@@ -157,6 +158,7 @@ object Constants {
     const val DEFAULT_BIND_ALL_USB = false
     const val DEFAULT_MOUSE_EMULATION = false
     const val DEFAULT_MOUSE_NAV_BUTTONS = false
+    const val DEFAULT_REMAP_DPAD_CENTER_TO_SPACE = false
     const val DEFAULT_UNLOCK_FPS = false
     const val STATS_ENABLED = false
     const val DEFAULT_VIBRATE_OSC = true

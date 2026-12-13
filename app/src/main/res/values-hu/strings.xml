@@ -230,6 +230,8 @@ A távoli asztali szoftver használata is okozhatja ezt a hibát. Próbálja új
     <string name="summary_checkbox_absolute_mouse_mode">Ez természetesebbé teheti az egér gyorsítását távoli asztali használat esetén, de sok játékkal nem kompatibilis.</string>
     <string name="title_checkbox_mouse_nav_buttons">Engedélyezze a vissza és előre gombokat</string>
     <string name="summary_checkbox_mouse_nav_buttons">Ennek az opciónak az engedélyezése egyes hibás eszközökön megszakíthatja a jobb kattintást</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Távoli választógomb átrendezése a Space-re</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Szóközt küld Enter helyett, ha a TV távirányítóján megnyomjuk a D-pad középső gombját. Hasznos videó szüneteltetéséhez és lejátszásához olyan távirányítókon, amelyeken nincsenek külön médiagombok.</string>
 
     <string name="category_on_screen_controls_settings">A képernyőn megjelenő vezérlők beállításai</string>
     <string name="title_checkbox_show_onscreen_controls">A képernyőn megjelenő vezérlők megjelenítése</string>

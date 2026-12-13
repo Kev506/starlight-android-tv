@@ -230,6 +230,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">これにより、リモート デスクトップの使用に対してマウスの加速がより自然に動作するようになりますが、多くのゲームとは互換性がありません。</string>
     <string name="title_checkbox_mouse_nav_buttons">マウスの「戻る」ボタンと「進む」ボタンを有効にする</string>
     <string name="summary_checkbox_mouse_nav_buttons">このオプションを有効にすると、一部のバグのあるデバイスでの右クリックが機能しなくなる可能性があります</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">リモートセレクトボタンをスペースキーに再割り当てする</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">テレビのリモコンで方向キーの中央を押したときに、エンターキーの代わりにスペースキーを送信します。専用のメディアキーがないリモコンでビデオの一時停止や再生を行う際に便利です。</string>
 
     <string name="category_on_screen_controls_settings">オンスクリーンコントロールの設定</string>
     <string name="title_checkbox_show_onscreen_controls">画面上のコントロールを表示する</string>

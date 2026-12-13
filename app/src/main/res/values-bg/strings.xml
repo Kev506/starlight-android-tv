@@ -228,6 +228,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">Това може да направи ускорението на мишката по-естествено при използване на отдалечен работен плот, но е несъвместимо с много игри.</string>
     <string name="title_checkbox_mouse_nav_buttons">Активирайте бутоните на мишката назад и напред</string>
     <string name="summary_checkbox_mouse_nav_buttons">Активирането на тази опция може да повреди щракването с десния бутон върху някои устройства с грешки</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Преназначете бутона за избор на дистанционното управление на Space</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Изпраща интервал вместо Enter при натискане на центъра на D-pad-а на дистанционните управления на телевизора. Полезно за пауза и възпроизвеждане на видео на дистанционни управления без специални медийни клавиши.</string>
 
     <string name="category_on_screen_controls_settings">Настройки на контролите на екрана</string>
     <string name="title_checkbox_show_onscreen_controls">Показване на контролите на екрана</string>

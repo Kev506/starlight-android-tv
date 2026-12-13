@@ -228,6 +228,8 @@ Uzak masaüstü yazılımının kullanılması da bu hataya neden olabilir. Maki
     <string name="summary_checkbox_absolute_mouse_mode">Bu, fare hızlandırmanın uzak masaüstü kullanımında daha doğal davranmasını sağlayabilir ancak birçok oyunla uyumlu değildir.</string>
     <string name="title_checkbox_mouse_nav_buttons">Geri ve ileri fare düğmelerini etkinleştirin</string>
     <string name="summary_checkbox_mouse_nav_buttons">Bu seçeneğin etkinleştirilmesi bazı hatalı cihazlarda sağ tıklamayı bozabilir</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Uzaktan kumanda seçim düğmesinin atamasını Boşluk tuşuna yapın.</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">TV kumandalarındaki yön tuş takımının ortasına basıldığında Enter yerine boşluk tuşu gönderir. Medya tuşları olmayan kumandalarda video duraklatma ve oynatma için kullanışlıdır.</string>
 
     <string name="category_on_screen_controls_settings">Ekran Kontrolleri Ayarları</string>
     <string name="title_checkbox_show_onscreen_controls">Ekrandaki kontrolleri göster</string>

@@ -229,6 +229,8 @@ O uso de software de área de trabalho remota também pode causar esse erro. Ten
     <string name="summary_checkbox_absolute_mouse_mode">Isso pode fazer com que a aceleração do mouse se comporte de maneira mais natural para uso remoto na área de trabalho, mas é incompatível com muitos jogos.</string>
     <string name="title_checkbox_mouse_nav_buttons">Habilite os botões voltar e avançar do mouse</string>
     <string name="summary_checkbox_mouse_nav_buttons">Ativar esta opção pode interromper o clique com o botão direito em alguns dispositivos com bugs</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Remapear o botão de seleção remota para Espaço</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Em vez de Enter, pressiona o botão central do direcional em controles remotos de TV. Útil para pausar e reproduzir vídeos em controles remotos sem teclas de mídia dedicadas.</string>
 
     <string name="category_on_screen_controls_settings">Configurações de controles na tela</string>
     <string name="title_checkbox_show_onscreen_controls">Mostrar controles na tela</string>

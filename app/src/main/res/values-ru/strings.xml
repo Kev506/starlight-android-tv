@@ -228,6 +228,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">Это может сделать ускорение мыши более естественным при использовании удаленного рабочего стола, но оно несовместимо со многими играми.</string>
     <string name="title_checkbox_mouse_nav_buttons">Включить кнопки мыши назад и вперед</string>
     <string name="summary_checkbox_mouse_nav_buttons">Включение этой опции может привести к нарушению щелчка правой кнопкой мыши на некоторых устройствах с ошибками.</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Переназначьте кнопку выбора на пульте дистанционного управления на пробел.</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">При нажатии на центральную кнопку D-pad на пульте телевизора вместо клавиши Enter отправляется клавиша Space. Полезно для приостановки и воспроизведения видео на пультах без отдельных мультимедийных клавиш.</string>
 
     <string name="category_on_screen_controls_settings">Настройки экранного управления</string>
     <string name="title_checkbox_show_onscreen_controls">Показать элементы управления на экране</string>

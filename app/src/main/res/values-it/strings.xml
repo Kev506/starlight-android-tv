@@ -230,6 +230,8 @@ Anche l\'utilizzo del software desktop remoto può causare questo errore. Prova 
     <string name="summary_checkbox_absolute_mouse_mode">Ciò può far sì che l\'accelerazione del mouse si comporti in modo più naturale per l\'utilizzo del desktop remoto, ma è incompatibile con molti giochi.</string>
     <string name="title_checkbox_mouse_nav_buttons">Abilita i pulsanti avanti e indietro del mouse</string>
     <string name="summary_checkbox_mouse_nav_buttons">L\'attivazione di questa opzione potrebbe interrompere il clic con il pulsante destro del mouse su alcuni dispositivi difettosi</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Riassegnare il pulsante di selezione remoto alla barra spaziatrice.</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Invia la barra spaziatrice invece del tasto Invio quando si preme il centro del D-pad sui telecomandi TV. Utile per mettere in pausa e riprodurre video su telecomandi sprovvisti di tasti multimediali dedicati.</string>
 
     <string name="category_on_screen_controls_settings">Impostazioni dei controlli su schermo</string>
     <string name="title_checkbox_show_onscreen_controls">Mostra i controlli sullo schermo</string>

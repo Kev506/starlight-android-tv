@@ -229,6 +229,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">Αυτό μπορεί να κάνει την επιτάχυνση του ποντικιού να συμπεριφέρεται πιο φυσικά για χρήση απομακρυσμένης επιφάνειας εργασίας, αλλά δεν είναι συμβατή με πολλά παιχνίδια.</string>
     <string name="title_checkbox_mouse_nav_buttons">Ενεργοποιήστε τα κουμπιά πίσω και εμπρός του ποντικιού</string>
     <string name="summary_checkbox_mouse_nav_buttons">Η ενεργοποίηση αυτής της επιλογής μπορεί να σπάσει κάνοντας δεξί κλικ σε ορισμένες συσκευές με σφάλματα</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Επανατοποθέτηση του κουμπιού επιλογής τηλεχειριστηρίου σε Space</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Στέλνει το πλήκτρο Space αντί για το Enter όταν πατάτε το κεντρικό D-pad στα τηλεχειριστήρια της τηλεόρασης. Χρήσιμο για παύση και αναπαραγωγή βίντεο σε τηλεχειριστήρια χωρίς ειδικά πλήκτρα πολυμέσων.</string>
 
     <string name="category_on_screen_controls_settings">Ρυθμίσεις ελέγχου επί της οθόνης</string>
     <string name="title_checkbox_show_onscreen_controls">Εμφάνιση στοιχείων ελέγχου στην οθόνη</string>

@@ -230,6 +230,8 @@
     <string name="summary_checkbox_absolute_mouse_mode">这可以使鼠标加速在远程桌面使用时表现得更自然，但与许多游戏不兼容。</string>
     <string name="title_checkbox_mouse_nav_buttons">启用后退和前进鼠标按钮</string>
     <string name="summary_checkbox_mouse_nav_buttons">启用此选项可能会破坏某些有问题的设备上的右键单击</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">将遥控器选择按钮重新映射到空格键</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">使用电视遥控器时，按下方向键中央会发送空格键而不是回车键。这对于没有专用媒体键的遥控器来说，可以方便地暂停和播放视频。</string>
 
     <string name="category_on_screen_controls_settings">屏幕控制设置</string>
     <string name="title_checkbox_show_onscreen_controls">显示屏幕控件</string>

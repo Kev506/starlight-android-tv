@@ -98,6 +98,7 @@ import com.starlight.utils.Constants.MOUSE_NAV_BUTTONS_STRING
 import com.starlight.utils.Constants.MULTI_CONTROLLER_PREF_STRING
 import com.starlight.utils.Constants.PRIVACY_URL
 import com.starlight.utils.Constants.REDUCE_REFRESH_RATE_PREF_STRING
+import com.starlight.utils.Constants.REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING
 import com.starlight.utils.Constants.RESOLUTION_PREF_STRING
 import com.starlight.utils.Constants.STATS_PREF_STRING
 import com.starlight.utils.Constants.STRETCH_PREF_STRING
@@ -1627,6 +1628,60 @@ fun SettingsScreen(viewModel: MainViewModel) {
                             )
                         )
                     }
+                }
+                item(
+                    key = REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING,
+                    contentType = REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING
+                ) {
+                    ListItem(
+                        overlineContent = {
+                            Text(
+                                stringResource(R.string.title_checkbox_remap_dpad_center_to_space),
+                                modifier = Modifier.padding(bottom = 10.dp),
+                                color = Color(0xFFCAEFF4),
+                                fontSize = 16.sp
+                            )
+                        },
+                        headlineContent = {
+                            Text(
+                                stringResource(R.string.summary_checkbox_remap_dpad_center_to_space),
+                                color = White,
+                                fontSize = 14.sp
+                            )
+                        },
+                        trailingContent = {
+                            Switch(
+                                checked = currentConfig.remapDpadCenterToSpace,
+                                onCheckedChange = {},
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color(0xFF25B9EF),
+                                    checkedTrackColor = Color(0xFFC0E6EC),
+                                    uncheckedThumbColor = Color(0xFF858484),
+                                    uncheckedTrackColor = Color(0xFFBDBDBD)
+                                )
+                            )
+                        },
+                        onClick = {
+                            val newValue = !currentConfig.remapDpadCenterToSpace
+                            coroutineScope.launch(Dispatchers.IO) {
+                                context.dataStore.edit { preferences ->
+                                    preferences[booleanPreferencesKey(
+                                        REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING
+                                    )] = newValue
+                                }
+                            }
+                        },
+                        selected = false,
+                        scale = ListItemDefaults.scale(
+                            focusedScale = 1f,
+                            selectedScale = 1f
+                        ),
+                        colors = ListItemDefaults.colors(
+                            focusedContainerColor = Color(0x6633B5E5),
+                            pressedContainerColor = Color.Black,
+                            pressedContentColor = White
+                        )
+                    )
                 }
                 item(
                     key = "category_ui_header",

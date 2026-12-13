@@ -8,17 +8,22 @@ import android.content.Context.CONNECTIVITY_SERVICE
 import android.content.Context.INPUT_METHOD_SERVICE
 import android.content.Context.INPUT_SERVICE
 import android.content.Context.WIFI_SERVICE
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.hardware.input.InputManager
 import android.media.AudioManager
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.Rational
 import android.view.Display
 import android.view.InputDevice
@@ -200,7 +205,9 @@ class GameScreenHelper(
     var lowLatencyWifiLock: WifiManager.WifiLock? = null
     var streamView: StreamView? = null
     var decoderRenderer: MediaCodecDecoderRenderer? = null
+    private var mediaSession: MediaSession? = null
 
+    private val remappedSelectKeyCodes = mutableMapOf<Int, Pair<Long, Int>>()
     private var displayedFailureDialog = false
     private var connecting = false
     var autoEnterPip = false
@@ -280,6 +287,9 @@ class GameScreenHelper(
 
         // Change volume button behavior
         activity.volumeControlStream = AudioManager.STREAM_MUSIC
+
+        // Activate a MediaSession so remote/CEC media keys route to the stream
+        setupMediaSession()
 
         // Start the spinner
         showLoadingProgress()
@@ -490,6 +500,7 @@ class GameScreenHelper(
             viewModel.setPerfOverlay(false)
             viewModel.setNotificationOverlay(false)
             controllerHandler?.disableSensors()
+            mediaSession?.isActive = false
 
             // Notify GameManager about entering PiP
             UiHelper.notifyStreamEnteringPiP(activity)
@@ -499,6 +510,7 @@ class GameScreenHelper(
             virtualController?.show()
             viewModel.setPerfOverlay(dataStoreConfiguration.enablePerfOverlay)
             controllerHandler?.enableSensors()
+            mediaSession?.isActive = true
 
             // Notify GameManager about exiting PiP
             UiHelper.notifyStreamExitingPiP(activity)
@@ -1194,29 +1206,38 @@ class GameScreenHelper(
         return modifierFlags.toByte()
     }
 
-    // Helper function to remap the CEC select key to enter
-    private fun remapCecSelectToEnter(event: KeyEvent): KeyEvent {
-        return KeyEvent(
-            event.downTime,
-            event.eventTime,
-            event.action,
-            KeyEvent.KEYCODE_ENTER,
-            event.repeatCount,
-            event.metaState,
-            event.deviceId,
-            event.scanCode,
-            event.flags,
-            event.source
-        )
+    // Helper function to remap the CEC or Remote select key to enter (or space if configured)
+    private fun getRemappedKeyCode(event: KeyEvent): Int {
+        val keyCode = event.keyCode
+        if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER) {
+            return keyCode
+        }
+
+        val cachedRemapping = remappedSelectKeyCodes[event.deviceId]
+        if (cachedRemapping?.first == event.downTime) {
+            if (event.action == KeyEvent.ACTION_UP) {
+                remappedSelectKeyCodes.remove(event.deviceId)
+            }
+            return cachedRemapping.second
+        }
+
+        if ((event.source and InputDevice.SOURCE_HDMI) == InputDevice.SOURCE_HDMI ||
+            !ControllerHandler.isGameControllerDevice(event.device)
+        ) {
+            val targetKeyCode = if (dataStoreConfiguration.remapDpadCenterToSpace) {
+                KeyEvent.KEYCODE_SPACE
+            } else {
+                KeyEvent.KEYCODE_ENTER
+            }
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                remappedSelectKeyCodes[event.deviceId] = event.downTime to targetKeyCode
+            }
+            return targetKeyCode
+        }
+        return keyCode
     }
 
     override fun handleKeyDown(event: KeyEvent): Boolean {
-
-        if (event.source == InputDevice.SOURCE_HDMI &&
-            event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
-        ) {
-            return handleKeyDown(remapCecSelectToEnter(event))
-        }
 
         // Pass-through virtual navigation keys
         if (event.flags and KeyEvent.FLAG_VIRTUAL_HARD_KEY != 0) {
@@ -1236,15 +1257,15 @@ class GameScreenHelper(
 
             return true
         }
+        val remappedKeyCode = getRemappedKeyCode(event)
         var handled = false
-        // Handle game controller input if it's a game controller device
-        if (ControllerHandler.isGameControllerDevice(event.device)) {
+        if (remappedKeyCode == event.keyCode && ControllerHandler.isGameControllerDevice(event.device)) {
             handled = controllerHandler?.handleButtonDown(event) ?: false
         }
 
         // Try the keyboard handler if it wasn't handled as a game controller
         if (!handled) {
-            if (handleSpecialKeys(event.keyCode, true)) {
+            if (handleSpecialKeys(remappedKeyCode, true)) {
                 return true
             }
 
@@ -1256,7 +1277,7 @@ class GameScreenHelper(
             // We'll send it as a raw key event if we have a key mapping, otherwise we'll send it
             // as UTF-8 text (if it's a printable character).
             val translated =
-                keyboardTranslator?.translate(event.keyCode, event.deviceId) ?: 0.toShort()
+                keyboardTranslator?.translate(remappedKeyCode, event.deviceId) ?: 0.toShort()
             if (translated.toInt() == 0) {
                 val unicodeChar = event.unicodeChar
                 if (unicodeChar and KeyCharacterMap.COMBINING_ACCENT == 0 && unicodeChar and KeyCharacterMap.COMBINING_ACCENT_MASK != 0) {
@@ -1273,7 +1294,7 @@ class GameScreenHelper(
             conn?.sendKeyboardInput(
                 translated, KEY_DOWN, getModifierState(event),
                 if (keyboardTranslator?.isKeyTranslatable(
-                        event.keyCode, event.deviceId
+                        remappedKeyCode, event.deviceId
                     ) == true
                 ) 0 else SS_KBE_FLAG_NON_NORMALIZED
             )
@@ -1282,12 +1303,6 @@ class GameScreenHelper(
     }
 
     override fun handleKeyUp(event: KeyEvent): Boolean {
-
-        if (event.source == InputDevice.SOURCE_HDMI &&
-            event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER
-        ) {
-            return handleKeyUp(remapCecSelectToEnter(event))
-        }
 
         // Pass-through virtual navigation keys
         if (event.flags and KeyEvent.FLAG_VIRTUAL_HARD_KEY != 0) {
@@ -1305,15 +1320,15 @@ class GameScreenHelper(
             }
             return true
         }
+        val remappedKeyCode = getRemappedKeyCode(event)
         var handled = false
-        // Handle game controller input if it's a game controller device
-        if (ControllerHandler.isGameControllerDevice(event.device)) {
+        if (remappedKeyCode == event.keyCode && ControllerHandler.isGameControllerDevice(event.device)) {
             handled = controllerHandler?.handleButtonUp(event) ?: false
         }
 
         // Try the keyboard handler if it wasn't handled as a game controller
         if (!handled) {
-            if (handleSpecialKeys(event.keyCode, false)) {
+            if (handleSpecialKeys(remappedKeyCode, false)) {
                 return true
             }
 
@@ -1322,7 +1337,7 @@ class GameScreenHelper(
                 return false
             }
             val translated =
-                keyboardTranslator?.translate(event.keyCode, event.deviceId) ?: 0.toShort()
+                keyboardTranslator?.translate(remappedKeyCode, event.deviceId) ?: 0.toShort()
             if (translated.toInt() == 0) {
                 val unicodeChar = event.unicodeChar
                 return unicodeChar and KeyCharacterMap.COMBINING_ACCENT == 0 && unicodeChar and KeyCharacterMap.COMBINING_ACCENT_MASK != 0
@@ -1330,7 +1345,7 @@ class GameScreenHelper(
             conn?.sendKeyboardInput(
                 translated, KEY_UP, getModifierState(event),
                 if (keyboardTranslator?.isKeyTranslatable(
-                        event.keyCode, event.deviceId
+                        remappedKeyCode, event.deviceId
                     ) == true
                 ) 0 else SS_KBE_FLAG_NON_NORMALIZED
             )
@@ -2019,6 +2034,7 @@ class GameScreenHelper(
         updatePipAutoEnter()
 
         controllerHandler?.stop()
+        mediaSession?.isActive = false
 
         // Update GameManager state to indicate we're no longer in game
         UiHelper.notifyStreamEnded(activity)
@@ -2032,7 +2048,86 @@ class GameScreenHelper(
         viewModel.setIsStopped(true)
     }
 
+    private fun setupMediaSession() {
+        releaseMediaSession()
+        mediaSession = MediaSession(activity, "StarlightStream").apply {
+            setCallback(
+                object : MediaSession.Callback() {
+                    override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                        val keyEvent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            mediaButtonIntent.getParcelableExtra(
+                                Intent.EXTRA_KEY_EVENT,
+                                KeyEvent::class.java
+                            )
+                        } else {
+                            @Suppress("DEPRECATION")
+                            mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+                        } ?: return false
+
+                        return when (keyEvent.action) {
+                            KeyEvent.ACTION_DOWN -> handleKeyDown(keyEvent)
+                            KeyEvent.ACTION_UP -> handleKeyUp(keyEvent)
+                            else -> false
+                        }
+                    }
+
+                    override fun onPlay() {
+                        sendMediaKeyPress(KeyEvent.KEYCODE_MEDIA_PLAY)
+                    }
+
+                    override fun onPause() {
+                        sendMediaKeyPress(KeyEvent.KEYCODE_MEDIA_PAUSE)
+                    }
+
+                    override fun onFastForward() {
+                        sendMediaKeyPress(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)
+                    }
+
+                    override fun onRewind() {
+                        sendMediaKeyPress(KeyEvent.KEYCODE_MEDIA_REWIND)
+                    }
+                },
+                Handler(Looper.getMainLooper())
+            )
+
+            val state = PlaybackState.Builder()
+                .setActions(
+                    PlaybackState.ACTION_PLAY_PAUSE or
+                        PlaybackState.ACTION_PLAY or
+                        PlaybackState.ACTION_PAUSE or
+                        PlaybackState.ACTION_FAST_FORWARD or
+                        PlaybackState.ACTION_REWIND
+                )
+                .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build()
+            setPlaybackState(state)
+            isActive = true
+            activity.mediaController = controller
+        }
+    }
+
+    private fun sendMediaKeyPress(keyCode: Int) {
+        if (!grabbedInput) return
+        val translated = keyboardTranslator?.translate(keyCode, -1) ?: return
+        if (translated.toInt() == 0) return
+        conn?.sendKeyboardInput(translated, KEY_DOWN, modifierState(), SS_KBE_FLAG_NON_NORMALIZED)
+        conn?.sendKeyboardInput(translated, KEY_UP, modifierState(), SS_KBE_FLAG_NON_NORMALIZED)
+    }
+
+    private fun releaseMediaSession() {
+        mediaSession?.let { session ->
+            if (activity.mediaController?.sessionToken == session.sessionToken) {
+                activity.mediaController = null
+            }
+            session.isActive = false
+            session.release()
+        }
+        mediaSession = null
+    }
+
     fun cleanUp() {
+        releaseMediaSession()
+
         if (grabbedInput) {
             setInputGrabState(false)
         }

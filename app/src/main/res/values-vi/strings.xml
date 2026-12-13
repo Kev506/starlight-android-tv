@@ -230,6 +230,8 @@ Sử dụng phần mềm máy tính từ xa cũng có thể gây ra lỗi này. 
     <string name="summary_checkbox_absolute_mouse_mode">Điều này có thể giúp tăng tốc chuột hoạt động tự nhiên hơn khi sử dụng máy tính để bàn từ xa, nhưng nó không tương thích với nhiều trò chơi.</string>
     <string name="title_checkbox_mouse_nav_buttons">Kích hoạt nút chuột quay lại và chuyển tiếp</string>
     <string name="summary_checkbox_mouse_nav_buttons">Bật tùy chọn này có thể làm hỏng việc nhấp chuột phải vào một số thiết bị có lỗi</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Gán lại chức năng nút chọn từ xa cho phím Space</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Chức năng này gửi phím Space thay vì phím Enter khi nhấn nút giữa trên bàn phím điều hướng của điều khiển TV. Hữu ích để tạm dừng và phát video trên các điều khiển từ xa không có phím điều khiển đa phương tiện chuyên dụng.</string>
 
     <string name="category_on_screen_controls_settings">Cài đặt điều khiển trên màn hình</string>
     <string name="title_checkbox_show_onscreen_controls">Hiển thị điều khiển trên màn hình</string>

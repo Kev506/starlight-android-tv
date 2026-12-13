@@ -228,6 +228,8 @@ Användning av fjärrskrivbordsprogram kan också orsaka detta fel. Testa att st
     <string name="summary_checkbox_absolute_mouse_mode">Detta kan få musacceleration att bete sig mer naturligt för användning av fjärrskrivbord, men det är inkompatibelt med många spel.</string>
     <string name="title_checkbox_mouse_nav_buttons">Aktivera tillbaka och framåt musknappar</string>
     <string name="summary_checkbox_mouse_nav_buttons">Att aktivera det här alternativet kan avbryta högerklickning på vissa buggiga enheter</string>
+    <string name="title_checkbox_remap_dpad_center_to_space">Omkoppla fjärrvalsknappen till Space</string>
+    <string name="summary_checkbox_remap_dpad_center_to_space">Skickar mellanslag istället för Enter när man trycker på D-pad i mitten på TV:ns fjärrkontroller. Användbart för att pausa och spela upp video på fjärrkontroller utan dedikerade medietangenter.</string>
 
     <string name="category_on_screen_controls_settings">Inställningar för kontroller på skärmen</string>
     <string name="title_checkbox_show_onscreen_controls">Visa kontroller på skärmen</string>
