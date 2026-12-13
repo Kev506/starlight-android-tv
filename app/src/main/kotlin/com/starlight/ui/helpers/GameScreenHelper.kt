@@ -2107,8 +2107,11 @@ class GameScreenHelper(
     }
 
     private fun sendMediaKeyPress(keyCode: Int) {
-        handleKeyDown(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
-        handleKeyUp(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        if (!grabbedInput) return
+        val translated = keyboardTranslator?.translate(keyCode, -1) ?: return
+        if (translated.toInt() == 0) return
+        conn?.sendKeyboardInput(translated, KEY_DOWN, modifierState(), SS_KBE_FLAG_NON_NORMALIZED)
+        conn?.sendKeyboardInput(translated, KEY_UP, modifierState(), SS_KBE_FLAG_NON_NORMALIZED)
     }
 
     private fun releaseMediaSession() {
