@@ -111,7 +111,7 @@ fun OptionsScreenContent(
     val openAlertDialog by viewModel.openAlertDialog.observeAsState(false)
     var focusedIndex by rememberSaveable { mutableIntStateOf(0) }
     val dataSize = tvItems.size
-    val focusRequesters = remember(dataSize) { Array(dataSize) { FocusRequester() } }
+    val focusRequesters = remember(key1 = dataSize) { Array(dataSize) { FocusRequester() } }
 
     val message by viewModel.dialogMessage.observeAsState("")
     val title by viewModel.dialogTitle.observeAsState("")

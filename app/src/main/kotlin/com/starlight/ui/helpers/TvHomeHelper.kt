@@ -10,7 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.tvprovider.media.tv.WatchNextProgram
 import com.starlight.R
 import com.starlight.activities.MainView
-import com.starlight.computers.ComputerManagerService
+import com.starlight.computers.ComputerManagerService.ComputerManagerBinder
 import com.starlight.models.MainViewModel
 import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvApp
@@ -18,6 +18,7 @@ import com.starlight.nvstream.http.PairingManager
 import com.starlight.nvstream.wol.WakeOnLanSender
 import com.starlight.preferences.PreferenceKeys
 import com.starlight.utils.ExtendedServiceConnection
+import com.starlight.utils.LimeLog.severe
 import com.starlight.utils.Starlight.Companion.applicationScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,7 +38,7 @@ class TvHomeHelper(
 
     private val intentStack = ArrayList<Intent>()
     private var wakeHostTries = 10
-    var managerBinder: ComputerManagerService.ComputerManagerBinder? = null
+    var managerBinder: ComputerManagerBinder? = null
     private var tvChannelHelper: TvChannelHelper? = null
     var hostComputer: ComputerDetails? = null
 
@@ -46,7 +47,7 @@ class TvHomeHelper(
         object : ExtendedServiceConnection() {
             @SuppressLint("RestrictedApi")
             override fun onServiceConnected(name: ComponentName, service: IBinder) {
-                val localBinder = service as ComputerManagerService.ComputerManagerBinder
+                val localBinder = service as ComputerManagerBinder
 
                 // Wait in a separate thread to avoid stalling the UI
                 applicationScope.launch(Dispatchers.IO) {
@@ -165,8 +166,8 @@ class TvHomeHelper(
     @SuppressLint("RestrictedApi")
     fun quitAndStartJob(): Job {
         return applicationScope.launch(Dispatchers.Main) {
-            viewModel.setTVScreenState(true)
             viewModel.setAppRunning(false)
+            viewModel.setTVScreenState(true)
             managerBinder?.stopPolling()
 
             withContext(Dispatchers.IO) {
@@ -182,7 +183,7 @@ class TvHomeHelper(
                         quitWatchNextApp(nvApp)
                     }
                 } catch (e: NullPointerException) {
-                    e.printStackTrace()
+                    severe("App returned null: ${e.message}")
                 }
             }
         }
@@ -223,7 +224,7 @@ class TvHomeHelper(
     // Helper function to handle online state
     private fun handleOnlineState(
         details: ComputerDetails,
-        managerBinder: ComputerManagerService.ComputerManagerBinder?
+        managerBinder: ComputerManagerBinder?
     ) {
         if (details.pairState == PairingManager.PairState.PAIRED) {
             if (viewModel.app.value != null) {
@@ -242,7 +243,7 @@ class TvHomeHelper(
     @SuppressLint("RestrictedApi")
     private suspend fun handleAppLaunch(
         details: ComputerDetails,
-        managerBinder: ComputerManagerService.ComputerManagerBinder?
+        managerBinder: ComputerManagerBinder?
     ) = withContext(Dispatchers.Main) {
 
         var programId: WatchNextProgram? = null
@@ -301,7 +302,7 @@ class TvHomeHelper(
     }
 
     // Helper function to handle computer
-    private suspend fun handleComputer(localBinder: ComputerManagerService.ComputerManagerBinder): ComputerDetails? {
+    private suspend fun handleComputer(localBinder: ComputerManagerBinder): ComputerDetails? {
         val computer = localBinder.getComputer(viewModel.uuidString.value ?: "")
         if (computer == null) {
             applicationScope.launch(Dispatchers.Main) {

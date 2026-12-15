@@ -25,8 +25,6 @@ import java.net.UnknownHostException
 
 object ServerHelper {
 
-    var isAppRunning = false
-
     // Helper function to get the current address from a computer
     @Throws(IOException::class)
     fun getCurrentAddressFromComputer(computer: ComputerDetails): ComputerDetails.AddressTuple {
@@ -147,10 +145,12 @@ object ServerHelper {
         viewModel: MainViewModel
     ) {
 
-        val quittingMessage = if (isAppRunning) {
-            parent.getString(R.string.applist_quit_app)
-        } else {
+        val isAppRunning = viewModel.isAppRunning.value ?: false
+
+        val quittingMessage = if (!isAppRunning) {
             parent.getString(R.string.applist_quit_app) + " " + app.appName
+        } else {
+            parent.getString(R.string.applist_quit_app) + " " + viewModel.cachedAppName.value
         }
 
         Toast.makeText(parent, quittingMessage, Toast.LENGTH_SHORT).show()
@@ -174,9 +174,9 @@ object ServerHelper {
                     }
                 } else {
                     if (httpConn.quitApp()) {
-                        parent.getString(R.string.applist_quit_success)
+                        parent.getString(R.string.applist_quit_success) + " " + viewModel.cachedAppName.value
                     } else {
-                        parent.getString(R.string.applist_quit_fail)
+                        parent.getString(R.string.applist_quit_fail) + " " + viewModel.cachedAppName.value
                     }
                 }
             } catch (e: HostHttpResponseException) {
@@ -197,10 +197,6 @@ object ServerHelper {
 
             withContext(Dispatchers.Main) {
                 Toast.makeText(parent, message, Toast.LENGTH_LONG).show()
-
-                if (viewModel.isTVScreen.value == true) {
-                    parent.finish()
-                }
             }
         }
     }

@@ -197,7 +197,6 @@ fun FavoritesAppGridContent(
     val context = LocalContext.current
     val managerBinder by viewModel.binder.observeAsState(null)
     val startWithQuit by viewModel.startWithQuit.observeAsState(false)
-    val isAppRunning by viewModel.isAppRunning.observeAsState(false)
     var focusTrigger by remember { mutableIntStateOf(0) }
     var isGridReady by remember { mutableStateOf(false) }
     val config by activity.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -467,7 +466,6 @@ fun FavoritesAppGridContent(
                             viewModel.setAppRunning(true)
                             viewModel.setStartWithQuit(false)
                             viewModel.setDialogValue(false)
-                            ServerHelper.isAppRunning = isAppRunning
                             coroutineScope.launch {
                                 selectedApp!!.app?.let {
                                     computer?.let { gameComputer ->

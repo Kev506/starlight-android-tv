@@ -33,7 +33,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.hardware.display.DisplayManagerCompat
@@ -49,10 +48,6 @@ import com.starlight.binding.input.KeyboardTranslator
 import com.starlight.binding.input.capture.InputCaptureManager
 import com.starlight.binding.input.capture.InputCaptureProvider
 import com.starlight.binding.input.driver.UsbDriverService
-import com.starlight.binding.input.touch.AbsoluteTouchContext
-import com.starlight.binding.input.touch.RelativeTouchContext
-import com.starlight.binding.input.touch.TouchContext
-import com.starlight.binding.input.virtual_controller.VirtualController
 import com.starlight.binding.video.MediaCodecDecoderRenderer
 import com.starlight.binding.video.MediaCodecHelper
 import com.starlight.binding.video.PerfOverlayListener
@@ -86,23 +81,6 @@ import com.starlight.utils.Constants.FRAME_PACING_MAX_SMOOTHNESS
 import com.starlight.utils.Constants.INVALID_APP_ID
 import com.starlight.utils.Constants.KEY_DOWN
 import com.starlight.utils.Constants.KEY_UP
-import com.starlight.utils.Constants.LI_ERR_UNSUPPORTED
-import com.starlight.utils.Constants.LI_PEN_BUTTON_PRIMARY
-import com.starlight.utils.Constants.LI_PEN_BUTTON_SECONDARY
-import com.starlight.utils.Constants.LI_ROT_UNKNOWN
-import com.starlight.utils.Constants.LI_TILT_UNKNOWN
-import com.starlight.utils.Constants.LI_TOOL_TYPE_ERASER
-import com.starlight.utils.Constants.LI_TOOL_TYPE_PEN
-import com.starlight.utils.Constants.LI_TOOL_TYPE_UNKNOWN
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_BUTTON_ONLY
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_CANCEL
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_CANCEL_ALL
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_DOWN
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_HOVER
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_HOVER_LEAVE
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_MOVE
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_UNKNOWN
-import com.starlight.utils.Constants.LI_TOUCH_EVENT_UP
 import com.starlight.utils.Constants.ML_ERROR_FRAME_CONVERSION
 import com.starlight.utils.Constants.ML_ERROR_GRACEFUL_TERMINATION
 import com.starlight.utils.Constants.ML_ERROR_NO_VIDEO_FRAME
@@ -141,7 +119,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.annotations.Contract
 import java.io.ByteArrayInputStream
 import java.lang.reflect.InvocationTargetException
 import java.security.cert.CertificateException
@@ -149,12 +126,9 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import kotlin.experimental.or
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -183,8 +157,6 @@ class GameScreenHelper(
     StreamView.InputCallbacks, PerfOverlayListener, UsbDriverService.UsbDriverStateListener,
     View.OnKeyListener {
 
-    private val touchContextMap = arrayOfNulls<TouchContext>(2)
-    private var threeFingerDownTime: Long = 0
     private var lastButtonState = 0
     private var suppressPipRefCount = 0
     var desiredRefreshRate = 0f
@@ -199,7 +171,6 @@ class GameScreenHelper(
     var inputCaptureProvider: InputCaptureProvider? = null
     var controllerHandler: ControllerHandler? = null
     var keyboardTranslator: KeyboardTranslator? = null
-    var virtualController: VirtualController? = null
     var conn: NvConnection? = null
     var highPerfWifiLock: WifiManager.WifiLock? = null
     var lowLatencyWifiLock: WifiManager.WifiLock? = null
@@ -366,46 +337,10 @@ class GameScreenHelper(
             serverCert
         )
 
-        // Initialize touch contexts
-        initializeTouchContext()
-
-        // Initialize the virtual controller
-        initializeVirtualController()
-
         if (!decoderRenderer!!.isAvcSupported()) {
             viewModel.setProgressDialog(false)
             showErrorDialog()
             return
-        }
-    }
-
-    // Helper function to initialize the virtual controller
-    private fun initializeVirtualController() {
-        if (dataStoreConfiguration.onscreenController) {
-            // create virtual onscreen controller
-            virtualController = VirtualController(
-                controllerHandler,
-                streamView!!.parent as FrameLayout,
-                activity,
-                dataStoreConfiguration
-            )
-            virtualController!!.refreshLayout()
-            virtualController!!.show()
-        }
-    }
-
-    // Helper function to initialize touch contexts
-    private fun initializeTouchContext() {
-        for (i in touchContextMap.indices) {
-            touchContextMap[i] = if (!dataStoreConfiguration.touchscreenTrackpad) {
-                AbsoluteTouchContext(conn!!, i, streamView!!)
-            } else {
-                RelativeTouchContext(
-                    conn!!, i,
-                    Constants.REFERENCE_HORIZ_RES, Constants.REFERENCE_VERT_RES,
-                    streamView!!, dataStoreConfiguration
-                )
-            }
         }
     }
 
@@ -496,7 +431,6 @@ class GameScreenHelper(
         if (activity.isInPictureInPictureMode) {
             // Hide overlays and disable sensors in PiP mode
             isHidingOverlays = true
-            virtualController?.hide()
             viewModel.setPerfOverlay(false)
             viewModel.setNotificationOverlay(false)
             controllerHandler?.disableSensors()
@@ -507,7 +441,6 @@ class GameScreenHelper(
         } else {
             // Restore overlays and enable sensors when leaving PiP
             isHidingOverlays = false
-            virtualController?.show()
             viewModel.setPerfOverlay(dataStoreConfiguration.enablePerfOverlay)
             controllerHandler?.enableSensors()
             mediaSession?.isActive = true
@@ -659,9 +592,6 @@ class GameScreenHelper(
         if (!dataStoreConfiguration.multiController) {
             gamepadMask = 1
         }
-        if (dataStoreConfiguration.onscreenController) {
-            gamepadMask = gamepadMask or 1
-        }
         return gamepadMask
     }
 
@@ -725,10 +655,6 @@ class GameScreenHelper(
     private fun desiredOrientation(): Int {
         // Use a more descriptive variable name
         var orientation = Configuration.ORIENTATION_UNDEFINED
-
-        if (dataStoreConfiguration.onscreenController) {
-            return Configuration.ORIENTATION_LANDSCAPE
-        }
 
         if (isNativeResolution()) {
             orientation = if (dataStoreConfiguration.width > dataStoreConfiguration.height)
@@ -1366,213 +1292,8 @@ class GameScreenHelper(
         return true
     }
 
-    @Contract(pure = true)
-    // Helper function to get the touch activity
-    private fun getTouchContext(actionIndex: Int): TouchContext? {
-        return touchContextMap.getOrNull(actionIndex)
-    }
-
-    // Helper function to get the LiTouch event type from the event
-    private fun getLiTouchTypeFromEvent(event: MotionEvent): Byte {
-        return when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> LI_TOUCH_EVENT_DOWN
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
-                if (event.flags and MotionEvent.FLAG_CANCELED != 0) {
-                    LI_TOUCH_EVENT_CANCEL
-                } else {
-                    LI_TOUCH_EVENT_UP
-                }
-
-            MotionEvent.ACTION_MOVE -> LI_TOUCH_EVENT_MOVE
-            MotionEvent.ACTION_CANCEL -> LI_TOUCH_EVENT_CANCEL_ALL
-            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> LI_TOUCH_EVENT_HOVER
-            MotionEvent.ACTION_HOVER_EXIT -> LI_TOUCH_EVENT_HOVER_LEAVE
-            MotionEvent.ACTION_BUTTON_PRESS, MotionEvent.ACTION_BUTTON_RELEASE -> LI_TOUCH_EVENT_BUTTON_ONLY
-            else -> LI_TOUCH_EVENT_UNKNOWN
-        }
-    }
-
-    @Contract("_, _, _ -> new")
-    // Helper function to get the relative normalized coordinates
-    private fun getStreamViewRelativeNormalizedXY(
-        view: View, event: MotionEvent, pointerIndex: Int
-    ): FloatArray {
-        val streamViewX = streamView?.x ?: 0f
-        val streamViewY = streamView?.y ?: 0f
-        val streamViewWidth = streamView?.width ?: 1
-        val streamViewHeight = streamView?.height ?: 1
-
-        var normalizedX = event.getX(pointerIndex)
-        var normalizedY = event.getY(pointerIndex)
-
-        // For the containing background view, we must subtract the origin
-        // of the StreamView to get video-relative coordinates.
-        if (view != streamView) {
-            normalizedX -= streamViewX
-            normalizedY -= streamViewY
-        }
-
-        // Normalize and clamp values between 0 and 1
-        normalizedX = normalizedX.coerceIn(0f, streamViewWidth.toFloat()) / streamViewWidth
-        normalizedY = normalizedY.coerceIn(0f, streamViewHeight.toFloat()) / streamViewHeight
-
-        return floatArrayOf(normalizedX, normalizedY)
-    }
-
-    @Contract("_, _ -> new")
-    // Helper function to get the normalized contact area
-    private fun getStreamViewNormalizedContactArea(
-        event: MotionEvent, pointerIndex: Int
-    ): FloatArray {
-
-        // If orientation is unknown, assume 45 degrees.
-        val orientation = event.getOrientationOrDefault(pointerIndex)
-
-        // Extract contact area based on event type.
-        val [contactAreaMajor, contactAreaMinor] = when (event.actionMasked) {
-            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_EXIT ->
-                event.getToolMajor(pointerIndex) to event.getToolMinor(pointerIndex)
-
-            else ->
-                event.getTouchMajor(pointerIndex) to event.getTouchMinor(pointerIndex)
-        }
-
-        // Calculate cartesian coordinates.
-        val contactAreaMajorCartesian = polarToCartesian(contactAreaMajor, orientation)
-        val contactAreaMinorCartesian = polarToCartesian(
-            contactAreaMinor,
-            (orientation + Math.PI / 2).toFloat()
-        )
-
-        // Normalize and return polar coordinates.
-        return floatArrayOf(
-            normalizeAndConvertToPolar(contactAreaMajorCartesian),
-            normalizeAndConvertToPolar(contactAreaMinorCartesian)
-        )
-    }
-
-    // Helper function to get orientation or default (45 degrees).
-    private fun MotionEvent.getOrientationOrDefault(pointerIndex: Int): Float {
-        return if (device == null || device.getMotionRange(
-                MotionEvent.AXIS_ORIENTATION,
-                source
-            ) == null
-        ) {
-            (Math.PI / 4).toFloat()
-        } else {
-            getOrientation(pointerIndex)
-        }
-    }
-
-    // Helper function to normalize and convert to polar coordinates.
-    private fun normalizeAndConvertToPolar(cartesian: FloatArray): Float {
-        val streamViewWidth = streamView?.width?.toDouble() ?: 1.0
-        val streamViewHeight = streamView?.height?.toDouble() ?: 1.0
-
-        cartesian[0] =
-            (min(abs(cartesian[0].toDouble()), streamViewWidth) / streamViewWidth).toFloat()
-        cartesian[1] =
-            (min(abs(cartesian[1].toDouble()), streamViewHeight) / streamViewHeight).toFloat()
-
-        return cartesianToR(cartesian)
-    }
-
-    // Helper function to convert to polar coordinates.
-    private fun sendPenEventForPointer(
-        view: View, event: MotionEvent, eventType: Byte, toolType: Byte, pointerIndex: Int
-    ): Boolean {
-
-        var penButtons: Byte = 0
-        if (event.buttonState and MotionEvent.BUTTON_STYLUS_PRIMARY != 0) {
-            penButtons = penButtons or LI_PEN_BUTTON_PRIMARY
-        }
-        if (event.buttonState and MotionEvent.BUTTON_STYLUS_SECONDARY != 0) {
-            penButtons = penButtons or LI_PEN_BUTTON_SECONDARY
-        }
-
-        // Simplify tilt calculation and handle potential null
-        var tiltDegrees = LI_TILT_UNKNOWN
-        event.device?.let { dev ->
-            dev.getMotionRange(MotionEvent.AXIS_TILT, event.source)?.let {
-                tiltDegrees = Math.toDegrees(
-                    event.getAxisValue(MotionEvent.AXIS_TILT, pointerIndex).toDouble()
-                ).toInt().toByte()
-            }
-        }
-
-        val normalizedCoords = getStreamViewRelativeNormalizedXY(view, event, pointerIndex)
-        val normalizedContactArea = getStreamViewNormalizedContactArea(event, pointerIndex)
-
-        return conn?.sendPenEvent(
-            eventType, toolType, penButtons,
-            normalizedCoords[0], normalizedCoords[1],
-            getPressureOrDistance(event, pointerIndex),
-            normalizedContactArea[0], normalizedContactArea[1],
-            getRotationDegrees(event, pointerIndex), tiltDegrees
-        ) != LI_ERR_UNSUPPORTED
-    }
-
-    // Helper function to try sending a pen event
-    private fun trySendPenEvent(view: View, event: MotionEvent): Boolean {
-        val eventType = getLiTouchTypeFromEvent(event)
-        if (eventType < 0) {
-            return false
-        }
-
-        when (event.actionMasked) {
-            MotionEvent.ACTION_MOVE -> {
-                // Move events may impact all active pointers
-                var handledStylusEvent = false
-                for (i in 0 until event.pointerCount) {
-                    val toolType = convertToolTypeToStylusToolType(event, i)
-                    if (toolType == LI_TOOL_TYPE_UNKNOWN) {
-                        // Not a stylus pointer, so skip it
-                        continue
-                    } else {
-                        // This pointer is a stylus, so we'll report that we handled this event
-                        handledStylusEvent = true
-                    }
-                    if (!sendPenEventForPointer(view, event, eventType, toolType, i)) {
-                        // Pen events aren't supported by the host
-                        return false
-                    }
-                }
-                return handledStylusEvent
-            }
-
-            MotionEvent.ACTION_CANCEL -> {
-                // Cancel impacts all active pointers
-                return conn?.sendPenEvent(
-                    LI_TOUCH_EVENT_CANCEL_ALL,
-                    LI_TOOL_TYPE_UNKNOWN,
-                    0.toByte(),
-                    0f,
-                    0f,
-                    0f,
-                    0f,
-                    0f,
-                    LI_ROT_UNKNOWN,
-                    LI_TILT_UNKNOWN
-                ) != LI_ERR_UNSUPPORTED
-            }
-
-            else -> {
-                // Up, Down, and Hover events are specific to the action index
-                val toolType = convertToolTypeToStylusToolType(event, event.actionIndex)
-                return toolType != LI_TOOL_TYPE_UNKNOWN && sendPenEventForPointer(
-                    view,
-                    event,
-                    eventType,
-                    toolType,
-                    event.actionIndex
-                )
-                // Not a stylus event
-            }
-        }
-    }
-
     fun handleMotionEvent(view: View?, event: MotionEvent): Boolean {
-        // Pass through mouse/touch/joystick input if we're not grabbing
+        // Pass through mouse/joystick input if we're not grabbing
         if (!grabbedInput) {
             return false
         }
@@ -1653,9 +1374,6 @@ class GameScreenHelper(
                             }
                         }
                     }
-                } else if (view != null && trySendPenEvent(view, event)) {
-                    // If our host supports pen events, send it directly
-                    return true
                 } else view?.let { updateMousePosition(it, event) }
                 if (event.actionMasked == MotionEvent.ACTION_SCROLL) {
                     // Send the vertical scroll packet
@@ -1707,162 +1425,31 @@ class GameScreenHelper(
                         }
                     }
                 }
-
-                // Handle stylus presses
                 if (event.pointerCount == 1 && event.actionIndex == 0) {
-                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) {
-                            lastAbsTouchDownTime = event.eventTime
-                            lastAbsTouchDownX = event.getX(0)
-                            lastAbsTouchDownY = event.getY(0)
+                    val contactButton = when (event.getToolType(0)) {
+                        MotionEvent.TOOL_TYPE_STYLUS -> BUTTON_LEFT
+                        MotionEvent.TOOL_TYPE_ERASER -> BUTTON_RIGHT
+                        else -> null
+                    }
+                    if (contactButton != null) {
+                        when (event.actionMasked) {
+                            MotionEvent.ACTION_DOWN -> {
+                                lastAbsTouchDownTime = event.eventTime
+                                lastAbsTouchDownX = event.getX(0)
+                                lastAbsTouchDownY = event.getY(0)
+                                conn?.sendMouseButtonDown(contactButton)
+                            }
 
-                            // Stylus is left click
-                            conn?.sendMouseButtonDown(BUTTON_LEFT)
-                        } else if (event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER) {
-                            lastAbsTouchDownTime = event.eventTime
-                            lastAbsTouchDownX = event.getX(0)
-                            lastAbsTouchDownY = event.getY(0)
-
-                            // Eraser is right click
-                            conn?.sendMouseButtonDown(BUTTON_RIGHT)
-                        }
-                    } else if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) {
-                            lastAbsTouchUpTime = event.eventTime
-                            lastAbsTouchUpX = event.getX(0)
-                            lastAbsTouchUpY = event.getY(0)
-
-                            // Stylus is left click
-                            conn?.sendMouseButtonUp(BUTTON_LEFT)
-                        } else if (event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER) {
-                            lastAbsTouchUpTime = event.eventTime
-                            lastAbsTouchUpX = event.getX(0)
-                            lastAbsTouchUpY = event.getY(0)
-
-                            // Eraser is right click
-                            conn?.sendMouseButtonUp(BUTTON_RIGHT)
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                lastAbsTouchUpTime = event.eventTime
+                                lastAbsTouchUpX = event.getX(0)
+                                lastAbsTouchUpY = event.getY(0)
+                                conn?.sendMouseButtonUp(contactButton)
+                            }
                         }
                     }
                 }
                 lastButtonState = buttonState
-            } else {
-                if (virtualController != null &&
-                    (virtualController?.controllerMode == VirtualController.ControllerMode.MoveButtons ||
-                            virtualController?.controllerMode == VirtualController.ControllerMode.ResizeButtons)
-                ) {
-                    // Ignore presses when the virtual controller is being configured
-                    return true
-                }
-
-                // If this is the parent view, we'll offset our coordinates to appear as if they
-                // are relative to the StreamView like our StreamView touch events are.
-                val xOffset: Float
-                val yOffset: Float
-                if (view != streamView && !dataStoreConfiguration.touchscreenTrackpad) {
-                    xOffset = -(streamView?.x ?: 0f)
-                    yOffset = -(streamView?.y ?: 0f)
-                } else {
-                    xOffset = 0f
-                    yOffset = 0f
-                }
-                val actionIndex = event.actionIndex
-                val eventX = (event.getX(actionIndex) + xOffset).toInt()
-                val eventY = (event.getY(actionIndex) + yOffset).toInt()
-
-                // Special handling for 3 finger gesture
-                if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN &&
-                    event.pointerCount == 3
-                ) {
-                    // Three fingers down
-                    threeFingerDownTime = event.eventTime
-
-                    // Cancel the first and second touches to avoid
-                    // erroneous events
-                    for (aTouchContext in touchContextMap) {
-                        aTouchContext?.cancelTouch()
-                    }
-                    return true
-                }
-                val activity = getTouchContext(actionIndex) ?: return false
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_DOWN -> {
-                        for (touchContext in touchContextMap) {
-                            touchContext?.setPointerCount(event.pointerCount)
-                        }
-                        activity.touchDownEvent(eventX, eventY, event.eventTime, true)
-                    }
-
-                    MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> {
-                        if (event.pointerCount == 1 &&
-                            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || event.flags and MotionEvent.FLAG_CANCELED == 0)
-                        ) {
-                            // All fingers up
-                            if (event.eventTime - threeFingerDownTime < Constants.THREE_FINGER_TAP_THRESHOLD) {
-                                // This is a 3 finger tap to bring up the keyboard
-                                view?.let { toggleKeyboard(it) }
-                                return true
-                            }
-                        }
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && event.flags and MotionEvent.FLAG_CANCELED != 0) {
-                            activity.cancelTouch()
-                        } else {
-                            activity.touchUpEvent(eventX, eventY, event.eventTime)
-                        }
-                        for (touchContext in touchContextMap) {
-                            touchContext?.setPointerCount(event.pointerCount - 1)
-                        }
-                        if (actionIndex == 0 && event.pointerCount > 1 && !activity.isCancelled) {
-                            // The original secondary touch now becomes primary
-                            activity.touchDownEvent(
-                                (event.getX(1) + xOffset).toInt(),
-                                (event.getY(1) + yOffset).toInt(),
-                                event.eventTime,
-                                false
-                            )
-                        }
-                    }
-
-                    MotionEvent.ACTION_MOVE -> {
-                        // First process the historical events
-                        for (i in 0 until event.historySize) {
-                            for (aTouchContextMap in touchContextMap) {
-                                if (aTouchContextMap != null && aTouchContextMap.actionIndex < event.pointerCount) {
-                                    aTouchContextMap.touchMoveEvent(
-                                        (event.getHistoricalX(
-                                            aTouchContextMap.actionIndex, i
-                                        ) + xOffset).toInt(), (event.getHistoricalY(
-                                            aTouchContextMap.actionIndex, i
-                                        ) + yOffset).toInt(),
-                                        event.getHistoricalEventTime(i)
-                                    )
-                                }
-                            }
-                        }
-
-                        // Now process the current values
-                        for (aTouchContextMap in touchContextMap) {
-                            if (aTouchContextMap != null && aTouchContextMap.actionIndex < event.pointerCount) {
-                                aTouchContextMap.touchMoveEvent(
-                                    (event.getX(aTouchContextMap.actionIndex) + xOffset).toInt(),
-                                    (event.getY(
-                                        aTouchContextMap.actionIndex
-                                    ) + yOffset).toInt(), event.eventTime
-                                )
-                            }
-                        }
-                    }
-
-                    MotionEvent.ACTION_CANCEL -> {
-                        for (aTouchContext in touchContextMap) {
-                            aTouchContext?.cancelTouch()
-                            aTouchContext?.setPointerCount(0)
-                        }
-                    }
-
-                    else -> {
-                        return false
-                    }
-                }
             }
 
             // Handled a known source
@@ -1992,8 +1579,6 @@ class GameScreenHelper(
     fun stopConnection() {
         if (!connecting && !connected) return
 
-        virtualController?.hide()
-
         conn?.let {
             val videoFormat = decoderRenderer?.activeVideoFormat
             displayedFailureDialog = true
@@ -2093,10 +1678,10 @@ class GameScreenHelper(
             val state = PlaybackState.Builder()
                 .setActions(
                     PlaybackState.ACTION_PLAY_PAUSE or
-                        PlaybackState.ACTION_PLAY or
-                        PlaybackState.ACTION_PAUSE or
-                        PlaybackState.ACTION_FAST_FORWARD or
-                        PlaybackState.ACTION_REWIND
+                            PlaybackState.ACTION_PLAY or
+                            PlaybackState.ACTION_PAUSE or
+                            PlaybackState.ACTION_FAST_FORWARD or
+                            PlaybackState.ACTION_REWIND
                 )
                 .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .build()
@@ -2469,82 +2054,6 @@ class GameScreenHelper(
             Constants.ACTION_UP -> handleKeyUp(keyEvent)
             Constants.ACTION_MULTIPLE -> handleKeyMultiple(keyEvent)
             else -> false
-        }
-    }
-
-    // Helper function to normalize a value within a given range
-    private fun normalizeValueInRange(value: Float, range: InputDevice.MotionRange): Float {
-        val rangeLength = range.max - range.min
-        return (value - range.min) / rangeLength
-    }
-
-    // Helper function to get the pressure or distance value based on the event
-    private fun getPressureOrDistance(event: MotionEvent, pointerIndex: Int): Float {
-        val dev = event.device
-        return when (event.actionMasked) {
-            MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE,
-            MotionEvent.ACTION_HOVER_EXIT ->
-                getHoverDistance(dev, event, pointerIndex)
-
-            else -> event.getPressure(pointerIndex)
-        }
-    }
-
-    // Helper function to get the hover distance
-    private fun getHoverDistance(
-        dev: InputDevice?,
-        event: MotionEvent,
-        pointerIndex: Int
-    ): Float {
-
-        if (dev == null) return 0.0f
-
-        val distanceRange =
-            dev.getMotionRange(MotionEvent.AXIS_DISTANCE, event.source) ?: return 0.0f
-
-        return normalizeValueInRange(
-            event.getAxisValue(MotionEvent.AXIS_DISTANCE, pointerIndex),
-            distanceRange
-        )
-    }
-
-    // Helper function to get the rotation degrees
-    private fun getRotationDegrees(event: MotionEvent, pointerIndex: Int): Short {
-
-        val device = event.device ?: return LI_ROT_UNKNOWN
-        device.getMotionRange(MotionEvent.AXIS_ORIENTATION, event.source)
-            ?: return LI_ROT_UNKNOWN
-
-        var rotationDegrees =
-            Math.toDegrees(event.getOrientation(pointerIndex).toDouble()).toInt()
-        if (rotationDegrees < 0) {
-            rotationDegrees += 360
-        }
-
-        return rotationDegrees.toShort()
-    }
-
-    @Contract("_, _ -> new")
-    // Helper function to convert polar coordinates to cartesian
-    private fun polarToCartesian(radius: Float, angle: Float): FloatArray {
-        return floatArrayOf(
-            radius * cos(angle.toDouble()).toFloat(),
-            radius * sin(angle.toDouble()).toFloat()
-        )
-    }
-
-    // Helper function to convert cartesian to polar
-    private fun cartesianToR(point: FloatArray): Float {
-        return hypot(point[0], point[1])
-    }
-
-    // Helper function to convert ToolType to StylusToolType
-    private fun convertToolTypeToStylusToolType(event: MotionEvent, pointerIndex: Int): Byte {
-        val toolType = event.getToolType(pointerIndex)
-        return when (toolType) {
-            MotionEvent.TOOL_TYPE_ERASER -> LI_TOOL_TYPE_ERASER
-            MotionEvent.TOOL_TYPE_STYLUS -> LI_TOOL_TYPE_PEN
-            else -> LI_TOOL_TYPE_UNKNOWN
         }
     }
 

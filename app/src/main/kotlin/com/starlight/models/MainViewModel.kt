@@ -405,6 +405,10 @@ class MainViewModel : ViewModel() {
     val computer: LiveData<ComputerDetails>
         field = MutableLiveData<ComputerDetails>()
 
+    // LiveData for cached app name
+    val cachedAppName: LiveData<String>
+        field = MutableLiveData("")
+
     // Items list for the OptionsScreen
     val items = mutableStateListOf<TvItem>()
     val tvItems: List<TvItem> = items
@@ -426,6 +430,10 @@ class MainViewModel : ViewModel() {
     // Computers list for the grids
     val computerItems = mutableStateListOf<ComputerObject>()
     val computers: List<ComputerObject> = computerItems
+
+    fun setCachedAppName(value: String?) {
+        this.cachedAppName.value = value ?: ""
+    }
 
     fun setComputer(computer: ComputerDetails?) {
         this.computer.value = computer

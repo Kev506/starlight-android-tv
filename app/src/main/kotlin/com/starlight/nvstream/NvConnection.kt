@@ -532,21 +532,6 @@ open class NvConnection(
         }
     }
 
-    fun sendPenEvent(
-        eventType: Byte, toolType: Byte, penButtons: Byte, x: Float, y: Float,
-        pressureOrDistance: Float, contactAreaMajor: Float, contactAreaMinor: Float,
-        rotation: Short, tilt: Byte
-    ): Int {
-        return if (!isMonkey) {
-            StarBridge.sendPenEvent(
-                eventType, toolType, penButtons, x, y, pressureOrDistance,
-                contactAreaMajor, contactAreaMinor, rotation, tilt
-            )
-        } else {
-            LI_ERR_UNSUPPORTED
-        }
-    }
-
     fun sendControllerArrivalEvent(
         controllerNumber: Byte, activeGamepadMask: Short, type: Byte,
         supportedButtonFlags: Int, capabilities: Short

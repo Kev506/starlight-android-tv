@@ -161,7 +161,6 @@ fun GameScreen(
         DisposableEffect(key1 = activity) {
             val listener = Consumer<Configuration> { _ ->
                 gameStreamHelper.setPreferredOrientationForCurrentDisplay()
-                gameStreamHelper.virtualController?.refreshLayout()
             }
             activity.addOnConfigurationChangedListener(listener)
             onDispose { activity.removeOnConfigurationChangedListener(listener) }

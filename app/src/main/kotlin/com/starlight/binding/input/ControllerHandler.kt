@@ -491,26 +491,28 @@ class ControllerHandler(
         context.hasShare = guessControllerHasShareButton(context.vendorId, context.productId)
 
         // Vibrator Management
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            hasQuadAmplitudeControlledRumbleVibrators(dev.vibratorManager)
+        ) {
             context.vibratorManager = dev.vibratorManager
-            context.isQuadVibrators =
-                hasQuadAmplitudeControlledRumbleVibrators(context.vibratorManager)
-            if (!context.isQuadVibrators) {
-                context.isQuadVibrators =
-                    hasDualAmplitudeControlledRumbleVibrators(context.vibratorManager)
-            }
+            context.isQuadVibrators = true
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            hasDualAmplitudeControlledRumbleVibrators(dev.vibratorManager)
+        ) {
+            context.vibratorManager = dev.vibratorManager
         } else if (dev.vibrator.hasVibrator()) {
             context.vibrator = dev.vibrator
-        } else if (!context.isExternal && deviceVibrator!!.hasVibrator()) {
+        } else if (!context.isExternal && deviceVibrator?.hasVibrator() == true) {
             // Fallback to device vibrator if it's an internal controller and no vibrator is found on the device.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                hasQuadAmplitudeControlledRumbleVibrators(deviceVibratorManager)
+            ) {
                 context.vibratorManager = deviceVibratorManager
-                context.isQuadVibrators =
-                    hasQuadAmplitudeControlledRumbleVibrators(context.vibratorManager)
-                if (!context.isQuadVibrators) {
-                    context.isQuadVibrators =
-                        hasDualAmplitudeControlledRumbleVibrators(context.vibratorManager)
-                }
+                context.isQuadVibrators = true
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                hasDualAmplitudeControlledRumbleVibrators(deviceVibratorManager)
+            ) {
+                context.vibratorManager = deviceVibratorManager
             } else {
                 context.vibrator = deviceVibrator
             }
@@ -559,7 +561,12 @@ class ControllerHandler(
             context.hasJoystickAxes = true
         }
 
-        handleDualShock(dev, context)
+        // This is a hack to deal with the Nvidia Shield's modifications that causes the DS4 clickpad
+        // to work as a duplicate Select button instead of a unique button we can handle separately.
+        context.isDualShockStandaloneTouchpad = context.vendorId == 0x054c && // Sony
+                devName?.endsWith(" Touchpad") == true &&
+                dev.sources == (InputDevice.SOURCE_KEYBOARD or InputDevice.SOURCE_MOUSE)
+
         handleTriggerAxes(dev, context)
         handleRightStickAxes(dev, context)
         handleHatAxes(dev, context)
@@ -580,51 +587,13 @@ class ControllerHandler(
     }
 
     // Helper function to handle specific device types or features
+    @RequiresApi(Build.VERSION_CODES.S)
     private fun shouldUseMotionSensors(dev: InputDevice, context: InputDeviceContext): Boolean {
         return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ||
-                Build.VERSION.SDK_INT == Build.VERSION_CODES.S && (context.vendorId == 0x054c || context.vendorId == 0x057e) &&
+                (Build.VERSION.SDK_INT == Build.VERSION_CODES.S && (context.vendorId == 0x054c || context.vendorId == 0x057e))) &&
                 prefConfig.gamepadMotionSensors &&
                 (dev.sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null ||
-                        dev.sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null))
-    }
-
-    // Helper function to handle dual-shock devices
-    private fun handleDualShock(dev: InputDevice, context: InputDeviceContext) {
-        val devName = dev.name
-
-        // This is a hack to deal with the Nvidia Shield's modifications that causes the DS4 clickpad
-        // to work as a duplicate Select button instead of a unique button we can handle separately.
-        context.isDualShockStandaloneTouchpad = context.vendorId == 0x054c &&  // Sony
-                devName!!.endsWith(" Touchpad") && dev.sources == InputDevice.SOURCE_KEYBOARD or InputDevice.SOURCE_MOUSE
-
-        if (context.isNonStandardDualShock4) {
-            // The old DS4 driver uses RX and RY for triggers
-            context.leftTriggerAxis = MotionEvent.AXIS_RX
-            context.rightTriggerAxis = MotionEvent.AXIS_RY
-
-            // DS4 has Select and Mode buttons (possibly mapped non-standard)
-            context.hasSelect = true
-            context.hasMode = true
-        } else if (context.isScufEnvision) {
-            // The Envision is a generic HID gamepad that uses RX and RY for triggers.
-            // The right stick is on Z and RZ, which will be picked up below.
-            context.leftTriggerAxis = MotionEvent.AXIS_RX
-            context.rightTriggerAxis = MotionEvent.AXIS_RY
-        } else {
-            // If it's not a non-standard DS4 controller, it's probably an Xbox controller or
-            // other sane controller that uses RX and RY for right stick and Z and RZ for triggers.
-            context.rightStickXAxis = MotionEvent.AXIS_RX
-            context.rightStickYAxis = MotionEvent.AXIS_RY
-
-            // While it's likely that Z and RZ are triggers, we may have digital trigger buttons
-            // instead. We must check that we actually have Z and RZ axes before assigning them.
-            if (getMotionRangeForJoystickAxis(dev, MotionEvent.AXIS_Z) != null &&
-                getMotionRangeForJoystickAxis(dev, MotionEvent.AXIS_RZ) != null
-            ) {
-                context.leftTriggerAxis = MotionEvent.AXIS_Z
-                context.rightTriggerAxis = MotionEvent.AXIS_RZ
-            }
-        }
+                        dev.sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null)
     }
 
     // Helper function to handle deadzones
@@ -675,10 +644,36 @@ class ControllerHandler(
                 {
                     info("Detected SCUF Envision Pro V2")
                     context.isScufEnvision = true
+                }
+
+                if (context.isNonStandardDualShock4) {
+                    // The old DS4 driver uses RX and RY for triggers
                     context.leftTriggerAxis = MotionEvent.AXIS_RX
                     context.rightTriggerAxis = MotionEvent.AXIS_RY
-                    context.rightStickXAxis = MotionEvent.AXIS_Z
-                    context.rightStickYAxis = MotionEvent.AXIS_RZ
+
+                    // DS4 has Select and Mode buttons (possibly mapped non-standard)
+                    context.hasSelect = true
+                    context.hasMode = true
+                } else if (context.isScufEnvision) {
+                    // The Envision is a generic HID gamepad that uses RX and RY for triggers.
+                    // The right stick is on Z and RZ, which will be picked up by handleRightStickAxes().
+                    context.leftTriggerAxis = MotionEvent.AXIS_RX
+                    context.rightTriggerAxis = MotionEvent.AXIS_RY
+                } else {
+                    // If it's not a non-standard DS4 or SCUF Envision controller, it's probably
+                    // an Xbox controller or other sane controller that uses RX and RY for right
+                    // stick and Z and RZ for triggers.
+                    context.rightStickXAxis = MotionEvent.AXIS_RX
+                    context.rightStickYAxis = MotionEvent.AXIS_RY
+
+                    // While it's likely that Z and RZ are triggers, we may have digital trigger buttons
+                    // instead. We must check that we actually have Z and RZ axes before assigning them.
+                    if (getMotionRangeForJoystickAxis(dev, MotionEvent.AXIS_Z) != null &&
+                        getMotionRangeForJoystickAxis(dev, MotionEvent.AXIS_RZ) != null
+                    ) {
+                        context.leftTriggerAxis = MotionEvent.AXIS_Z
+                        context.rightTriggerAxis = MotionEvent.AXIS_RZ
+                    }
                 }
 
                 // Triggers always idle negative on axes that are centered at zero
@@ -790,11 +785,13 @@ class ControllerHandler(
             val rtRange = getMotionRangeForJoystickAxis(dev, context.rightTriggerAxis)
 
             // It's important to have a valid deadzone so controller packet batching works properly
-            context.triggerDeadzone = max(
-                abs(ltRange!!.flat.toDouble()), abs(
-                    rtRange!!.flat.toDouble()
-                )
-            ).toFloat()
+            if (ltRange != null && rtRange != null) {
+                context.triggerDeadzone = max(
+                    abs(ltRange.flat.toDouble()), abs(
+                        rtRange.flat.toDouble()
+                    )
+                ).toFloat()
+            }
         }
     }
 
@@ -853,7 +850,7 @@ class ControllerHandler(
     // Helper function to get the active controller mask
     private fun activeControllerMask(): Short {
         return if (prefConfig.multiController) {
-            (currentControllers or initialControllers or (if (prefConfig.onscreenController) 1 else 0))
+            (currentControllers or initialControllers)
         } else {
             // Only Player 1 is active with multi-controller disabled
             1.toShort()
@@ -1180,45 +1177,44 @@ class ControllerHandler(
 
             0x057e -> { // Nintendo
                 if (context.productId == 0x2009 && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                    return remapNintendoSwitchController(event.scanCode)
+                    remapNintendoSwitchController(event.scanCode)?.let { return it }
                 }
             }
 
             0x0f0d -> { // HORIPAD for Switch
                 if (context.productId == 0x00c1) {
-                    return remapNintendoSwitchController(event.scanCode)
+                    remapNintendoSwitchController(event.scanCode)?.let { return it }
                 }
             }
 
             0x0b05 -> { // ASUS
                 if (context.productId == 0x7900 || context.productId == 0x7902) {
-                    return remapAsusKunaiController(event.scanCode)
+                    remapAsusKunaiController(event.scanCode)?.let { return it }
                 }
             }
         }
 
         if (context.isScufEnvision) {
-            return remapScufEnvisionController(event.scanCode)
+            remapScufEnvisionController(event.scanCode)?.let { return it }
         }
 
         // Handle gamepad with share button
         if (context.hasShare && event.keyCode == KeyEvent.KEYCODE_UNKNOWN && event.scanCode == 167) {
             return KeyEvent.KEYCODE_MEDIA_RECORD
-        }// Handle standard Linux gamepad face buttons
+        }
+
+        // Handle standard Linux gamepad face buttons
         if (context.usesLinuxGamepadStandardFaceButtons) {
-            return remapLinuxGamepadFaceButtons(event.scanCode)
+            remapLinuxGamepadFaceButtons(event.scanCode)?.let { return it }
         }
 
         // Handle non-standard controllers
         if (context.isNonStandardDualShock4) {
-            return remapNonStandardDualShock4(event.scanCode)
+            remapNonStandardDualShock4(event.scanCode)?.let { return it }
         } else if (context.isServal && event.keyCode == KeyEvent.KEYCODE_UNKNOWN) {
-            return remapServalController(event.scanCode)
+            remapServalController(event.scanCode)?.let { return it }
         } else if (context.isNonStandardXboxBtController) {
-            val remappedKeyCode = remapNonStandardXboxBtController(event.scanCode)
-            if (remappedKeyCode != REMAP_CONSUME) {
-                return remappedKeyCode
-            }
+            remapNonStandardXboxBtController(event.scanCode)?.let { return it }
             // Handle Xbox button as MENU
             if (event.keyCode == KeyEvent.KEYCODE_MENU) {
                 return KeyEvent.KEYCODE_BUTTON_MODE
@@ -1227,7 +1223,7 @@ class ControllerHandler(
 
         // Handle missing hat axes
         if (context.hatXAxis == -1 && context.hatYAxis == -1 && event.keyCode == KeyEvent.KEYCODE_UNKNOWN) {
-            return remapDpadScanCodes(event.scanCode)
+            remapDpadScanCodes(event.scanCode)?.let { return it }
         }
 
         // Fixup keycode and handle special cases
@@ -1253,7 +1249,7 @@ class ControllerHandler(
     }
 
     // Helper function for remapping Nintendo Switch controller
-    private fun remapNintendoSwitchController(scanCode: Int): Int {
+    private fun remapNintendoSwitchController(scanCode: Int): Int? {
         return when (scanCode) {
             0x130 -> KeyEvent.KEYCODE_BUTTON_A
             0x131 -> KeyEvent.KEYCODE_BUTTON_B
@@ -1268,11 +1264,11 @@ class ControllerHandler(
             0x13A -> KeyEvent.KEYCODE_BUTTON_THUMBL
             0x13B -> KeyEvent.KEYCODE_BUTTON_THUMBR
             0x13D -> KeyEvent.KEYCODE_BUTTON_MODE
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
-    private fun remapScufEnvisionController(scanCode: Int): Int {
+    private fun remapScufEnvisionController(scanCode: Int): Int? {
         return when (scanCode) {
             304 -> KeyEvent.KEYCODE_BUTTON_A
             305 -> KeyEvent.KEYCODE_BUTTON_B
@@ -1285,32 +1281,32 @@ class ControllerHandler(
             312 -> KeyEvent.KEYCODE_BUTTON_THUMBL
             313 -> KeyEvent.KEYCODE_BUTTON_THUMBR
             314 -> KeyEvent.KEYCODE_BUTTON_MODE
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
     // Helper function for remapping ASUS Kunai controller
-    private fun remapAsusKunaiController(scanCode: Int): Int {
+    private fun remapAsusKunaiController(scanCode: Int): Int? {
         return when (scanCode) {
             264, 266 -> KeyEvent.KEYCODE_BUTTON_START
             265, 267 -> KeyEvent.KEYCODE_BUTTON_SELECT
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
     // Helper function for remapping Linux gamepad face buttons
-    private fun remapLinuxGamepadFaceButtons(scanCode: Int): Int {
+    private fun remapLinuxGamepadFaceButtons(scanCode: Int): Int? {
         return when (scanCode) {
             304 -> KeyEvent.KEYCODE_BUTTON_A
             305 -> KeyEvent.KEYCODE_BUTTON_B
             307 -> KeyEvent.KEYCODE_BUTTON_Y
             308 -> KeyEvent.KEYCODE_BUTTON_X
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
     // Helper function for remapping non standard DualShock 4 clickpad
-    private fun remapNonStandardDualShock4(scanCode: Int): Int {
+    private fun remapNonStandardDualShock4(scanCode: Int): Int? {
         return when (scanCode) {
             304 -> KeyEvent.KEYCODE_BUTTON_X
             305 -> KeyEvent.KEYCODE_BUTTON_A
@@ -1318,26 +1314,27 @@ class ControllerHandler(
             307 -> KeyEvent.KEYCODE_BUTTON_Y
             308 -> KeyEvent.KEYCODE_BUTTON_L1
             309 -> KeyEvent.KEYCODE_BUTTON_R1
+            310, 311 -> REMAP_CONSUME // Digital L2/R2 handled via analog triggers
             312 -> KeyEvent.KEYCODE_BUTTON_SELECT
             313 -> KeyEvent.KEYCODE_BUTTON_START
             314 -> KeyEvent.KEYCODE_BUTTON_THUMBL
             315 -> KeyEvent.KEYCODE_BUTTON_THUMBR
             316 -> KeyEvent.KEYCODE_BUTTON_MODE
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
     // Helper function for remapping Serval controller
-    private fun remapServalController(scanCode: Int): Int {
+    private fun remapServalController(scanCode: Int): Int? {
         return when (scanCode) {
             314 -> KeyEvent.KEYCODE_BUTTON_SELECT
             315 -> KeyEvent.KEYCODE_BUTTON_START
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
     // Helper function for remapping non standard Xbox Bluetooth controllers
-    private fun remapNonStandardXboxBtController(scanCode: Int): Int {
+    private fun remapNonStandardXboxBtController(scanCode: Int): Int? {
         return when (scanCode) {
             306 -> KeyEvent.KEYCODE_BUTTON_X
             307 -> KeyEvent.KEYCODE_BUTTON_Y
@@ -1348,18 +1345,18 @@ class ControllerHandler(
             312 -> KeyEvent.KEYCODE_BUTTON_THUMBL
             313 -> KeyEvent.KEYCODE_BUTTON_THUMBR
             139 -> KeyEvent.KEYCODE_BUTTON_MODE
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
     // Helper function for remapping DPAD scan codes
-    private fun remapDpadScanCodes(scanCode: Int): Int {
+    private fun remapDpadScanCodes(scanCode: Int): Int? {
         return when (scanCode) {
             704 -> KeyEvent.KEYCODE_DPAD_LEFT
             705 -> KeyEvent.KEYCODE_DPAD_RIGHT
             706 -> KeyEvent.KEYCODE_DPAD_UP
             707 -> KeyEvent.KEYCODE_DPAD_DOWN
-            else -> REMAP_CONSUME
+            else -> null
         }
     }
 
@@ -1935,9 +1932,7 @@ class ControllerHandler(
 
         // We may decide to rumble the device for player 1
         if (controllerNumber.toInt() == 0) {
-            if (!foundMatchingDevice && prefConfig.onscreenController && !prefConfig.onlyL3R3 && prefConfig.vibrateOsc) {
-                rumbleSingleVibrator(deviceVibrator, lowFreqMotor, highFreqMotor)
-            } else if (foundMatchingDevice && !vibrated && prefConfig.vibrateFallbackToDevice) {
+            if (foundMatchingDevice && !vibrated && prefConfig.vibrateFallbackToDevice) {
                 // We found a device to vibrate but it didn't have rumble support. The user
                 // has requested us to vibrate the device in this case.
                 val lowFreqMotorAdjusted = min(
@@ -2242,17 +2237,15 @@ class ControllerHandler(
     fun handleButtonUp(event: KeyEvent): Boolean {
 
         val context = getContextForEvent(event) ?: return true
-        var keyCode = handleRemapping(context, event)
+        val keyCode = handleRemapping(context, event)
 
         if (keyCode < 0) {
             return keyCode == REMAP_CONSUME
         }
 
-        if (prefConfig.flipFaceButtons) {
-            keyCode = handleFlipFaceButtons(keyCode)
+        if (!handleButtonUpKeys(keyCode, context, event)) {
+            return false
         }
-
-        handleButtonUpKeys(keyCode, context, event)
         handleEmulationButtonUp(context)
 
         sendControllerInputPacket(context)
@@ -2485,15 +2478,14 @@ class ControllerHandler(
     fun handleButtonDown(event: KeyEvent): Boolean {
 
         val context = getContextForEvent(event) ?: return true
-        var keyCode = handleRemapping(context, event)
+        val keyCode = handleRemapping(context, event)
         if (keyCode < 0) {
             return keyCode == REMAP_CONSUME
         }
-        if (prefConfig.flipFaceButtons) {
-            keyCode = handleFlipFaceButtons(keyCode)
-        }
 
-        handleButtonDownKeys(keyCode, context, event)
+        if (!handleButtonDownKeys(keyCode, context, event)) {
+            return false
+        }
         handleButtonDownComboKeys(context, event)
 
         // We don't need to send repeat key down events, but the platform
@@ -3394,10 +3386,6 @@ class ControllerHandler(
                         mask = (mask.toInt() or (1 shl count++).toShort().toInt()).toShort()
                     }
                 }
-            }
-            if (config.onscreenController) {
-                info("Counting OSC gamepad")
-                mask = (mask.toInt() or 1).toShort()
             }
             info("Enumerated $count gamepads")
             return mask
