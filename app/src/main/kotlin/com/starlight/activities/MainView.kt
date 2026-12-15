@@ -342,6 +342,7 @@ class MainView : AppCompatActivity() {
                                 },
                                 onDismissRequest = {
                                     viewModel.setTvAlertDialog(false)
+                                    viewModel.setIsQuitting(false)
                                 },
                                 onNeutralRequest = {},
                                 dismiss = getString(R.string.cancel),
