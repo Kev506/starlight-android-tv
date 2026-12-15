@@ -1425,30 +1425,6 @@ class GameScreenHelper(
                         }
                     }
                 }
-                if (event.pointerCount == 1 && event.actionIndex == 0) {
-                    val contactButton = when (event.getToolType(0)) {
-                        MotionEvent.TOOL_TYPE_STYLUS -> BUTTON_LEFT
-                        MotionEvent.TOOL_TYPE_ERASER -> BUTTON_RIGHT
-                        else -> null
-                    }
-                    if (contactButton != null) {
-                        when (event.actionMasked) {
-                            MotionEvent.ACTION_DOWN -> {
-                                lastAbsTouchDownTime = event.eventTime
-                                lastAbsTouchDownX = event.getX(0)
-                                lastAbsTouchDownY = event.getY(0)
-                                conn?.sendMouseButtonDown(contactButton)
-                            }
-
-                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                                lastAbsTouchUpTime = event.eventTime
-                                lastAbsTouchUpX = event.getX(0)
-                                lastAbsTouchUpY = event.getY(0)
-                                conn?.sendMouseButtonUp(contactButton)
-                            }
-                        }
-                    }
-                }
                 lastButtonState = buttonState
             }
 
