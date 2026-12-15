@@ -120,7 +120,7 @@ class ShortcutHelper(private val activity: AppCompatActivity) {
 
         return applicationScope.launch(Dispatchers.Main) {
             if (viewModel.isStopped.value == true) {
-                ServerHelper.isAppRunning = false
+                viewModel.setAppRunning(false)
                 ServerHelper.doQuit(
                     activity, computer!!, app!!,
                     managerBinder!!, quitJob(app), viewModel
@@ -133,6 +133,8 @@ class ShortcutHelper(private val activity: AppCompatActivity) {
                         viewModel.setScreenState("MainScreen")
                         viewModel.navController.value?.popBackStack()
                     }
+                } else {
+                    activity.finish()
                 }
             }
         }

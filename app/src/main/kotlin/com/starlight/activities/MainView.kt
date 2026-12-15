@@ -97,6 +97,7 @@ import com.starlight.utils.quitGameJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -151,7 +152,6 @@ class MainView : AppCompatActivity() {
             val isMainView by viewModel.isMainView.observeAsState(false)
             val showProgressLoader by viewModel.showProgressDialog.observeAsState(false)
             val isQuitting by viewModel.isQuitting.observeAsState(false)
-            val isAppRunning by viewModel.isAppRunning.observeAsState(false)
             val showDialog by viewModel.tvOpenAlertDialog.observeAsState(false)
             val isRequired by viewModel.isCancelRequired.observeAsState(false)
             val message by viewModel.dialogMessage.observeAsState("")
@@ -315,8 +315,20 @@ class MainView : AppCompatActivity() {
                                     if (isQuitting) {
                                         viewModel.setIsQuitting(false)
                                         viewModel.setTvAlertDialog(false)
-                                        ServerHelper.isAppRunning = isAppRunning
                                         coroutineScope.launch {
+                                            val nvApp =
+                                                PreferenceKeys.getParcelable(
+                                                    key = stringPreferencesKey("App"),
+                                                    default = null,
+                                                    context = this@MainView
+                                                )
+
+                                            withContext(Dispatchers.Main) {
+                                                if (nvApp != null) {
+                                                    viewModel.setCachedAppName(nvApp.appName)
+                                                }
+                                            }
+
                                             ServerHelper.doQuit(
                                                 parent = this@MainView,
                                                 computer = tvHelper?.hostComputer!!,
@@ -326,17 +338,10 @@ class MainView : AppCompatActivity() {
                                                 viewModel = viewModel
                                             )
                                         }
-                                    } else {
-                                        viewModel.setTvAlertDialog(false)
-                                        finish()
                                     }
                                 },
                                 onDismissRequest = {
                                     viewModel.setTvAlertDialog(false)
-                                    if (isQuitting) {
-                                        viewModel.setIsQuitting(false)
-                                        finish()
-                                    }
                                 },
                                 onNeutralRequest = {},
                                 dismiss = getString(R.string.cancel),

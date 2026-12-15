@@ -45,7 +45,6 @@ import com.starlight.utils.Constants.DEFAULT_ENABLE_HDR
 import com.starlight.utils.Constants.DEFAULT_ENABLE_PERF_OVERLAY
 import com.starlight.utils.Constants.DEFAULT_ENABLE_PIP
 import com.starlight.utils.Constants.DEFAULT_FINGERPRINT_PREF
-import com.starlight.utils.Constants.DEFAULT_FLIP_FACE_BUTTONS
 import com.starlight.utils.Constants.DEFAULT_FPS
 import com.starlight.utils.Constants.DEFAULT_FRAME_PACING
 import com.starlight.utils.Constants.DEFAULT_FULL_RANGE
@@ -67,12 +66,10 @@ import com.starlight.utils.Constants.DEFAULT_REMAP_DPAD_CENTER_TO_SPACE
 import com.starlight.utils.Constants.DEFAULT_RENDERER_PREF
 import com.starlight.utils.Constants.DEFAULT_RESOLUTION
 import com.starlight.utils.Constants.DEFAULT_STRETCH
-import com.starlight.utils.Constants.DEFAULT_TOUCHSCREEN_TRACKPAD
 import com.starlight.utils.Constants.DEFAULT_UNLOCK_FPS
 import com.starlight.utils.Constants.DEFAULT_USB_DRIVER
 import com.starlight.utils.Constants.DEFAULT_VIBRATE_FALLBACK
 import com.starlight.utils.Constants.DEFAULT_VIBRATE_FALLBACK_STRENGTH
-import com.starlight.utils.Constants.DEFAULT_VIBRATE_OSC
 import com.starlight.utils.Constants.DEFAULT_VIDEO_FORMAT
 import com.starlight.utils.Constants.DEFAULT_VIDEO_SR
 import com.starlight.utils.Constants.DISABLE_TOASTS_PREF_STRING
@@ -83,7 +80,6 @@ import com.starlight.utils.Constants.ENABLE_PIP_PREF_STRING
 import com.starlight.utils.Constants.FAVORITES_DEFAULT_PREF
 import com.starlight.utils.Constants.FAVORITES_PREF
 import com.starlight.utils.Constants.FINGERPRINT_PREF
-import com.starlight.utils.Constants.FLIP_FACE_BUTTONS_PREF_STRING
 import com.starlight.utils.Constants.FPS_PREF_STRING
 import com.starlight.utils.Constants.FRAME_PACING_BALANCED
 import com.starlight.utils.Constants.FRAME_PACING_CAP_FPS
@@ -106,10 +102,6 @@ import com.starlight.utils.Constants.MOUSE_EMULATION_STRING
 import com.starlight.utils.Constants.MOUSE_NAV_BUTTONS_STRING
 import com.starlight.utils.Constants.MULTI_CONTROLLER_PREF_STRING
 import com.starlight.utils.Constants.NVIDIA_MANUFACTURER
-import com.starlight.utils.Constants.ONLY_L3_R3_DEFAULT
-import com.starlight.utils.Constants.ONLY_L3_R3_PREF_STRING
-import com.starlight.utils.Constants.ONSCREEN_CONTROLLER_DEFAULT
-import com.starlight.utils.Constants.ONSCREEN_CONTROLLER_PREF_STRING
 import com.starlight.utils.Constants.OSC_OPACITY_PREF_STRING
 import com.starlight.utils.Constants.PREF_KEY_CRASH_COUNT
 import com.starlight.utils.Constants.PREF_KEY_LAST_NOTIFIED_CRASH_COUNT
@@ -124,12 +116,10 @@ import com.starlight.utils.Constants.STATS_PREF_STRING
 import com.starlight.utils.Constants.STRETCH_PREF_STRING
 import com.starlight.utils.Constants.SUN_FAVORITES_DEFAULT_PREF
 import com.starlight.utils.Constants.SUN_FAVORITES_PREF
-import com.starlight.utils.Constants.TOUCHSCREEN_TRACKPAD_PREF_STRING
 import com.starlight.utils.Constants.UNLOCK_FPS_STRING
 import com.starlight.utils.Constants.USB_DRIVER_PREF_SRING
 import com.starlight.utils.Constants.VIBRATE_FALLBACK_PREF_STRING
 import com.starlight.utils.Constants.VIBRATE_FALLBACK_STRENGTH_PREF_STRING
-import com.starlight.utils.Constants.VIBRATE_OSC_PREF_STRING
 import com.starlight.utils.Constants.VIDEO_FORMAT_PREF_STRING
 import com.starlight.utils.Constants.VIDEO_SELECTED_POSITION
 import com.starlight.utils.Constants.VIDEO_SR_STRING
@@ -177,9 +167,6 @@ data class DataStoreConfiguration(
     val enableHdr: Boolean = DEFAULT_ENABLE_HDR,
     val multiController: Boolean = DEFAULT_MULTI_CONTROLLER,
     val usbDriver: Boolean = DEFAULT_USB_DRIVER,
-    val flipFaceButtons: Boolean = DEFAULT_FLIP_FACE_BUTTONS,
-    val onscreenController: Boolean = ONSCREEN_CONTROLLER_DEFAULT,
-    val onlyL3R3: Boolean = ONLY_L3_R3_DEFAULT,
     val enablePip: Boolean = DEFAULT_ENABLE_PIP,
     val enablePerfOverlay: Boolean = DEFAULT_ENABLE_PERF_OVERLAY,
     val enableLatencyToast: Boolean = DEFAULT_LATENCY_TOAST,
@@ -195,7 +182,6 @@ data class DataStoreConfiguration(
     val mouseNavButtons: Boolean = DEFAULT_MOUSE_NAV_BUTTONS,
     val remapDpadCenterToSpace: Boolean = DEFAULT_REMAP_DPAD_CENTER_TO_SPACE,
     val unlockFps: Boolean = DEFAULT_UNLOCK_FPS,
-    val vibrateOsc: Boolean = DEFAULT_VIBRATE_OSC,
     val vibrateFallbackToDevice: Boolean = DEFAULT_VIBRATE_FALLBACK,
     val statsEnabled: Boolean = STATS_ENABLED,
     val databaseEnabled: Boolean = DEFAULT_DATABASE_ENABLED,
@@ -205,7 +191,6 @@ data class DataStoreConfiguration(
     val fingerprint: String = DEFAULT_FINGERPRINT_PREF,
     val header: Boolean = DEFAULT_HEADER_PREF,
     val vibrateFallbackToDeviceStrength: Int = DEFAULT_VIBRATE_FALLBACK_STRENGTH,
-    val touchscreenTrackpad: Boolean = DEFAULT_TOUCHSCREEN_TRACKPAD,
     val framePacing: Int = FRAME_PACING_MIN_LATENCY,
     val framePacingString: String = DEFAULT_FRAME_PACING,
     val width: Int = 1920,
@@ -269,9 +254,6 @@ object PreferenceKeys {
             multiController = this[booleanPreferencesKey(MULTI_CONTROLLER_PREF_STRING)]
                 ?: DEFAULT_MULTI_CONTROLLER,
             usbDriver = this[booleanPreferencesKey(USB_DRIVER_PREF_SRING)] ?: DEFAULT_USB_DRIVER,
-            flipFaceButtons = this[booleanPreferencesKey(FLIP_FACE_BUTTONS_PREF_STRING)]
-                ?: DEFAULT_FLIP_FACE_BUTTONS,
-            onlyL3R3 = this[booleanPreferencesKey(ONLY_L3_R3_PREF_STRING)] ?: ONLY_L3_R3_DEFAULT,
             enablePip = this[booleanPreferencesKey(ENABLE_PIP_PREF_STRING)] ?: DEFAULT_ENABLE_PIP,
             enablePerfOverlay = this[booleanPreferencesKey(ENABLE_PERF_OVERLAY_STRING)]
                 ?: DEFAULT_ENABLE_PERF_OVERLAY,
@@ -281,8 +263,6 @@ object PreferenceKeys {
                 ?: DEFAULT_MOUSE_NAV_BUTTONS,
             remapDpadCenterToSpace = this[booleanPreferencesKey(REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING)]
                 ?: DEFAULT_REMAP_DPAD_CENTER_TO_SPACE,
-            vibrateOsc = this[booleanPreferencesKey(VIBRATE_OSC_PREF_STRING)]
-                ?: DEFAULT_VIBRATE_OSC,
             vibrateFallbackToDevice = this[booleanPreferencesKey(VIBRATE_FALLBACK_PREF_STRING)]
                 ?: DEFAULT_VIBRATE_FALLBACK,
             statsEnabled = this[booleanPreferencesKey(STATS_PREF_STRING)] ?: STATS_ENABLED,
@@ -312,8 +292,6 @@ object PreferenceKeys {
             gamepadMotionSensorsFallbackToDevice = this[booleanPreferencesKey(
                 GAMEPAD_MOTION_FALLBACK_PREF_STRING
             )] ?: DEFAULT_GAMEPAD_MOTION_FALLBACK,
-            touchscreenTrackpad = this[booleanPreferencesKey(TOUCHSCREEN_TRACKPAD_PREF_STRING)]
-                ?: DEFAULT_TOUCHSCREEN_TRACKPAD,
             absoluteMouseMode = this[booleanPreferencesKey(ABSOLUTE_MOUSE_MODE_PREF_STRING)]
                 ?: DEFAULT_ABSOLUTE_MOUSE_MODE,
             enableAudioFx = this[booleanPreferencesKey(ENABLE_AUDIO_FX_PREF_STRING)]
@@ -327,8 +305,6 @@ object PreferenceKeys {
             mlDownloaded = this[booleanPreferencesKey(ML_DOWNLOADED)] ?: DEFAULT_ML_DOWNLOADED,
             enableLatencyToast = this[booleanPreferencesKey(LATENCY_TOAST_PREF_STRING)]
                 ?: DEFAULT_LATENCY_TOAST,
-            onscreenController = this[booleanPreferencesKey(ONSCREEN_CONTROLLER_PREF_STRING)]
-                ?: ONSCREEN_CONTROLLER_DEFAULT,
             vibrateFallbackToDeviceStrength = this[intPreferencesKey(
                 VIBRATE_FALLBACK_STRENGTH_PREF_STRING
             )] ?: DEFAULT_VIBRATE_FALLBACK_STRENGTH,

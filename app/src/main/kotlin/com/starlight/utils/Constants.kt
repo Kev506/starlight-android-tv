@@ -59,13 +59,10 @@ object Constants {
     const val ACTION_MULTIPLE = KeyEvent.ACTION_MULTIPLE
 
     const val CR_STABLE_FRAMES_TO_RESET = 60
-    const val REFERENCE_HORIZ_RES = 1280
-    const val REFERENCE_VERT_RES = 720
     const val STYLUS_DOWN_DEAD_ZONE_DELAY = 100
     const val STYLUS_DOWN_DEAD_ZONE_RADIUS = 20
     const val STYLUS_UP_DEAD_ZONE_DELAY = 150
     const val STYLUS_UP_DEAD_ZONE_RADIUS = 50
-    const val THREE_FINGER_TAP_THRESHOLD = 300
     const val SAMSUNG_DEX_MOUSE_SOURCE = 12290
 
     const val HEADER_PREF = "headerWritten"
@@ -97,8 +94,6 @@ object Constants {
     const val OSC_OPACITY_PREF_STRING = "seekbar_osc_opacity"
     const val MULTI_CONTROLLER_PREF_STRING = "checkbox_multi_controller"
     const val USB_DRIVER_PREF_SRING = "checkbox_usb_driver"
-    const val ONSCREEN_CONTROLLER_PREF_STRING = "checkbox_show_onscreen_controls"
-    const val ONLY_L3_R3_PREF_STRING = "checkbox_only_show_L3R3"
     const val ENABLE_HDR_PREF_STRING = "hdr_switch"
     const val DEFAULT_ENABLE_HDR = false
     const val ENABLE_PIP_PREF_STRING = "checkbox_enable_pip"
@@ -107,10 +102,7 @@ object Constants {
     const val MOUSE_EMULATION_STRING = "checkbox_mouse_emulation"
     const val MOUSE_NAV_BUTTONS_STRING = "checkbox_mouse_nav_buttons"
     const val REMAP_DPAD_CENTER_TO_SPACE_PREF_STRING = "checkbox_remap_dpad_center_to_space"
-    const val VIBRATE_OSC_PREF_STRING = "checkbox_vibrate_osc"
     const val VIBRATE_FALLBACK_PREF_STRING = "checkbox_vibrate_fallback"
-    const val FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons"
-    const val TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad"
     const val LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast"
     const val ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode"
     const val ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx"
@@ -151,8 +143,6 @@ object Constants {
     const val DEFAULT_HOST_AUDIO = false
     const val DEFAULT_MULTI_CONTROLLER = true
     const val DEFAULT_USB_DRIVER = true
-    const val ONSCREEN_CONTROLLER_DEFAULT = false
-    const val ONLY_L3_R3_DEFAULT = false
     const val DEFAULT_ENABLE_PIP = false
     const val DEFAULT_ENABLE_PERF_OVERLAY = false
     const val DEFAULT_BIND_ALL_USB = false
@@ -161,10 +151,7 @@ object Constants {
     const val DEFAULT_REMAP_DPAD_CENTER_TO_SPACE = false
     const val DEFAULT_UNLOCK_FPS = false
     const val STATS_ENABLED = false
-    const val DEFAULT_VIBRATE_OSC = true
     const val DEFAULT_VIBRATE_FALLBACK = false
-    const val DEFAULT_FLIP_FACE_BUTTONS = false
-    const val DEFAULT_TOUCHSCREEN_TRACKPAD = true
     const val DEFAULT_LATENCY_TOAST = false
     const val DEFAULT_ABSOLUTE_MOUSE_MODE = false
     const val DEFAULT_ENABLE_AUDIO_FX = false
@@ -228,22 +215,11 @@ object Constants {
     const val ML_TEST_RESULT_INCONCLUSIVE = -0x1
     const val SS_KBE_FLAG_NON_NORMALIZED: Byte = 0x01
     const val LI_ERR_UNSUPPORTED = -5501
-    const val LI_TOUCH_EVENT_HOVER: Byte = 0x00
-    const val LI_TOUCH_EVENT_UNKNOWN: Byte = -1
     const val LI_TOUCH_EVENT_DOWN: Byte = 0x01
     const val LI_TOUCH_EVENT_UP: Byte = 0x02
     const val LI_TOUCH_EVENT_MOVE: Byte = 0x03
     const val LI_TOUCH_EVENT_CANCEL: Byte = 0x04
-    const val LI_TOUCH_EVENT_BUTTON_ONLY: Byte = 0x05
-    const val LI_TOUCH_EVENT_HOVER_LEAVE: Byte = 0x06
     const val LI_TOUCH_EVENT_CANCEL_ALL: Byte = 0x07
-    const val LI_TOOL_TYPE_UNKNOWN: Byte = 0x00
-    const val LI_TOOL_TYPE_PEN: Byte = 0x01
-    const val LI_TOOL_TYPE_ERASER: Byte = 0x02
-    const val LI_PEN_BUTTON_PRIMARY: Byte = 0x01
-    const val LI_PEN_BUTTON_SECONDARY: Byte = 0x02
-    const val LI_TILT_UNKNOWN = 0xFF.toByte()
-    const val LI_ROT_UNKNOWN = 0xFFFF.toShort()
     const val LI_CTYPE_UNKNOWN: Byte = 0x00
     const val LI_CTYPE_XBOX: Byte = 0x01
     const val LI_CTYPE_PS: Byte = 0x02
@@ -335,92 +311,6 @@ object Constants {
     const val XB360W_IFACE_PROTOCOL = 129
     const val XB1_IFACE_SUBCLASS = 71
     const val XB1_IFACE_PROTOCOL = 208
-
-    // Absolute touch constants
-    const val SCROLL_SPEED_FACTOR = 3
-    const val LONG_PRESS_TIME_THRESHOLD = 650
-    const val LONG_PRESS_DISTANCE_THRESHOLD = 30
-    const val DOUBLE_TAP_TIME_THRESHOLD = 250
-    const val DOUBLE_TAP_DISTANCE_THRESHOLD = 60
-    const val TOUCH_DOWN_DEAD_ZONE_TIME_THRESHOLD = 100
-    const val TOUCH_DOWN_DEAD_ZONE_DISTANCE_THRESHOLD = 20
-
-    const val TAP_MOVEMENT_THRESHOLD = 20
-    const val TAP_DISTANCE_THRESHOLD = 25
-    const val TAP_TIME_THRESHOLD = 250
-    const val DRAG_TIME_THRESHOLD = 650
-    const val ABSCROLL_SPEED_FACTOR = 5
-
-    // ANALOG STICK
-    const val TIME0UT_DOUBLE_CLICK: Long = 350
-    const val TIMEOUT_DEADZONE: Long = 150
-
-    // DIGITAL BUTTON
-    const val LONG_CLICK_TIMEOUT = 3000L
-
-    // DIGITAL PAD
-    const val DIGITAL_PAD_DIRECTION_NO_DIRECTION = 0
-    const val DIGITAL_PAD_DIRECTION_LEFT = 1
-    const val DIGITAL_PAD_DIRECTION_UP = 2
-    const val DIGITAL_PAD_DIRECTION_RIGHT = 4
-    const val DIGITAL_PAD_DIRECTION_DOWN = 8
-    const val DPAD_MARGIN = 5
-
-    // LEFT ANALOG STICK
-    const val MAX_ANALOG_VALUE = 0x7FFE
-    const val LS_CLICK_FLAG = LS_CLICK
-
-    // RIGHT ANALOG STICK
-    const val RS_CLICK_FLAG = RS_CLICK
-
-    // LEFT TRIGGER / RIGHT TRIGGER
-    const val CLICK_BYTE = 0xFF.toByte()
-    const val RELEASE_BYTE = 0x00.toByte()
-
-    // VIRTUAL CONTROLLER
-    const val PRINT_DEBUG_INFORMATION = false
-    const val DEFAULT_PERCENT = 100f
-    const val DEFAULT_SCREEN_HEIGHT = 72
-    const val TRIGGER_L_BASE_X = 1
-    const val TRIGGER_R_BASE_X = 92
-    const val TRIGGER_DISTANCE = 23
-    const val TRIGGER_BASE_Y = 31
-    const val TRIGGER_WIDTH = 12
-    const val TRIGGER_HEIGHT = 9
-
-    // Face buttons are defined based on the Y button (button number 9)
-    const val BUTTON_BASE_X = 106
-    const val BUTTON_BASE_Y = 1
-    const val BUTTON_SIZE = 10
-    const val DPAD_BASE_X = 4
-    const val DPAD_BASE_Y = 41
-    const val DPAD_SIZE = 30
-    const val ANALOG_L_BASE_X = 6
-    const val ANALOG_L_BASE_Y = 4
-    const val ANALOG_R_BASE_X = 98
-    const val ANALOG_R_BASE_Y = 42
-    const val ANALOG_SIZE = 26
-    const val L3_R3_BASE_Y = 60
-    const val START_X = 83
-    const val BACK_X = 34
-    const val START_BACK_Y = 64
-    const val START_BACK_WIDTH = 12
-    const val START_BACK_HEIGHT = 7
-    const val EID_DPAD = 1
-    const val EID_LT = 2
-    const val EID_RT = 3
-    const val EID_LB = 4
-    const val EID_RB = 5
-    const val EID_A = 6
-    const val EID_B = 7
-    const val EID_X = 8
-    const val EID_Y = 9
-    const val EID_BACK = 10
-    const val EID_START = 11
-    const val EID_LS = 12
-    const val EID_RS = 13
-    const val EID_LSB = 14
-    const val EID_RSB = 15
 
     // KEYBOARD TRANSLATOR
     const val KEY_PREFIX = 0x80.toShort()

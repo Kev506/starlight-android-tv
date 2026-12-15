@@ -1,0 +1,6 @@
+- Removed all non functional functions and their relevant classes.
+- ControllerHandler.kt - Fixed shouldUseMotionSensors operator precedence (with @RequiresApi(Build.VERSION_CODES.S)).
+- ControllerHandler.kt - Removed the unconditional DualShock axis override, integrated the RX/RY trigger fallback into handleTriggerAxes in proper priority order, and null-guarded trigger ranges in handleHatAxes.
+- ControllerHandler.kt - Updated button remapping helpers to return null instead of REMAP_CONSUME for unmapped buttons so normal button handling runs, and respected the return values of handleButtonDownKeys / handleButtonUpKeys.
+- ControllerHandler.kt - Fixed vibrator initialization to properly distinguish quad, dual, and single vibrators.
+- Fixed bug in TvHomeHelper.kt where quitting a current running app failed to load the new app details.
