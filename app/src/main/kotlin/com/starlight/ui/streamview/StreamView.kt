@@ -41,11 +41,7 @@ class StreamView @JvmOverloads constructor(
     }
 
     override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_MENU && !ControllerHandler.isGameControllerDevice(event.device)) {
-            return false
-        }
-
-        return inputCallbacks?.let {
+        return !(keyCode == KeyEvent.KEYCODE_MENU && !ControllerHandler.isGameControllerDevice(event.device)) && inputCallbacks?.let {
             when (event.action) {
                 KeyEvent.ACTION_DOWN -> it.handleKeyDown(event)
                 KeyEvent.ACTION_UP -> it.handleKeyUp(event)
