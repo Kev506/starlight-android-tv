@@ -158,6 +158,8 @@ class GameScreenHelper(
     View.OnKeyListener {
 
     private var lastButtonState = 0
+    private val forwardedKeys = mutableMapOf<Pair<Int, Int>, Pair<Short, Byte>>()
+    private val forwardedMouseButtons = mutableSetOf<Byte>()
     private var suppressPipRefCount = 0
     var desiredRefreshRate = 0f
     private var lastAbsTouchUpTime: Long = 0
@@ -227,6 +229,33 @@ class GameScreenHelper(
     // Open the floating in-stream menu when Back is pressed
     fun openQuickSettings() {
         viewModel.setShowInStreamSettings(true)
+    }
+
+    fun releaseStreamInput() {
+        forwardedKeys.values.forEach { (key, flags) ->
+            conn?.sendKeyboardInput(key, KEY_UP, 0, flags)
+        }
+        forwardedKeys.clear()
+        forwardedMouseButtons.forEach { conn?.sendMouseButtonUp(it) }
+        forwardedMouseButtons.clear()
+        lastButtonState = 0
+        modifierFlags = 0
+        waitingForAllModifiersUp = false
+        specialKeyCode = KeyEvent.KEYCODE_UNKNOWN
+        remappedSelectKeyCodes.clear()
+        controllerHandler?.releaseStreamInput()
+    }
+
+    private fun sendMouseButtonDown(button: Byte) {
+        conn?.let {
+            it.sendMouseButtonDown(button)
+            forwardedMouseButtons.add(button)
+        }
+    }
+
+    private fun sendMouseButtonUp(button: Byte) {
+        conn?.sendMouseButtonUp(button)
+        forwardedMouseButtons.remove(button)
     }
 
     fun getUnbufferedSources(): Int {
@@ -1197,7 +1226,7 @@ class GameScreenHelper(
         ) {
 
             if (!dataStoreConfiguration.mouseNavButtons) {
-                conn?.sendMouseButtonDown(BUTTON_RIGHT)
+                sendMouseButtonDown(BUTTON_RIGHT)
             }
 
             return true
@@ -1236,13 +1265,14 @@ class GameScreenHelper(
             if (event.repeatCount > 0) {
                 return true
             }
-            conn?.sendKeyboardInput(
-                translated, KEY_DOWN, getModifierState(event),
-                if (keyboardTranslator?.isKeyTranslatable(
-                        remappedKeyCode, event.deviceId
-                    ) == true
-                ) 0 else SS_KBE_FLAG_NON_NORMALIZED
-            )
+            val flags: Byte = if (keyboardTranslator?.isKeyTranslatable(
+                    remappedKeyCode, event.deviceId
+                ) == true
+            ) 0 else SS_KBE_FLAG_NON_NORMALIZED
+            conn?.let {
+                it.sendKeyboardInput(translated, KEY_DOWN, getModifierState(event), flags)
+                forwardedKeys[event.deviceId to event.keyCode] = translated to flags
+            }
         }
         return true
     }
@@ -1264,7 +1294,7 @@ class GameScreenHelper(
             event.keyCode == KeyEvent.KEYCODE_BACK
         ) {
             if (!dataStoreConfiguration.mouseNavButtons) {
-                conn?.sendMouseButtonUp(BUTTON_RIGHT)
+                sendMouseButtonUp(BUTTON_RIGHT)
             }
             return true
         }
@@ -1297,6 +1327,7 @@ class GameScreenHelper(
                     ) == true
                 ) 0 else SS_KBE_FLAG_NON_NORMALIZED
             )
+            forwardedKeys.remove(event.deviceId to event.keyCode)
         }
         return true
     }
@@ -1412,42 +1443,42 @@ class GameScreenHelper(
                 }
                 if (changedButtons and MotionEvent.BUTTON_PRIMARY != 0) {
                     if (buttonState and MotionEvent.BUTTON_PRIMARY != 0) {
-                        conn?.sendMouseButtonDown(BUTTON_LEFT)
+                        sendMouseButtonDown(BUTTON_LEFT)
                     } else {
-                        conn?.sendMouseButtonUp(BUTTON_LEFT)
+                        sendMouseButtonUp(BUTTON_LEFT)
                     }
                 }
 
                 // Mouse secondary or stylus primary is right click (stylus down is left click)
                 if (changedButtons and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_STYLUS_PRIMARY) != 0) {
                     if (buttonState and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_STYLUS_PRIMARY) != 0) {
-                        conn?.sendMouseButtonDown(BUTTON_RIGHT)
+                        sendMouseButtonDown(BUTTON_RIGHT)
                     } else {
-                        conn?.sendMouseButtonUp(BUTTON_RIGHT)
+                        sendMouseButtonUp(BUTTON_RIGHT)
                     }
                 }
 
                 // Mouse tertiary or stylus secondary is middle click
                 if (changedButtons and (MotionEvent.BUTTON_TERTIARY or MotionEvent.BUTTON_STYLUS_SECONDARY) != 0) {
                     if (buttonState and (MotionEvent.BUTTON_TERTIARY or MotionEvent.BUTTON_STYLUS_SECONDARY) != 0) {
-                        conn?.sendMouseButtonDown(BUTTON_MIDDLE)
+                        sendMouseButtonDown(BUTTON_MIDDLE)
                     } else {
-                        conn?.sendMouseButtonUp(BUTTON_MIDDLE)
+                        sendMouseButtonUp(BUTTON_MIDDLE)
                     }
                 }
                 if (dataStoreConfiguration.mouseNavButtons) {
                     if (changedButtons and MotionEvent.BUTTON_BACK != 0) {
                         if (buttonState and MotionEvent.BUTTON_BACK != 0) {
-                            conn?.sendMouseButtonDown(BUTTON_X1)
+                            sendMouseButtonDown(BUTTON_X1)
                         } else {
-                            conn?.sendMouseButtonUp(BUTTON_X1)
+                            sendMouseButtonUp(BUTTON_X1)
                         }
                     }
                     if (changedButtons and MotionEvent.BUTTON_FORWARD != 0) {
                         if (buttonState and MotionEvent.BUTTON_FORWARD != 0) {
-                            conn?.sendMouseButtonDown(BUTTON_X2)
+                            sendMouseButtonDown(BUTTON_X2)
                         } else {
-                            conn?.sendMouseButtonUp(BUTTON_X2)
+                            sendMouseButtonUp(BUTTON_X2)
                         }
                     }
                 }
@@ -1463,14 +1494,14 @@ class GameScreenHelper(
                                 lastAbsTouchDownTime = event.eventTime
                                 lastAbsTouchDownX = event.getX(0)
                                 lastAbsTouchDownY = event.getY(0)
-                                conn?.sendMouseButtonDown(contactButton)
+                                sendMouseButtonDown(contactButton)
                             }
 
                             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                                 lastAbsTouchUpTime = event.eventTime
                                 lastAbsTouchUpX = event.getX(0)
                                 lastAbsTouchUpY = event.getY(0)
-                                conn?.sendMouseButtonUp(contactButton)
+                                sendMouseButtonUp(contactButton)
                             }
                         }
                     }

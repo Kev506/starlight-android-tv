@@ -274,6 +274,36 @@ class ControllerHandler(
         }
     }
 
+    @Synchronized
+    fun releaseStreamInput() {
+        val controllerNumbers = mutableSetOf<Short>()
+        fun clearContext(context: GenericControllerContext) {
+            if (context.isAssignedControllerNumber) {
+                controllerNumbers.add(context.controllerNumber)
+            }
+            handleMouseEmulation(context, 0)
+            context.inputMap = 0
+            context.leftTrigger = 0
+            context.rightTrigger = 0
+            context.leftStickX = 0
+            context.leftStickY = 0
+            context.rightStickX = 0
+            context.rightStickY = 0
+            if (context is InputDeviceContext) {
+                context.emulatingButtonFlags = 0
+                context.isPendingExit = false
+                context.isPendingQuickSettings = false
+                context.selectHeldAlone = false
+            }
+        }
+        clearContext(defaultContext)
+        inputDeviceContexts.forEach { _, context -> context?.let { clearContext(it) } }
+        usbDeviceContexts.forEach { _, context -> clearContext(context) }
+        controllerNumbers.forEach { number ->
+            conn.sendControllerInput(number, activeControllerMask(), 0, 0, 0, 0, 0, 0, 0)
+        }
+    }
+
     // Disable sensors for all controllers
     fun disableSensors() {
         inputDeviceContexts.forEach { _, deviceContext ->
@@ -2819,11 +2849,13 @@ class ControllerHandler(
         sendControllerInputPacket(defaultContext)
     }
 
+    @Synchronized
     override fun reportControllerState(
         controllerId: Int, buttonFlags: Int,
         leftStickX: Float, leftStickY: Float, rightStickX: Float, rightStickY: Float,
         leftTriggers: Float, rightTriggers: Float
     ) {
+        if (isInputSuspended()) return
         val context = usbDeviceContexts[controllerId] ?: return
 
         // Handle Left Stick
@@ -2858,6 +2890,7 @@ class ControllerHandler(
         }
     }
 
+    @Synchronized
     override fun deviceRemoved(controller: Controller?) {
         val context = usbDeviceContexts[controller!!.controllerId]
         if (context != null) {
@@ -2868,6 +2901,7 @@ class ControllerHandler(
         }
     }
 
+    @Synchronized
     override fun deviceAdded(controller: Controller?) {
         if (stopped) {
             return
@@ -2918,6 +2952,10 @@ class ControllerHandler(
             if (isMouseEmulationActive) {
                 mainJob = applicationScope.launch(Dispatchers.Main) {
                     while (isActive) {
+                        if (isInputSuspended()) {
+                            delay(mouseEmulationReportPeriod.toLong().milliseconds)
+                            continue
+                        }
                         // Send mouse events from analog sticks
                         when (prefConfig.analogStickForScrolling) {
                             AnalogStickForScrolling.RIGHT -> {

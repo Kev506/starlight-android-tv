@@ -164,6 +164,7 @@ fun GameScreen(
         LaunchedEffect(showInStreamSettings) {
             if (showInStreamSettings) {
                 wasQuickSettingsOpen = true
+                gameStreamHelper.releaseStreamInput()
                 gameStreamHelper.setInputGrabState(false)
             } else if (wasQuickSettingsOpen) {
                 wasQuickSettingsOpen = false
