@@ -2579,8 +2579,10 @@ class ControllerHandler(
                 context.inputMap = context.inputMap or BACK
                 context.emulatingButtonFlags = context.emulatingButtonFlags or EMULATING_SELECT
             }
-            if ((context.emulatingButtonFlags and EMULATING_SELECT != 0) &&
-                context.inputMap == BACK or RB
+            if ((context.emulatingButtonFlags and EMULATING_SELECT != 0 &&
+                    context.inputMap == (BACK or RB)) ||
+                (context.emulatingButtonFlags and EMULATING_SPECIAL != 0 &&
+                    context.inputMap == (START_SELECT or LB))
             ) {
                 context.isPendingQuickSettings = true
             }
