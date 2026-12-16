@@ -151,6 +151,7 @@ fun GameScreen(
         val view = LocalView.current
         val streamFocusRequester = remember { FocusRequester() }
         var wasQuickSettingsOpen by remember { mutableStateOf(false) }
+        var wasInputGrabbed by remember { mutableStateOf(false) }
 
         LaunchedEffect(currentConfig) {
             gameStreamHelper.updateConfiguration(currentConfig)
@@ -164,12 +165,13 @@ fun GameScreen(
         LaunchedEffect(showInStreamSettings) {
             if (showInStreamSettings) {
                 wasQuickSettingsOpen = true
+                wasInputGrabbed = gameStreamHelper.grabbedInput
                 gameStreamHelper.releaseStreamInput()
                 gameStreamHelper.setInputGrabState(false)
             } else if (wasQuickSettingsOpen) {
                 wasQuickSettingsOpen = false
                 streamFocusRequester.requestFocus()
-                if (gameStreamHelper.connected) {
+                if (gameStreamHelper.connected && wasInputGrabbed) {
                     gameStreamHelper.setInputGrabState(true)
                 }
             }
