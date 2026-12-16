@@ -936,6 +936,10 @@ class GameScreenHelper(
     fun updateConfiguration(newConfig: DataStoreConfiguration) {
         val stretchChanged = dataStoreConfiguration.stretchVideo != newConfig.stretchVideo
         dataStoreConfiguration = newConfig
+        if (newConfig.disableWarnings) {
+            viewModel.setNotificationOverlay(false)
+            viewModel.setNotificationText("")
+        }
         controllerHandler?.updateConfiguration(newConfig)
         decoderRenderer?.updateConfiguration(newConfig)
         if (stretchChanged) {
