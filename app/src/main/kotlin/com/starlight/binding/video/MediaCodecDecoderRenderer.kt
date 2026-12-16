@@ -82,13 +82,17 @@ import kotlin.math.min
 @Suppress("unused")
 class MediaCodecDecoderRenderer(
 
-    private val activity: AppCompatActivity, private val prefs: DataStoreConfiguration,
+    private val activity: AppCompatActivity, private var prefs: DataStoreConfiguration,
     private val crashListener: CrashListener,
     private val consecutiveCrashCount: Int, meteredData: Boolean, requestedHdr:
     Boolean, private val glRenderer: String,
     private val perfListener: PerfOverlayListener,
     private val viewModel: MainViewModel
 ) : VideoDecoderRenderer, Choreographer.FrameCallback {
+
+    fun updateConfiguration(newConfig: DataStoreConfiguration) {
+        prefs = newConfig
+    }
 
     private val avcDecoder: MediaCodecInfo?
     private val hevcDecoder: MediaCodecInfo?

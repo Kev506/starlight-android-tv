@@ -105,6 +105,7 @@ import com.starlight.utils.Constants.PLAY
 import com.starlight.utils.Constants.RB
 import com.starlight.utils.Constants.RIGHT
 import com.starlight.utils.Constants.RS_CLICK
+import com.starlight.utils.Constants.SELECT_DOWN_TIME_QUICK_SETTINGS_MS
 import com.starlight.utils.Constants.START_DOWN_TIME_MOUSE_MODE_MS
 import com.starlight.utils.Constants.START_SELECT
 import com.starlight.utils.Constants.TOUCHPAD
@@ -138,7 +139,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class ControllerHandler(
     private val activityContext: AppCompatActivity, private val conn: NvConnection,
     private val gestures: GameGestures,
-    private val prefConfig: DataStoreConfiguration
+    private var prefConfig: DataStoreConfiguration,
+    private val onOpenQuickSettings: (() -> Unit)? = null
 ) : InputDeviceListener, UsbDriverListener {
 
     // Initialize background job and thread for battery updates
@@ -148,7 +150,7 @@ class ControllerHandler(
     private val inputVector = Vector2d()
     private val inputDeviceContexts = SparseArray<InputDeviceContext?>()
     private val usbDeviceContexts = SparseArray<UsbDeviceContext>()
-    private val stickDeadzone: Double
+    private var stickDeadzone: Double
     private val defaultContext = InputDeviceContext()
     private var deviceVibratorManager: VibratorManager? = null
 
@@ -231,6 +233,22 @@ class ControllerHandler(
         sceManager.stop()
 
         backgroundDispatcher.close()
+    }
+
+    // Update live-applicable controller settings while streaming
+    fun updateConfiguration(newConfig: DataStoreConfiguration) {
+        prefConfig = newConfig
+        val deadzonePercentage = maxOf(newConfig.deadzonePercentage, 1)
+        stickDeadzone = deadzonePercentage.toDouble() / 100.0
+        val deadzoneRadius = stickDeadzone.toFloat()
+        defaultContext.leftStickDeadzoneRadius = deadzoneRadius
+        defaultContext.rightStickDeadzoneRadius = deadzoneRadius
+        inputDeviceContexts.forEach { _, deviceContext ->
+            deviceContext?.let {
+                it.leftStickDeadzoneRadius = deadzoneRadius
+                it.rightStickDeadzoneRadius = deadzoneRadius
+            }
+        }
     }
 
     // Disable sensors for all controllers
@@ -2252,6 +2270,11 @@ class ControllerHandler(
         if (context.isPendingExit && context.inputMap == 0) {
             // All buttons from the quit combo are lifted. Finish the activity now.
             activityContext.finish()
+        } else if (context.isPendingQuickSettings && context.inputMap == 0) {
+            context.isPendingQuickSettings = false
+            activityContext.runOnUiThread {
+                onOpenQuickSettings?.invoke()
+            }
         }
         return true
     }
@@ -2308,7 +2331,8 @@ class ControllerHandler(
                 // Sometimes we'll get a spurious key up event on controller disconnect.
                 // Make sure it's real by checking that the key is actually down before taking
                 // any action.
-                if (context.inputMap and PLAY != 0 && event.eventTime - context.startDownTime > START_DOWN_TIME_MOUSE_MODE_MS &&
+                if (!context.isPendingQuickSettings &&
+                    context.inputMap and PLAY != 0 && event.eventTime - context.startDownTime > START_DOWN_TIME_MOUSE_MODE_MS &&
                     prefConfig.mouseEmulation
                 ) {
                     context.toggleMouseEmulation()
@@ -2316,8 +2340,17 @@ class ControllerHandler(
                 context.inputMap = context.inputMap and PLAY.inv()
             }
 
-            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_SELECT -> context.inputMap =
-                context.inputMap and BACK.inv()
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_SELECT -> {
+                if (context.selectHeldAlone &&
+                    !context.isPendingExit &&
+                    context.inputMap == BACK &&
+                    event.eventTime - context.selectDownTime > SELECT_DOWN_TIME_QUICK_SETTINGS_MS
+                ) {
+                    context.isPendingQuickSettings = true
+                }
+                context.selectHeldAlone = false
+                context.inputMap = context.inputMap and BACK.inv()
+            }
 
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 if (context.isHatXAxisUsed) {
@@ -2500,12 +2533,20 @@ class ControllerHandler(
         context: InputDeviceContext,
         event: KeyEvent
     ) {
+        if (context.inputMap != BACK) {
+            context.selectHeldAlone = false
+        }
+
         // Start+Back+LB+RB is the quit combo
         if (context.inputMap == BACK or PLAY or
             LB or RB
         ) {
             // Wait for the combo to lift and then finish the activity
             context.isPendingExit = true
+            context.isPendingQuickSettings = false
+        } else if (context.inputMap == PLAY or LB or RB) {
+            // Start+LB+RB opens the in-stream quick settings overlay
+            context.isPendingQuickSettings = true
         }
 
         // Start+LB acts like select for controllers with one button
@@ -2515,6 +2556,11 @@ class ControllerHandler(
                     context.inputMap and (PLAY or LB).inv()
                 context.inputMap = context.inputMap or BACK
                 context.emulatingButtonFlags = context.emulatingButtonFlags or EMULATING_SELECT
+            }
+            if ((context.emulatingButtonFlags and EMULATING_SELECT != 0) &&
+                context.inputMap == BACK or RB
+            ) {
+                context.isPendingQuickSettings = true
             }
         } else if (context.needsClickpadEmulation) {
             // Select+LB acts like the clickpad when we're faking a PS4 controller for motion support
@@ -2569,6 +2615,10 @@ class ControllerHandler(
 
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_SELECT -> {
                 context.hasSelect = true
+                if (event.repeatCount == 0) {
+                    context.selectDownTime = event.eventTime
+                    context.selectHeldAlone = (context.inputMap == 0)
+                }
                 context.inputMap = context.inputMap or BACK
             }
 
@@ -2922,6 +2972,7 @@ class ControllerHandler(
         var ignoreBack = false
         var hasJoystickAxes = false
         var isPendingExit = false
+        var isPendingQuickSettings = false
         var isDualShockStandaloneTouchpad = false
         var emulatingButtonFlags = 0
         var hasSelect = false
@@ -2943,6 +2994,8 @@ class ControllerHandler(
         var lastLbUpTime: Long = 0
         var lastRbUpTime: Long = 0
         var startDownTime: Long = 0
+        var selectDownTime: Long = 0
+        var selectHeldAlone = false
 
         // Battery state update job
         private fun batteryStateUpdate() {

@@ -425,4 +425,8 @@
     <string name="clear_translations_title">明確な翻訳</string>
     <string name="old_translation">古い翻訳モデルが削除されました</string>
     <string name="confirm">わかりました</string>
+    <string name="resume">再開する</string>
+    <string name="quick_settings_title">クイック設定</string>
+    <string name="quick_settings_category_display">表示とオーバーレイ</string>
+    <string name="quick_settings_hint">変更は即座に適用されます。• 戻るボタンを押して閉じます。</string>
 </resources>

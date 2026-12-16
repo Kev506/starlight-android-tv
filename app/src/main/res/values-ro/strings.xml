@@ -425,4 +425,8 @@ Utilizarea software-ului pentru desktop la distanță poate provoca, de asemenea
     <string name="clear_translations_title">Traduceri clare</string>
     <string name="old_translation">Modelul vechi de traducere a fost șters</string>
     <string name="confirm">Bine</string>
+    <string name="resume">Relua</string>
+    <string name="quick_settings_title">Setări rapide</string>
+    <string name="quick_settings_category_display">Afișaj și suprapuneri</string>
+    <string name="quick_settings_hint">Modificările se aplică imediat • Apăsați Înapoi pentru a închide</string>
 </resources>

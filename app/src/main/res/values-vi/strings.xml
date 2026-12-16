@@ -425,4 +425,8 @@ Sử dụng phần mềm máy tính từ xa cũng có thể gây ra lỗi này. 
     <string name="clear_translations_title">Bản dịch rõ ràng</string>
     <string name="old_translation">Mô hình dịch cũ đã bị xóa</string>
     <string name="confirm">ĐƯỢC RỒI</string>
+    <string name="resume">Bản tóm tắt</string>
+    <string name="quick_settings_title">Cài đặt nhanh</string>
+    <string name="quick_settings_category_display"><![CDATA[Màn hình & Lớp phủ]]></string>
+    <string name="quick_settings_hint">Các thay đổi có hiệu lực ngay lập tức • Nhấn Quay lại để đóng</string>
 </resources>

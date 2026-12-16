@@ -424,4 +424,8 @@
     <string name="clear_translations_title">Σαφείς Μεταφράσεις</string>
     <string name="old_translation">Το παλιό μοντέλο μετάφρασης διαγράφηκε</string>
     <string name="confirm">ΕΝΤΑΞΕΙ</string>
+    <string name="resume">Περίληψη</string>
+    <string name="quick_settings_title">Γρήγορες ρυθμίσεις</string>
+    <string name="quick_settings_category_display"><![CDATA[Εμφάνιση & Επικαλύψεις]]></string>
+    <string name="quick_settings_hint">Οι αλλαγές ισχύουν αμέσως • Πατήστε Πίσω για κλείσιμο</string>
 </resources>

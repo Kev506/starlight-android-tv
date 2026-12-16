@@ -257,6 +257,10 @@ class MainViewModel : ViewModel() {
     val statsRequired: LiveData<Boolean>
         field = MutableLiveData(false)
 
+    // LiveData for in-stream quick settings overlay
+    val showInStreamSettings: LiveData<Boolean>
+        field = MutableLiveData(false)
+
     // LiveData for notification overlay
     val notificationOverlay: LiveData<Boolean>
         field = MutableLiveData(false)
@@ -579,10 +583,6 @@ class MainViewModel : ViewModel() {
         confirmButtonText.value = text
     }
 
-    fun setNeutralButtonLabel(text: String) {
-        neutralButtonText.value = text
-    }
-
     fun setIsCancelRequired(value: Boolean) {
         isCancelRequired.value = value
     }
@@ -797,6 +797,10 @@ class MainViewModel : ViewModel() {
 
     fun setShowDialog(value: Boolean) {
         showDialog.value = value
+    }
+
+    fun setShowInStreamSettings(value: Boolean) {
+        showInStreamSettings.value = value
     }
 
 }

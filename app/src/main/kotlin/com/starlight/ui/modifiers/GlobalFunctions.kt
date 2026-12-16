@@ -33,6 +33,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import com.starlight.R
 import com.starlight.activities.MainView
+import com.starlight.binding.input.ControllerHandler
 import com.starlight.models.MainViewModel
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.ui.helpers.GameScreenHelper
@@ -818,7 +819,9 @@ fun Modifier.handleGameBackEvent(
         KeyEventType.KeyDown -> {
             when (event.nativeKeyEvent.keyCode) {
                 KeyEvent.KEYCODE_BACK -> {
-                    parent.handleExitConfirmationCallback()
+                    if (event.nativeKeyEvent.repeatCount == 0) {
+                        parent.openQuickSettings()
+                    }
                     return@onKeyEvent true
                 }
             }
@@ -827,18 +830,33 @@ fun Modifier.handleGameBackEvent(
     false
 }
 
-// Extension function to handle remote key event for stats overlay
+// Extension function to handle remote key events for stats overlay & quick settings
 fun Modifier.onRemoteKey(
     viewModel: MainViewModel,
     perfOverlay: Boolean,
     prefConfig: DataStoreConfiguration
 ): Modifier = this.onPreviewKeyEvent { event ->
+    val keyCode = event.nativeKeyEvent.keyCode
+
+    val isRemoteMenu = keyCode == KeyEvent.KEYCODE_MENU &&
+        !ControllerHandler.isGameControllerDevice(event.nativeKeyEvent.device)
+    val isQuickSettingsKey = keyCode == KeyEvent.KEYCODE_SETTINGS ||
+        keyCode == KeyEvent.KEYCODE_PROG_YELLOW ||
+        isRemoteMenu
+
+    if (isQuickSettingsKey) {
+        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+            val currentlyOpen = viewModel.showInStreamSettings.value == true
+            viewModel.setShowInStreamSettings(!currentlyOpen)
+        }
+        return@onPreviewKeyEvent true
+    }
 
     if (prefConfig.enablePerfOverlay) {
         return@onPreviewKeyEvent false
     }
 
-    val isStatsKey = when (event.nativeKeyEvent.keyCode) {
+    val isStatsKey = when (keyCode) {
         KeyEvent.KEYCODE_PROG_BLUE -> true
         else -> false
     }

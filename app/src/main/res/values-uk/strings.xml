@@ -423,4 +423,8 @@
     <string name="clear_translations_title">Очистити переклади</string>
     <string name="old_translation">Стару модель перекладу видалено</string>
     <string name="confirm">Гаразд</string>
+    <string name="resume">Резюме</string>
+    <string name="quick_settings_title">Швидкі налаштування</string>
+    <string name="quick_settings_category_display">Дисплей та накладання</string>
+    <string name="quick_settings_hint">Зміни застосовуються негайно • Натисніть «Назад», щоб закрити</string>
 </resources>

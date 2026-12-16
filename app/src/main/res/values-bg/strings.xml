@@ -423,4 +423,8 @@
     <string name="clear_translations_title">Ясни преводи</string>
     <string name="old_translation">Старият модел на превод е изтрит</string>
     <string name="confirm">Добре</string>
+    <string name="resume">Автобиография</string>
+    <string name="quick_settings_title">Бързи настройки</string>
+    <string name="quick_settings_category_display">Дисплей и наслагвания</string>
+    <string name="quick_settings_hint">Промените се прилагат незабавно • Натиснете „Назад“, за да затворите</string>
 </resources>

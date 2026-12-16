@@ -425,4 +425,8 @@ El uso de software de escritorio remoto también puede provocar este error. Inte
     <string name="clear_translations_title">Traducciones claras</string>
     <string name="old_translation">Modelo de traducción antiguo eliminado</string>
     <string name="confirm">DE ACUERDO</string>
+    <string name="resume">Reanudar</string>
+    <string name="quick_settings_title">Configuración rápida</string>
+    <string name="quick_settings_category_display">Visualización y superposiciones</string>
+    <string name="quick_settings_hint">Los cambios se aplican inmediatamente • Pulse Atrás para cerrar</string>
 </resources>

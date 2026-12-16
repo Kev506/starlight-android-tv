@@ -423,4 +423,8 @@ Tuto chybu může způsobit také použití softwaru pro vzdálenou plochu. Zkus
     <string name="clear_translations_title">Jasné překlady</string>
     <string name="old_translation">Starý překladový model smazán</string>
     <string name="confirm">OK</string>
+    <string name="resume">Resumé</string>
+    <string name="quick_settings_title">Rychlé nastavení</string>
+    <string name="quick_settings_category_display">Zobrazení a překryvy</string>
+    <string name="quick_settings_hint">Změny se projeví okamžitě • Stisknutím tlačítka Zpět zavřete</string>
 </resources>

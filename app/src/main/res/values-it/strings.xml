@@ -425,4 +425,8 @@ Anche l\'utilizzo del software desktop remoto può causare questo errore. Prova 
     <string name="clear_translations_title">Traduzioni chiare</string>
     <string name="old_translation">Vecchio modello di traduzione eliminato</string>
     <string name="confirm">OK</string>
+    <string name="resume">Riprendere</string>
+    <string name="quick_settings_title">Impostazioni rapide</string>
+    <string name="quick_settings_category_display">Visualizzazione e sovrapposizioni</string>
+    <string name="quick_settings_hint">Le modifiche vengono applicate immediatamente • Premi Indietro per chiudere</string>
 </resources>

@@ -425,4 +425,8 @@
     <string name="clear_translations_title">清晰翻譯</string>
     <string name="old_translation">舊翻譯模型已刪除</string>
     <string name="confirm">好的</string>
+    <string name="resume">恢復</string>
+    <string name="quick_settings_title">快速設定</string>
+    <string name="quick_settings_category_display">顯示與疊加</string>
+    <string name="quick_settings_hint">變更立即生效 • 按下「返回」關閉</string>
 </resources>
