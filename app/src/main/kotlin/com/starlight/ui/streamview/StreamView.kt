@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.SurfaceView
+import com.starlight.binding.input.ControllerHandler
 
 class StreamView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0, defStyleRes: Int = 0
@@ -40,6 +41,10 @@ class StreamView @JvmOverloads constructor(
     }
 
     override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_MENU && !ControllerHandler.isGameControllerDevice(event.device)) {
+            return false
+        }
+
         return inputCallbacks?.let {
             when (event.action) {
                 KeyEvent.ACTION_DOWN -> it.handleKeyDown(event)
