@@ -232,7 +232,7 @@ class GameScreenHelper(
     }
 
     fun releaseStreamInput() {
-        forwardedKeys.values.forEach { (key, flags) ->
+        forwardedKeys.values.forEach { [key, flags] ->
             conn?.sendKeyboardInput(key, KEY_UP, 0, flags)
         }
         forwardedKeys.clear()
