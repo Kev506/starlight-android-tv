@@ -140,6 +140,7 @@ class ControllerHandler(
     private val activityContext: AppCompatActivity, private val conn: NvConnection,
     private val gestures: GameGestures,
     private var prefConfig: DataStoreConfiguration,
+    private val isInputSuspended: () -> Boolean,
     private val onOpenQuickSettings: (() -> Unit)? = null
 ) : InputDeviceListener, UsbDriverListener {
 
@@ -994,6 +995,10 @@ class ControllerHandler(
 
     // Helper function to send the controller input packet
     private fun sendControllerInputPacket(originalContext: GenericControllerContext) {
+        if (isInputSuspended()) {
+            return
+        }
+
         assignControllerNumberIfNecessary(originalContext)
 
         val controllerNumber = originalContext.controllerNumber

@@ -382,7 +382,8 @@ class GameScreenHelper(
             activity,
             conn!!,
             this,
-            dataStoreConfiguration
+            dataStoreConfiguration,
+            { viewModel.showInStreamSettings.value == true }
         ) {
             viewModel.setShowInStreamSettings(true)
         }
