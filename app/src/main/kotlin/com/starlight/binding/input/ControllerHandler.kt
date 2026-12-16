@@ -267,6 +267,10 @@ class ControllerHandler(
                 it.rightStickDeadzoneRadius = deadzoneRadius
             }
         }
+        usbDeviceContexts.forEach { _, deviceContext ->
+            deviceContext.leftStickDeadzoneRadius = deadzoneRadius
+            deviceContext.rightStickDeadzoneRadius = deadzoneRadius
+        }
     }
 
     // Disable sensors for all controllers
