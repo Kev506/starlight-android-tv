@@ -238,6 +238,24 @@ class ControllerHandler(
     // Update live-applicable controller settings while streaming
     fun updateConfiguration(newConfig: DataStoreConfiguration) {
         prefConfig = newConfig
+        if (!newConfig.mouseEmulation) {
+            val deactivatedContexts = mutableListOf<GenericControllerContext>()
+            fun deactivateMouseEmulation(context: GenericControllerContext) {
+                if (context.isMouseEmulationActive) {
+                    context.isMouseEmulationActive = false
+                    context.mainJob?.cancel()
+                    context.mainJob = null
+                    handleMouseEmulation(context, 0)
+                    deactivatedContexts.add(context)
+                }
+            }
+            deactivateMouseEmulation(defaultContext)
+            inputDeviceContexts.forEach { _, context ->
+                context?.let { deactivateMouseEmulation(it) }
+            }
+            usbDeviceContexts.forEach { _, context -> deactivateMouseEmulation(context) }
+            deactivatedContexts.forEach { sendControllerInputPacket(it) }
+        }
         val deadzonePercentage = maxOf(newConfig.deadzonePercentage, 1)
         stickDeadzone = deadzonePercentage.toDouble() / 100.0
         val deadzoneRadius = stickDeadzone.toFloat()
