@@ -423,4 +423,8 @@ Korzystanie z oprogramowania do zdalnego pulpitu może również powodować ten 
     <string name="clear_translations_title">Przejrzyste tłumaczenia</string>
     <string name="old_translation">Stary model tłumaczenia został usunięty</string>
     <string name="confirm">OK</string>
+    <string name="resume">Wznawiać</string>
+    <string name="quick_settings_title">Szybkie ustawienia</string>
+    <string name="quick_settings_category_display">Wyświetlacz i nakładki</string>
+    <string name="quick_settings_hint">Zmiany obowiązują natychmiast • Naciśnij Wstecz, aby zamknąć</string>
 </resources>

@@ -423,4 +423,8 @@ Användning av fjärrskrivbordsprogram kan också orsaka detta fel. Testa att st
     <string name="clear_translations_title">Tydliga översättningar</string>
     <string name="old_translation">Gammal översättningsmodell borttagen</string>
     <string name="confirm">OK</string>
+    <string name="resume">Resume</string>
+    <string name="quick_settings_title">Snabbinställningar</string>
+    <string name="quick_settings_category_display">Display och överlägg</string>
+    <string name="quick_settings_hint">Ändringarna gäller omedelbart • Tryck på Tillbaka för att stänga</string>
 </resources>

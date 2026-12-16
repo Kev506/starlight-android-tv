@@ -242,6 +242,7 @@ object Constants {
     const val LI_BATTERY_PERCENTAGE_UNKNOWN = 0xFF.toByte()
     const val MAXIMUM_BUMPER_UP_DELAY_MS = 100
     const val START_DOWN_TIME_MOUSE_MODE_MS = 750
+    const val SELECT_DOWN_TIME_QUICK_SETTINGS_MS = 750
     const val EMULATING_SPECIAL = 0x1
     const val EMULATING_SELECT = 0x2
     const val EMULATING_TOUCHPAD = 0x4

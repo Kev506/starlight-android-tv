@@ -423,4 +423,8 @@ Uzak masaüstü yazılımının kullanılması da bu hataya neden olabilir. Maki
     <string name="clear_translations_title">Açık Çeviriler</string>
     <string name="old_translation">Eski çeviri modeli silindi</string>
     <string name="confirm">TAMAM</string>
+    <string name="resume">Sürdürmek</string>
+    <string name="quick_settings_title">Hızlı Ayarlar</string>
+    <string name="quick_settings_category_display">Ekran ve Katmanlar</string>
+    <string name="quick_settings_hint">Değişiklikler hemen uygulanır • Kapatmak için Geri düğmesine basın</string>
 </resources>

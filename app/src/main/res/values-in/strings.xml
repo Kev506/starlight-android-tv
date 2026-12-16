@@ -424,4 +424,8 @@ Menggunakan perangkat lunak desktop jarak jauh juga dapat menyebabkan kesalahan 
     <string name="clear_translations_title">Terjemahan Jelas</string>
     <string name="old_translation">Model terjemahan lama telah dihapus.</string>
     <string name="confirm">OKE</string>
+    <string name="resume">Melanjutkan</string>
+    <string name="quick_settings_title">Pengaturan Cepat</string>
+    <string name="quick_settings_category_display"><![CDATA[Tampilan & Hamparan]]></string>
+    <string name="quick_settings_hint">Perubahan berlaku segera • Tekan Kembali untuk menutup</string>
 </resources>

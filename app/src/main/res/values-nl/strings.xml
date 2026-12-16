@@ -425,4 +425,8 @@ Het gebruik van externe desktopsoftware kan deze fout ook veroorzaken. Probeer u
     <string name="clear_translations_title">Duidelijke vertalingen</string>
     <string name="old_translation">Oud vertaalmodel verwijderd</string>
     <string name="confirm">OK</string>
+    <string name="resume">Cv</string>
+    <string name="quick_settings_title">Snelinstellingen</string>
+    <string name="quick_settings_category_display">Weergave en overlays</string>
+    <string name="quick_settings_hint">Wijzigingen worden direct toegepast • Druk op Terug om te sluiten</string>
 </resources>

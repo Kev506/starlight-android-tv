@@ -428,4 +428,8 @@
     <string name="clear_translations_title">Clear Translations</string>
     <string name="old_translation">Old translation model deleted</string>
     <string name="confirm">OK</string>
+    <string name="resume">Resume</string>
+    <string name="quick_settings_title">Quick Settings</string>
+    <string name="quick_settings_category_display">Display &amp; Overlays</string>
+    <string name="quick_settings_hint">Changes apply immediately • Press Back to close</string>
 </resources>

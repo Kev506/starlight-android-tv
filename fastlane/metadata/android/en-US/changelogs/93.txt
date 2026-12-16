@@ -1,0 +1,6 @@
+- Added on screen quick settings overlay to the streaming session.
+- Move quit dialog to the new quick settings overlay.
+- Updated GlobalFunctions.kt to allow yellow button on TV remote to open quick settings overlay.
+- updated ControllerHandler.kt to allow for long press select/view to display the quick settings overlay.
+- Gamepd Start + LB + RB combo remains active in ControllerHandler.kt to display quick settings overlay.
+- Updated translations.

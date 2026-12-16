@@ -425,4 +425,8 @@ A távoli asztali szoftver használata is okozhatja ezt a hibát. Próbálja új
     <string name="clear_translations_title">Tiszta fordítások</string>
     <string name="old_translation">Régi fordítási modell törölve</string>
     <string name="confirm">RENDBEN</string>
+    <string name="resume">Önéletrajz</string>
+    <string name="quick_settings_title">Gyorsbeállítások</string>
+    <string name="quick_settings_category_display">Kijelző és fedvények</string>
+    <string name="quick_settings_hint">A változtatások azonnal érvénybe lépnek • A bezáráshoz kattintson a Vissza gombra</string>
 </resources>

@@ -425,4 +425,8 @@ L\'utilisation d\'un logiciel de bureau à distance peut également provoquer ce
     <string name="clear_translations_title">Traductions claires</string>
     <string name="old_translation">Ancien modèle de traduction supprimé</string>
     <string name="confirm">D\'ACCORD</string>
+    <string name="resume">CV</string>
+    <string name="quick_settings_title">Paramètres rapides</string>
+    <string name="quick_settings_category_display">Affichage et superpositions</string>
+    <string name="quick_settings_hint">Les modifications s\'appliquent immédiatement • Appuyez sur Retour pour fermer</string>
 </resources>

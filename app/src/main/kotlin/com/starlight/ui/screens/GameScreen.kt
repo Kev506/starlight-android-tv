@@ -10,6 +10,11 @@ import android.view.ViewTreeObserver
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +29,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -58,6 +65,7 @@ import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvApp
 import com.starlight.preferences.PreferenceKeys
 import com.starlight.preferences.PreferenceKeys.dataStoreConfigFlow
+import com.starlight.ui.composables.InStreamSettingsOverlay
 import com.starlight.ui.dialogs.AlertDialog
 import com.starlight.ui.dialogs.ProgressDialog
 import com.starlight.ui.helpers.GameScreenHelper
@@ -135,16 +143,45 @@ fun GameScreen(
         val perfOverlayText by viewModel.perfOverlayText.observeAsState("")
         val noticeOverlay by viewModel.notificationOverlay.observeAsState(false)
         val noticeOverlayText by viewModel.notificationOverlayText.observeAsState("")
+        val showInStreamSettings by viewModel.showInStreamSettings.observeAsState(false)
         val navController by viewModel.navController.observeAsState()
         val coroutineScope = rememberCoroutineScope()
         val lifecycleOwner = LocalLifecycleOwner.current
         val tvHelper by viewModel.tvHelper.observeAsState()
         val view = LocalView.current
         val streamFocusRequester = remember { FocusRequester() }
+        var wasQuickSettingsOpen by remember { mutableStateOf(false) }
+        var wasInputGrabbed by remember { mutableStateOf(false) }
 
-        gameStreamHelper.dataStoreConfiguration = currentConfig
+        LaunchedEffect(currentConfig) {
+            gameStreamHelper.updateConfiguration(currentConfig)
+        }
 
-        viewModel.setPerfOverlay(currentConfig.enablePerfOverlay)
+        LaunchedEffect(currentConfig.enablePerfOverlay) {
+            viewModel.setPerfOverlay(currentConfig.enablePerfOverlay)
+            viewModel.setStatsRequired(currentConfig.enablePerfOverlay)
+        }
+
+        LaunchedEffect(showInStreamSettings) {
+            if (showInStreamSettings) {
+                wasQuickSettingsOpen = true
+                wasInputGrabbed = gameStreamHelper.grabbedInput
+                gameStreamHelper.releaseStreamInput()
+                gameStreamHelper.setInputGrabState(false)
+            } else if (wasQuickSettingsOpen) {
+                wasQuickSettingsOpen = false
+                streamFocusRequester.requestFocus()
+                if (gameStreamHelper.connected && wasInputGrabbed) {
+                    gameStreamHelper.setInputGrabState(true)
+                }
+            }
+        }
+
+        DisposableEffect(Unit) {
+            onDispose {
+                viewModel.setShowInStreamSettings(false)
+            }
+        }
 
         LaunchedEffect(key1 = lifecycleOwner) {
             streamFocusRequester.requestFocus()
@@ -482,6 +519,45 @@ fun GameScreen(
                                 .preferKeepClear()
                         )
                     }
+                }
+
+                AnimatedVisibility(
+                    visible = showInStreamSettings,
+                    enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+                    exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(top = 30.dp, end = 24.dp, bottom = 30.dp)
+                ) {
+                    InStreamSettingsOverlay(
+                        currentConfig = currentConfig,
+                        perfOverlayActive = perfOverlay,
+                        viewModel = viewModel,
+                        onDismiss = { viewModel.setShowInStreamSettings(false) },
+                        onPause = {
+                            viewModel.setShowInStreamSettings(false)
+                            shortcutHelper.addWatchNextShortcut(
+                                activity = activity,
+                                gameScreenHelper = gameStreamHelper,
+                                viewModel = viewModel,
+                                computer = viewModel.computer.value!!,
+                                app = app
+                            )
+                            coroutineScope.launch {
+                                PreferenceKeys.putParcelableObject(
+                                    key = stringPreferencesKey("App"),
+                                    nvApp = app,
+                                    context = context
+                                )
+                            }
+                        },
+                        onQuit = {
+                            viewModel.setShowInStreamSettings(false)
+                            coroutineScope.launch {
+                                gameStreamHelper.quitGame()
+                            }
+                        }
+                    )
                 }
             }
         }

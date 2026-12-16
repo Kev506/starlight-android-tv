@@ -158,6 +158,8 @@ class GameScreenHelper(
     View.OnKeyListener {
 
     private var lastButtonState = 0
+    private val forwardedKeys = mutableMapOf<Pair<Int, Int>, Pair<Short, Byte>>()
+    private val forwardedMouseButtons = mutableSetOf<Byte>()
     private var suppressPipRefCount = 0
     var desiredRefreshRate = 0f
     private var lastAbsTouchUpTime: Long = 0
@@ -224,23 +226,36 @@ class GameScreenHelper(
         viewModel.setApp(app)
     }
 
-    //Added dialog in case of inadvertent back press, the app can also be quit from this
-    fun handleExitConfirmationCallback() {
-        showExitConfirmationDialog()
+    // Open the floating in-stream menu when Back is pressed
+    fun openQuickSettings() {
+        viewModel.setShowInStreamSettings(true)
     }
 
-    // Added dialog in case of inadvertent back press, the app can also be quit from this
-    private fun showExitConfirmationDialog() {
-        viewModel.setDialogValue(true)
-        viewModel.setDialogMessage(activity.getString(R.string.do_you_want_to_quit_or_pause_this_application))
-        viewModel.setDialogTitle(activity.getString(R.string.confirm_quit))
-        viewModel.setDialogImage(R.drawable.baseline_motion_photos_paused_24)
-        viewModel.setCancelButtonLabel(activity.getString(R.string.cancel))
-        viewModel.setIsCancelRequired(true)
-        viewModel.setIsNeutralRequired(true)
-        viewModel.setNeutralButtonLabel(activity.getString(R.string.pause))
-        viewModel.setConfirmButtonLabel(activity.getString(R.string.quit))
-        viewModel.setIsQuitting(true)
+    fun releaseStreamInput() {
+        forwardedKeys.values.forEach { [key, flags] ->
+            conn?.sendKeyboardInput(key, KEY_UP, 0, flags)
+        }
+        forwardedKeys.clear()
+        forwardedMouseButtons.forEach { conn?.sendMouseButtonUp(it) }
+        forwardedMouseButtons.clear()
+        lastButtonState = 0
+        modifierFlags = 0
+        waitingForAllModifiersUp = false
+        specialKeyCode = KeyEvent.KEYCODE_UNKNOWN
+        remappedSelectKeyCodes.clear()
+        controllerHandler?.releaseStreamInput()
+    }
+
+    private fun sendMouseButtonDown(button: Byte) {
+        conn?.let {
+            it.sendMouseButtonDown(button)
+            forwardedMouseButtons.add(button)
+        }
+    }
+
+    private fun sendMouseButtonUp(button: Byte) {
+        conn?.sendMouseButtonUp(button)
+        forwardedMouseButtons.remove(button)
     }
 
     fun getUnbufferedSources(): Int {
@@ -392,7 +407,15 @@ class GameScreenHelper(
             AndroidCryptoProvider.getCryptoProvider(activity, null, null),
             serverCert
         )
-        controllerHandler = ControllerHandler(activity, conn!!, this, dataStoreConfiguration)
+        controllerHandler = ControllerHandler(
+            activity,
+            conn!!,
+            this,
+            dataStoreConfiguration,
+            { viewModel.showInStreamSettings.value == true }
+        ) {
+            viewModel.setShowInStreamSettings(true)
+        }
         keyboardTranslator = KeyboardTranslator()
 
         val inputManager = activity.getSystemService(INPUT_SERVICE) as InputManager
@@ -924,16 +947,7 @@ class GameScreenHelper(
 
         val displayRefreshRate = bestMode.toMode()!!.refreshRate
 
-        if (dataStoreConfiguration.stretchVideo) {
-            // Set the surface to the size of the video
-            streamView!!.holder.setFixedSize(
-                dataStoreConfiguration.width,
-                dataStoreConfiguration.height
-            )
-        } else {
-            // Set the surface to scale based on the aspect ratio of the stream
-            streamView!!.setDesiredAspectRatio(dataStoreConfiguration.width.toDouble() / dataStoreConfiguration.height.toDouble())
-        }
+        applyStretchVideo()
 
         // Set the desired refresh rate that will get passed into setFrameRate() later
         desiredRefreshRate = displayRefreshRate
@@ -947,6 +961,37 @@ class GameScreenHelper(
                 displayRefreshRate
             )
         }
+    }
+
+    fun updateConfiguration(newConfig: DataStoreConfiguration) {
+        val stretchChanged = dataStoreConfiguration.stretchVideo != newConfig.stretchVideo
+        dataStoreConfiguration = newConfig
+        if (newConfig.disableWarnings) {
+            viewModel.setNotificationOverlay(false)
+            viewModel.setNotificationText("")
+        }
+        controllerHandler?.updateConfiguration(newConfig)
+        decoderRenderer?.updateConfiguration(newConfig)
+        if (stretchChanged) {
+            applyStretchVideo()
+        }
+    }
+
+    fun applyStretchVideo() {
+        val view = streamView ?: return
+        if (dataStoreConfiguration.stretchVideo) {
+            view.setDesiredAspectRatio(0.0)
+            view.holder.setFixedSize(
+                dataStoreConfiguration.width,
+                dataStoreConfiguration.height
+            )
+        } else {
+            view.holder.setSizeFromLayout()
+            view.setDesiredAspectRatio(
+                dataStoreConfiguration.width.toDouble() / dataStoreConfiguration.height.toDouble()
+            )
+        }
+        view.requestLayout()
     }
 
     // Helper function to build the latency message
@@ -1164,6 +1209,9 @@ class GameScreenHelper(
     }
 
     override fun handleKeyDown(event: KeyEvent): Boolean {
+        if (viewModel.showInStreamSettings.value == true) {
+            return false
+        }
 
         // Pass-through virtual navigation keys
         if (event.flags and KeyEvent.FLAG_VIRTUAL_HARD_KEY != 0) {
@@ -1178,7 +1226,7 @@ class GameScreenHelper(
         ) {
 
             if (!dataStoreConfiguration.mouseNavButtons) {
-                conn?.sendMouseButtonDown(BUTTON_RIGHT)
+                sendMouseButtonDown(BUTTON_RIGHT)
             }
 
             return true
@@ -1217,18 +1265,22 @@ class GameScreenHelper(
             if (event.repeatCount > 0) {
                 return true
             }
-            conn?.sendKeyboardInput(
-                translated, KEY_DOWN, getModifierState(event),
-                if (keyboardTranslator?.isKeyTranslatable(
-                        remappedKeyCode, event.deviceId
-                    ) == true
-                ) 0 else SS_KBE_FLAG_NON_NORMALIZED
-            )
+            val flags: Byte = if (keyboardTranslator?.isKeyTranslatable(
+                    remappedKeyCode, event.deviceId
+                ) == true
+            ) 0 else SS_KBE_FLAG_NON_NORMALIZED
+            conn?.let {
+                it.sendKeyboardInput(translated, KEY_DOWN, getModifierState(event), flags)
+                forwardedKeys[event.deviceId to event.keyCode] = translated to flags
+            }
         }
         return true
     }
 
     override fun handleKeyUp(event: KeyEvent): Boolean {
+        if (viewModel.showInStreamSettings.value == true) {
+            return false
+        }
 
         // Pass-through virtual navigation keys
         if (event.flags and KeyEvent.FLAG_VIRTUAL_HARD_KEY != 0) {
@@ -1242,7 +1294,7 @@ class GameScreenHelper(
             event.keyCode == KeyEvent.KEYCODE_BACK
         ) {
             if (!dataStoreConfiguration.mouseNavButtons) {
-                conn?.sendMouseButtonUp(BUTTON_RIGHT)
+                sendMouseButtonUp(BUTTON_RIGHT)
             }
             return true
         }
@@ -1275,6 +1327,7 @@ class GameScreenHelper(
                     ) == true
                 ) 0 else SS_KBE_FLAG_NON_NORMALIZED
             )
+            forwardedKeys.remove(event.deviceId to event.keyCode)
         }
         return true
     }
@@ -1282,6 +1335,10 @@ class GameScreenHelper(
     @Suppress("DEPRECATION")
     // Helper function to handle multiple key events
     fun handleKeyMultiple(event: KeyEvent): Boolean {
+        if (viewModel.showInStreamSettings.value == true) {
+            return false
+        }
+
         // Early return if conditions are not met for handling the event
         if (event.keyCode == KeyEvent.KEYCODE_UNKNOWN || event.characters == null) {
             return false
@@ -1293,8 +1350,8 @@ class GameScreenHelper(
     }
 
     fun handleMotionEvent(view: View?, event: MotionEvent): Boolean {
-        // Pass through mouse/joystick input if we're not grabbing
-        if (!grabbedInput) {
+        // Pass through mouse/joystick input if we're not grabbing or quick settings is open
+        if (!grabbedInput || viewModel.showInStreamSettings.value == true) {
             return false
         }
         val eventSource = event.source
@@ -1386,42 +1443,66 @@ class GameScreenHelper(
                 }
                 if (changedButtons and MotionEvent.BUTTON_PRIMARY != 0) {
                     if (buttonState and MotionEvent.BUTTON_PRIMARY != 0) {
-                        conn?.sendMouseButtonDown(BUTTON_LEFT)
+                        sendMouseButtonDown(BUTTON_LEFT)
                     } else {
-                        conn?.sendMouseButtonUp(BUTTON_LEFT)
+                        sendMouseButtonUp(BUTTON_LEFT)
                     }
                 }
 
                 // Mouse secondary or stylus primary is right click (stylus down is left click)
                 if (changedButtons and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_STYLUS_PRIMARY) != 0) {
                     if (buttonState and (MotionEvent.BUTTON_SECONDARY or MotionEvent.BUTTON_STYLUS_PRIMARY) != 0) {
-                        conn?.sendMouseButtonDown(BUTTON_RIGHT)
+                        sendMouseButtonDown(BUTTON_RIGHT)
                     } else {
-                        conn?.sendMouseButtonUp(BUTTON_RIGHT)
+                        sendMouseButtonUp(BUTTON_RIGHT)
                     }
                 }
 
                 // Mouse tertiary or stylus secondary is middle click
                 if (changedButtons and (MotionEvent.BUTTON_TERTIARY or MotionEvent.BUTTON_STYLUS_SECONDARY) != 0) {
                     if (buttonState and (MotionEvent.BUTTON_TERTIARY or MotionEvent.BUTTON_STYLUS_SECONDARY) != 0) {
-                        conn?.sendMouseButtonDown(BUTTON_MIDDLE)
+                        sendMouseButtonDown(BUTTON_MIDDLE)
                     } else {
-                        conn?.sendMouseButtonUp(BUTTON_MIDDLE)
+                        sendMouseButtonUp(BUTTON_MIDDLE)
                     }
                 }
                 if (dataStoreConfiguration.mouseNavButtons) {
                     if (changedButtons and MotionEvent.BUTTON_BACK != 0) {
                         if (buttonState and MotionEvent.BUTTON_BACK != 0) {
-                            conn?.sendMouseButtonDown(BUTTON_X1)
+                            sendMouseButtonDown(BUTTON_X1)
                         } else {
-                            conn?.sendMouseButtonUp(BUTTON_X1)
+                            sendMouseButtonUp(BUTTON_X1)
                         }
                     }
                     if (changedButtons and MotionEvent.BUTTON_FORWARD != 0) {
                         if (buttonState and MotionEvent.BUTTON_FORWARD != 0) {
-                            conn?.sendMouseButtonDown(BUTTON_X2)
+                            sendMouseButtonDown(BUTTON_X2)
                         } else {
-                            conn?.sendMouseButtonUp(BUTTON_X2)
+                            sendMouseButtonUp(BUTTON_X2)
+                        }
+                    }
+                }
+                if (event.pointerCount == 1 && event.actionIndex == 0) {
+                    val contactButton = when (event.getToolType(0)) {
+                        MotionEvent.TOOL_TYPE_STYLUS -> BUTTON_LEFT
+                        MotionEvent.TOOL_TYPE_ERASER -> BUTTON_RIGHT
+                        else -> null
+                    }
+                    if (contactButton != null) {
+                        when (event.actionMasked) {
+                            MotionEvent.ACTION_DOWN -> {
+                                lastAbsTouchDownTime = event.eventTime
+                                lastAbsTouchDownX = event.getX(0)
+                                lastAbsTouchDownY = event.getY(0)
+                                sendMouseButtonDown(contactButton)
+                            }
+
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                lastAbsTouchUpTime = event.eventTime
+                                lastAbsTouchUpX = event.getX(0)
+                                lastAbsTouchUpY = event.getY(0)
+                                sendMouseButtonUp(contactButton)
+                            }
                         }
                     }
                 }

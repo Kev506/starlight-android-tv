@@ -423,4 +423,8 @@ Bruk av eksternt skrivebordsprogramvare kan også forårsake denne feilen. Prøv
     <string name="clear_translations_title">Tydelige oversettelser</string>
     <string name="old_translation">Gammel oversettelsesmodell slettet</string>
     <string name="confirm">OK</string>
+    <string name="resume">Gjenoppta</string>
+    <string name="quick_settings_title">Hurtiginnstillinger</string>
+    <string name="quick_settings_category_display">Skjerm og overlegg</string>
+    <string name="quick_settings_hint">Endringene gjelder umiddelbart • Trykk Tilbake for å lukke</string>
 </resources>

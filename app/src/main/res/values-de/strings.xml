@@ -423,4 +423,8 @@ Auch die Verwendung von Remote-Desktop-Software kann diesen Fehler verursachen. 
     <string name="clear_translations_title">Klare Übersetzungen</string>
     <string name="old_translation">Altes Übersetzungsmodell gelöscht</string>
     <string name="confirm">OK</string>
+    <string name="resume">Wieder aufnehmen</string>
+    <string name="quick_settings_title">Schnelleinstellungen</string>
+    <string name="quick_settings_category_display"><![CDATA[Anzeige & Overlays]]></string>
+    <string name="quick_settings_hint">Änderungen werden sofort wirksam • Zum Schließen auf Zurück drücken</string>
 </resources>
