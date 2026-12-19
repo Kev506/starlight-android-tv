@@ -217,12 +217,6 @@ fun HomeAppGridContent(
         LaunchedEffect(showOptions) {
             if (showOptions) {
                 focusManager.clearFocus(true)
-            } else {
-                val target = currentConfig.selectedPosition.coerceIn(
-                        0,
-                        data.lastIndex.coerceAtLeast(0)
-                    )
-                focusRequesters.getOrNull(target)?.requestFocus()
             }
         }
 
