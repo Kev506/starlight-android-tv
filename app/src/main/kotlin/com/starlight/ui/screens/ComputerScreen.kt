@@ -97,6 +97,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import kotlin.time.Duration.Companion.milliseconds
 
 data class CardItem(
@@ -235,8 +236,6 @@ fun ComputerScreenContent(
         LaunchedEffect(showOptions) {
             if (showOptions) {
                 focusManager.clearFocus(true)
-            } else {
-                focusRequesters.getOrNull(0)?.requestFocus()
             }
         }
 
@@ -289,10 +288,19 @@ fun ComputerScreenContent(
             }
         }
 
-        LaunchedEffect(key1 = data.size, key2 = isSideMenuOpen) {
-            delay(200.milliseconds)
+        LaunchedEffect(data.size, isSideMenuOpen, showOptions, noPcFound, crashState) {
             if (!isSideMenuOpen && data.isNotEmpty() && !showOptions) {
-                focusRequesters.getOrNull(0)?.requestFocus()
+                delay(200.milliseconds)
+                listState.scrollToItem(0)
+                yield()
+                repeat(5) {
+                    try {
+                        focusRequesters[0].requestFocus()
+                        return@LaunchedEffect
+                    } catch (_: IllegalStateException) {
+                        delay(50.milliseconds)
+                    }
+                }
             }
         }
 
@@ -642,7 +650,6 @@ fun ComputerScreenContent(
 
                 else -> {
                     LaunchedEffect(Unit) {
-                        focusRequesters.getOrNull(0)?.requestFocus()
                         viewModel.updateCrashState(false)
                     }
                 }
@@ -679,11 +686,7 @@ fun ComputerScreenContent(
                     }
                 }
 
-                else -> {
-                    LaunchedEffect(Unit) {
-                        focusRequesters.getOrNull(0)?.requestFocus()
-                    }
-                }
+                else -> Unit
             }
 
             AnimatedVisibility(
@@ -699,7 +702,6 @@ fun ComputerScreenContent(
                     viewModel = viewModel,
                     onDismiss = {
                         viewModel.setShowOptions(false)
-                        focusRequesters.getOrNull(0)?.requestFocus()
                         viewModel.setItemSelected(0)
                     }
                 )
