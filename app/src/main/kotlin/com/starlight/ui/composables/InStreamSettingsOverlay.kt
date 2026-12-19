@@ -442,14 +442,14 @@ fun InStreamSettingsOverlay(
             },
             confirm = stringResource(R.string.confirm),
             dismiss = stringResource(R.string.cancel),
-            icon = R.drawable.baseline_settings_24,
+            icon = R.drawable.ic_baseline_sports_esports_24,
             dialogTitle = stringResource(R.string.title_seekbar_deadzone)
         )
     }
 }
 
 @Composable
-private fun QuickSettingsSectionHeader(title: String) {
+fun QuickSettingsSectionHeader(title: String) {
     Column(modifier = Modifier.padding(top = 10.dp, bottom = 4.dp, start = 8.dp, end = 8.dp)) {
         Text(
             text = title,
@@ -466,7 +466,7 @@ private fun QuickSettingsSectionHeader(title: String) {
 }
 
 @Composable
-private fun QuickSettingsToggleItem(
+fun QuickSettingsToggleItem(
     title: String,
     summary: String,
     checked: Boolean,

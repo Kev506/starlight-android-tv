@@ -79,8 +79,8 @@ android {
         minSdk = 29
         targetSdk = 37
 
-        versionName = ("15.2.0")
-        versionCode = 93
+        versionName = ("15.3.0")
+        versionCode = 94
         applicationId = ("com.github.kev506.starlight")
 
         externalNativeBuild {
@@ -217,7 +217,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("org.slf4j:slf4j-nop:2.0.20")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")

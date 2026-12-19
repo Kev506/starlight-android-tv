@@ -101,7 +101,7 @@ mavenPublishing {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("com.google.android.material:material:1.14.0")
 
     api(platform("androidx.compose:compose-bom:2026.12.00"))

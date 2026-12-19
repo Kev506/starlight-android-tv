@@ -4,6 +4,11 @@ import android.app.Service
 import android.content.Intent
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -54,13 +60,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.StandardCardContainer
-import androidx.tv.material3.Surface
-import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.Bitmap
 import coil3.compose.AsyncImage
@@ -72,8 +77,11 @@ import com.starlight.computers.ComputerManagerService
 import com.starlight.models.MainViewModel
 import com.starlight.navigation.Screens
 import com.starlight.nvstream.jni.StarBridge
+import com.starlight.preferences.PreferenceKeys.dataStoreConfigFlow
+import com.starlight.ui.composables.OptionsOverlay
 import com.starlight.ui.dialogs.AlertDialog
 import com.starlight.ui.dialogs.ProgressDialog
+import com.starlight.ui.helpers.CacheHelper
 import com.starlight.ui.helpers.ComputerHelper
 import com.starlight.ui.helpers.UiHelper
 import com.starlight.ui.modifiers.handleMainBackEvent
@@ -210,450 +218,496 @@ fun ComputerScreenContent(
     val selectedPc by viewModel.selectedPc.observeAsState(null)
     val icon by viewModel.image.observeAsState(R.drawable.baseline_error_outline_24)
     var showLoader by remember { mutableStateOf(false) }
+    val showOptions by viewModel.showOptions.observeAsState(false)
     val navController by viewModel.navController.observeAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
     val listState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
     val composeView = LocalView.current
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
 
+    val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
     val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
 
-    LifecycleResumeEffect(key1 = lifecycleOwner) {
+    config?.let { currentConfig ->
 
-        coroutineScope.launch(Dispatchers.Main) {
-            delay(200.milliseconds)
-            if (computerChanged) {
-                viewModel.setComputerChanged(false)
-                viewModel.computer.value?.let {
-                    computer?.startDataCollection(
-                        computer = it,
-                        pairState = pairState
-                    )
-                }
-            }
-
-            if (databaseCleared) {
-                viewModel.setIsDatabaseCleared(false)
-                viewModel.computer.value?.let {
-                    computer?.startDataCollection(
-                        computer = it,
-                        pairState = false
-                    )
-                }
+        LaunchedEffect(showOptions) {
+            if (showOptions) {
+                focusManager.clearFocus(true)
+            } else {
+                focusRequesters.getOrNull(0)?.requestFocus()
             }
         }
 
-        val openScreen = savedStateHandle?.get<Boolean>("open_screen") ?: false
-
-        coroutineScope.launch(Dispatchers.IO) {
-            UiHelper.reportDecoderCrash(activity, viewModel)
-        }
-
-        if (!openScreen) {
-            computer?.startComputerUpdates()
-        } else {
-            savedStateHandle["open_screen"] = false
-            viewModel.setComputerLoaderValue(false)
-        }
-
-        onPauseOrDispose {
-            computer?.stopPolling(false)
-        }
-    }
-
-    LaunchedEffect(key1 = data.size, key2 = isSideMenuOpen) {
-        delay(200.milliseconds)
-        if (!isSideMenuOpen && data.isNotEmpty()) {
-            focusRequesters.getOrNull(0)?.requestFocus()
-        }
-    }
-
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        colors = SurfaceDefaults.colors(containerColor = Color.Transparent)
-    ) {
-        LazyHorizontalGrid(
-            rows = GridCells.Fixed(1),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .padding(top = 30.dp)
-                .focusGroup(),
-            state = listState
-        ) {
-
-            if (data.isNotEmpty()) {
-                items(data.size, key = { it }) { index ->
-                    val item = data[index]
-
-                    activity.registerForContextMenu(composeView)
-
-                    StandardCardContainer(
-                        imageCard = { interactionSource ->
-                            Card(
-                                modifier = Modifier
-                                    .size(125.dp, 125.dp)
-                                    .padding(bottom = 10.dp)
-                                    .onFocusChanged { state -> focused = state.isFocused }
-                                    .handleMainBackEvent(
-                                        viewModel = viewModel,
-                                        parent = activity,
-                                        isSideMenuOpen = isSideMenuOpen,
-                                        scrollState = listState,
-                                        coroutineScope = coroutineScope,
-                                        index = index,
-                                        focusRequester = focusRequesters
-                                    )
-                                    .focusRequester(focusRequesters[index]),
-                                onLongClick = {
-                                    item.details?.let { viewModel.setSelectedPc(it) }
-                                    composeView.showContextMenu()
-                                },
-                                onClick = {
-                                    when {
-                                        isOffline -> {
-                                            // Open the menu if a PC is offline or refreshing
-                                            item.details?.let { viewModel.setSelectedPc(it) }
-                                            composeView.showContextMenu()
-                                        }
-
-                                        !isPaired -> {
-                                            // Pair an unpaired machine by default
-                                            item.details?.let { computer?.doPair(it) }
-                                        }
-
-                                        else -> {
-                                            // Open app list for paired machine
-                                            coroutineScope.launch {
-                                                computer?.doAppList(
-                                                    item.details!!,
-                                                    newlyPaired = false,
-                                                    showHiddenGames = false
-                                                )
-                                            }
-                                        }
-                                    }
-                                },
-                                colors = CardDefaults.colors(
-                                    containerColor = Color.Transparent,
-                                    contentColor = White,
-                                    focusedContentColor = if (focused) Color(0xFF33B5E5) else White,
-                                    pressedContentColor = Color(0xC9020122)
-                                ),
-                                border = CardDefaults.border(
-                                    focusedBorder = Border.None,
-                                    pressedBorder = Border.None,
-                                    border = Border.None
-                                ),
-                                interactionSource = interactionSource,
-                                scale =
-                                    CardDefaults.scale(
-                                        focusedScale = 1.05f,
-                                    )
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(Color.Transparent),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(context)
-                                            .data(state.posterUri)
-                                            .crossfade(false)
-                                            .allowHardware(true)
-                                            .build(),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .alpha(
-                                                if (isOffline
-                                                ) 0.4f else 1f
-                                            )
-                                    )
-                                    if (showComputerLoader) {
-                                        CircularProgressIndicator(
-                                            color = Color(0xFF33B5E5),
-                                            modifier = Modifier
-                                                .width(50.dp)
-                                                .height(50.dp)
-                                                .zIndex(10f)
-                                                .padding(10.dp)
-                                        )
-                                    }
-                                    if (isOffline) {
-                                        AsyncImage(
-                                            model = ImageRequest.Builder(context)
-                                                .data(state.imageUri)
-                                                .crossfade(false)
-                                                .allowHardware(true)
-                                                .build(),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .width(50.dp)
-                                                .height(50.dp)
-                                                .padding(10.dp)
-                                                .alpha(0.4f)
-                                        )
-                                    }
-                                    if (!isPaired) {
-                                        AsyncImage(
-                                            model = ImageRequest.Builder(context)
-                                                .data(state.lockImageUri)
-                                                .crossfade(false)
-                                                .allowHardware(true)
-                                                .build(),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .width(50.dp)
-                                                .height(50.dp)
-                                                .padding(10.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                        title = {
-                            item.details?.name?.let {
-                                Text(
-                                    text = it,
-                                    fontSize = 18.sp,
-                                    modifier = Modifier
-                                        .padding(top = 8.dp)
-                                        .alpha(
-                                            if (isOffline
-                                            ) 0.4f else 1f
-                                        ),
-                                    color = Color(0xFF33B5E5)
-                                )
-                            }
-                        },
-                    )
-                }
+        DisposableEffect(Unit) {
+            onDispose {
+                viewModel.setShowOptions(false)
             }
         }
-    }
 
-    when {
-        showDialog -> {
-            AlertDialog(
-                onDismissRequest = {
-                    if (isHelp) {
-                        viewModel.setUrl(TROUBLESHOOTING_URL)
-                        coroutineScope.launch {
-                            navController
-                                ?.navigate(Screens.HelpScreen.route)
-                        }
-                        viewModel.setDialogValue(false)
-                        viewModel.setIsHelp(false)
-                    } else if (isCrash) {
-                        viewModel.setIsCrash(false)
-                        viewModel.setDialogValue(false)
-                        viewModel.updateCrashState(false)
-                    } else if (isPairing) {
-                        viewModel.setDialogValue(false)
-                        viewModel.setIsPairing(false)
-                    } else if (isDelete) {
-                        viewModel.setDialogValue(false)
-                        viewModel.setIsDelete(false)
-                    } else {
-                        viewModel.setDialogValue(false)
+        LifecycleResumeEffect(key1 = lifecycleOwner) {
+
+            coroutineScope.launch(Dispatchers.Main) {
+                delay(200.milliseconds)
+                if (computerChanged) {
+                    viewModel.setComputerChanged(false)
+                    viewModel.computer.value?.let {
+                        computer?.startDataCollection(
+                            computer = it,
+                            pairState = pairState
+                        )
                     }
-                },
-                onConfirmation = {
-                    if (isDelete) {
-                        coroutineScope.launch {
-                            selectedPc?.let { computer?.removeComputer(it) }
-                        }
-                        viewModel.setDialogValue(false)
-                        viewModel.setIsDelete(false)
-                    } else if (doNetTest) {
-                        viewModel.setDoNetTest(false)
-                        viewModel.setDialogValue(false)
-                    } else if (isCrash) {
-                        viewModel.setIsCrash(false)
-                        coroutineScope.launch(Dispatchers.IO) {
-                            context.dataStore.edit { preferences ->
-                                preferences[intPreferencesKey(PREF_KEY_LAST_NOTIFIED_CRASH_COUNT)] =
-                                    crashCount
-                            }
-                        }
-                        viewModel.updateCrashState(false)
-                        viewModel.setDialogValue(false)
-                    } else if (isPairing) {
-                        viewModel.setIsPairing(false)
-                        viewModel.setDialogValue(false)
-                    } else {
-                        viewModel.setDialogValue(false)
-                    }
-                },
-                dialogTitle = title,
-                dialogText = message,
-                icon = icon,
-                confirm = confirmButtonLabel,
-                dismiss = cancelButtonLabel,
-                neutral = "",
-                isNeutralRequired = false,
-                isCancelRequired = isCancelRequired,
-                onNeutralRequest = { /* Nothing to do here */ },
-                dismissOnBackPress = dismissOnBackPress,
-                viewModel = viewModel
-            )
-        }
-    }
-    when {
-        showLoader -> {
-            ProgressDialog(
-                title = stringResource(R.string.nettest_title_waiting),
-                message = stringResource(R.string.nettest_text_waiting),
-                icon = icon,
-                onDismissRequest = { showLoader = false },
-                viewModel = viewModel
-            )
-        }
-    }
-    when {
-        doNetTest -> {
-
-            LaunchedEffect(showLoader) {
-                if (showLoader) {
-                    delay(3000.milliseconds)
-                    showLoader = false
-                    viewModel.setDialogValue(true)
-                    viewModel.setDismissOnBack(true)
                 }
-            }
 
-            LaunchedEffect(Unit) {
-                showLoader = true
-
-                coroutineScope.launch(Dispatchers.IO) {
-                    val ret = StarBridge.testClientConnectivity(
-                        CONNECTION_TEST_SERVER,
-                        443,
-                        ML_PORT_FLAG_ALL
-                    )
-                    withContext(Dispatchers.Main) {
-                        viewModel.setDialogMessage(
-                            when (ret) {
-                                ML_TEST_RESULT_INCONCLUSIVE ->
-                                    activity.resources.getString(R.string.nettest_text_inconclusive)
-
-                                0 -> activity.resources.getString(R.string.nettest_text_success)
-
-                                else -> {
-                                    activity.resources.getString(R.string.nettest_text_failure) +
-                                            StarBridge.stringifyPortFlags(ret, "\n")
-                                }
-                            }
+                if (databaseCleared) {
+                    viewModel.setIsDatabaseCleared(false)
+                    viewModel.computer.value?.let {
+                        computer?.startDataCollection(
+                            computer = it,
+                            pairState = false
                         )
                     }
                 }
             }
 
-            viewModel.setDialogImage(R.drawable.baseline_network_check_24)
-            viewModel.setDialogTitle(
-                stringResource(R.string.nettest_title_done)
-            )
-            viewModel.setConfirmButtonLabel(
-                stringResource(R.string.confirm)
-            )
-            viewModel.setCancelButtonLabel("")
-            viewModel.setIsDelete(false)
-            viewModel.setIsHelp(false)
-            viewModel.setIsPairing(false)
-            viewModel.setIsCrash(false)
-            viewModel.setIsCancelRequired(false)
-        }
-    }
-    when {
-        crashState -> {
-            // Show different dialogs based on crash frequency
-            if (crashCount % 3 == 0) {
-                UiHelper.resetStreamingSettings(
-                    context
-                )
-                viewModel.setDialogValue(true)
-                viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-                viewModel.setDialogTitle(
-                    stringResource(R.string.title_decoding_reset)
-                )
-                viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
-                viewModel.setConfirmButtonLabel(
-                    stringResource(R.string.confirm)
-                )
-                viewModel.setIsDelete(false)
-                viewModel.setIsPairing(false)
-                viewModel.setIsCrash(true)
-                viewModel.setIsHelp(false)
-                viewModel.setIsCancelRequired(false)
-                viewModel.setDismissOnBack(true)
+            val openScreen = savedStateHandle?.get<Boolean>("open_screen") ?: false
+
+            coroutineScope.launch(Dispatchers.IO) {
+                UiHelper.reportDecoderCrash(activity, viewModel)
+            }
+
+            if (!openScreen) {
+                computer?.startComputerUpdates()
             } else {
-                viewModel.setDialogValue(true)
-                viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-                viewModel.setDialogTitle(
-                    stringResource(R.string.title_decoding_error)
-                )
-                viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
-                viewModel.setConfirmButtonLabel(
-                    stringResource(R.string.confirm)
-                )
-                viewModel.setIsDelete(false)
-                viewModel.setIsPairing(false)
-                viewModel.setIsCrash(true)
-                viewModel.setIsHelp(false)
-                viewModel.setIsCancelRequired(false)
-                viewModel.setDismissOnBack(true)
+                savedStateHandle["open_screen"] = false
+                viewModel.setComputerLoaderValue(false)
+            }
+
+            onPauseOrDispose {
+                computer?.stopPolling(false)
             }
         }
 
-        else -> {
-            LaunchedEffect(Unit) {
+        LaunchedEffect(key1 = data.size, key2 = isSideMenuOpen) {
+            delay(200.milliseconds)
+            if (!isSideMenuOpen && data.isNotEmpty() && !showOptions) {
                 focusRequesters.getOrNull(0)?.requestFocus()
-                viewModel.updateCrashState(false)
             }
         }
-    }
-    when {
-        noPcFound -> {
-            Box(
+
+        Box(
+            modifier = Modifier.fillMaxSize()
+                .background(Color.Transparent)
+        ) {
+            LazyHorizontalGrid(
+                rows = GridCells.Fixed(1),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
+                    .padding(top = 30.dp)
+                    .focusGroup(),
+                state = listState
             ) {
-                Column(
-                    modifier = Modifier
-                        .wrapContentSize()
-                        .padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = Color(0xFF33B5E5),
-                        modifier = Modifier.size(50.dp)
-                    )
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                if (data.isNotEmpty()) {
+                    items(data.size, key = { it }) { index ->
+                        val item = data[index]
 
-                    Text(
-                        text = stringResource(id = R.string.searching_pc),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = White,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Bold
+                        activity.registerForContextMenu(composeView)
+
+                        StandardCardContainer(
+                            imageCard = { interactionSource ->
+                                Card(
+                                    modifier = Modifier
+                                        .size(125.dp, 125.dp)
+                                        .padding(bottom = 10.dp)
+                                        .onFocusChanged { state -> focused = state.isFocused }
+                                        .handleMainBackEvent(
+                                            viewModel = viewModel,
+                                            parent = activity,
+                                            isSideMenuOpen = isSideMenuOpen,
+                                            scrollState = listState,
+                                            coroutineScope = coroutineScope,
+                                            index = index,
+                                            focusRequester = focusRequesters
+                                        )
+                                        .focusRequester(focusRequesters[index]),
+                                    onLongClick = {
+                                        item.details?.let { viewModel.setSelectedPc(it) }
+                                        composeView.showContextMenu()
+                                    },
+                                    onClick = {
+                                        when {
+                                            isOffline -> {
+                                                // Open the menu if a PC is offline or refreshing
+                                                item.details?.let { viewModel.setSelectedPc(it) }
+                                                composeView.showContextMenu()
+                                            }
+
+                                            !isPaired -> {
+                                                // Pair an unpaired machine by default
+                                                item.details?.let { computer?.doPair(it) }
+                                            }
+
+                                            else -> {
+                                                // Open app list for paired machine
+                                                coroutineScope.launch {
+                                                    computer?.doAppList(
+                                                        item.details!!,
+                                                        newlyPaired = false,
+                                                        showHiddenGames = false
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                    colors = CardDefaults.colors(
+                                        containerColor = Color.Transparent,
+                                        contentColor = White,
+                                        focusedContentColor = if (focused) Color(0xFF33B5E5) else White,
+                                        pressedContentColor = Color(0xC9020122)
+                                    ),
+                                    border = CardDefaults.border(
+                                        focusedBorder = Border.None,
+                                        pressedBorder = Border.None,
+                                        border = Border.None
+                                    ),
+                                    interactionSource = interactionSource,
+                                    scale =
+                                        CardDefaults.scale(
+                                            focusedScale = 1.05f,
+                                        )
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Transparent),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        AsyncImage(
+                                            model = ImageRequest.Builder(context)
+                                                .data(state.posterUri)
+                                                .crossfade(false)
+                                                .allowHardware(true)
+                                                .build(),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .alpha(
+                                                    if (isOffline
+                                                    ) 0.4f else 1f
+                                                )
+                                        )
+                                        if (showComputerLoader) {
+                                            CircularProgressIndicator(
+                                                color = Color(0xFF33B5E5),
+                                                modifier = Modifier
+                                                    .width(50.dp)
+                                                    .height(50.dp)
+                                                    .zIndex(10f)
+                                                    .padding(10.dp)
+                                            )
+                                        }
+                                        if (isOffline) {
+                                            AsyncImage(
+                                                model = ImageRequest.Builder(context)
+                                                    .data(state.imageUri)
+                                                    .crossfade(false)
+                                                    .allowHardware(true)
+                                                    .build(),
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .width(50.dp)
+                                                    .height(50.dp)
+                                                    .padding(10.dp)
+                                                    .alpha(0.4f)
+                                            )
+                                        }
+                                        if (!isPaired) {
+                                            AsyncImage(
+                                                model = ImageRequest.Builder(context)
+                                                    .data(state.lockImageUri)
+                                                    .crossfade(false)
+                                                    .allowHardware(true)
+                                                    .build(),
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .width(50.dp)
+                                                    .height(50.dp)
+                                                    .padding(10.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                            title = {
+                                item.details?.name?.let {
+                                    Text(
+                                        text = it,
+                                        fontSize = 18.sp,
+                                        modifier = Modifier
+                                            .padding(top = 8.dp)
+                                            .alpha(
+                                                if (isOffline
+                                                ) 0.4f else 1f
+                                            ),
+                                        color = Color(0xFF33B5E5)
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
+            when {
+                showDialog -> {
+                    AlertDialog(
+                        onDismissRequest = {
+                            if (isHelp) {
+                                viewModel.setUrl(TROUBLESHOOTING_URL)
+                                coroutineScope.launch {
+                                    navController
+                                        ?.navigate(Screens.HelpScreen.route)
+                                }
+                                viewModel.setDialogValue(false)
+                                viewModel.setIsHelp(false)
+                            } else if (isCrash) {
+                                viewModel.setIsCrash(false)
+                                viewModel.setDialogValue(false)
+                                viewModel.updateCrashState(false)
+                            } else if (isPairing) {
+                                viewModel.setDialogValue(false)
+                                viewModel.setIsPairing(false)
+                            } else if (isDelete) {
+                                viewModel.setDialogValue(false)
+                                viewModel.setIsDelete(false)
+                            } else {
+                                viewModel.setDialogValue(false)
+                            }
+                        },
+                        onConfirmation = {
+                            if (isDelete) {
+                                coroutineScope.launch {
+                                    selectedPc?.let { computer?.removeComputer(it) }
+                                }
+                                viewModel.setDialogValue(false)
+                                viewModel.setIsDelete(false)
+                            } else if (doNetTest) {
+                                viewModel.setDoNetTest(false)
+                                viewModel.setDialogValue(false)
+                            } else if (isCrash) {
+                                viewModel.setIsCrash(false)
+                                coroutineScope.launch(Dispatchers.IO) {
+                                    context.dataStore.edit { preferences ->
+                                        preferences[intPreferencesKey(
+                                            PREF_KEY_LAST_NOTIFIED_CRASH_COUNT
+                                        )] =
+                                            crashCount
+                                    }
+                                }
+                                viewModel.updateCrashState(false)
+                                viewModel.setDialogValue(false)
+                            } else if (isPairing) {
+                                viewModel.setIsPairing(false)
+                                viewModel.setDialogValue(false)
+                            } else {
+                                viewModel.setDialogValue(false)
+                            }
+                        },
+                        dialogTitle = title,
+                        dialogText = message,
+                        icon = icon,
+                        confirm = confirmButtonLabel,
+                        dismiss = cancelButtonLabel,
+                        neutral = "",
+                        isNeutralRequired = false,
+                        isCancelRequired = isCancelRequired,
+                        onNeutralRequest = { /* Nothing to do here */ },
+                        dismissOnBackPress = dismissOnBackPress,
+                        viewModel = viewModel
                     )
                 }
             }
-        }
+            when {
+                showLoader -> {
+                    ProgressDialog(
+                        title = stringResource(R.string.nettest_title_waiting),
+                        message = stringResource(R.string.nettest_text_waiting),
+                        icon = icon,
+                        onDismissRequest = { showLoader = false },
+                        viewModel = viewModel
+                    )
+                }
+            }
+            when {
+                doNetTest -> {
 
-        else -> {
-            LaunchedEffect(Unit) {
-                focusRequesters.getOrNull(0)?.requestFocus()
+                    LaunchedEffect(showLoader) {
+                        if (showLoader) {
+                            delay(3000.milliseconds)
+                            showLoader = false
+                            viewModel.setDialogValue(true)
+                            viewModel.setDismissOnBack(true)
+                        }
+                    }
+
+                    LaunchedEffect(Unit) {
+                        showLoader = true
+
+                        coroutineScope.launch(Dispatchers.IO) {
+                            val ret = StarBridge.testClientConnectivity(
+                                CONNECTION_TEST_SERVER,
+                                443,
+                                ML_PORT_FLAG_ALL
+                            )
+                            withContext(Dispatchers.Main) {
+                                viewModel.setDialogMessage(
+                                    when (ret) {
+                                        ML_TEST_RESULT_INCONCLUSIVE ->
+                                            activity.resources.getString(R.string.nettest_text_inconclusive)
+
+                                        0 -> activity.resources.getString(R.string.nettest_text_success)
+
+                                        else -> {
+                                            activity.resources.getString(R.string.nettest_text_failure) +
+                                                    StarBridge.stringifyPortFlags(ret, "\n")
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    viewModel.setDialogImage(R.drawable.baseline_network_check_24)
+                    viewModel.setDialogTitle(
+                        stringResource(R.string.nettest_title_done)
+                    )
+                    viewModel.setConfirmButtonLabel(
+                        stringResource(R.string.confirm)
+                    )
+                    viewModel.setCancelButtonLabel("")
+                    viewModel.setIsDelete(false)
+                    viewModel.setIsHelp(false)
+                    viewModel.setIsPairing(false)
+                    viewModel.setIsCrash(false)
+                    viewModel.setIsCancelRequired(false)
+                }
+            }
+            when {
+                crashState -> {
+                    // Show different dialogs based on crash frequency
+                    if (crashCount % 3 == 0) {
+                        UiHelper.resetStreamingSettings(
+                            context
+                        )
+                        viewModel.setDialogValue(true)
+                        viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
+                        viewModel.setDialogTitle(
+                            stringResource(R.string.title_decoding_reset)
+                        )
+                        viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
+                        viewModel.setConfirmButtonLabel(
+                            stringResource(R.string.confirm)
+                        )
+                        viewModel.setIsDelete(false)
+                        viewModel.setIsPairing(false)
+                        viewModel.setIsCrash(true)
+                        viewModel.setIsHelp(false)
+                        viewModel.setIsCancelRequired(false)
+                        viewModel.setDismissOnBack(true)
+                    } else {
+                        viewModel.setDialogValue(true)
+                        viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
+                        viewModel.setDialogTitle(
+                            stringResource(R.string.title_decoding_error)
+                        )
+                        viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
+                        viewModel.setConfirmButtonLabel(
+                            stringResource(R.string.confirm)
+                        )
+                        viewModel.setIsDelete(false)
+                        viewModel.setIsPairing(false)
+                        viewModel.setIsCrash(true)
+                        viewModel.setIsHelp(false)
+                        viewModel.setIsCancelRequired(false)
+                        viewModel.setDismissOnBack(true)
+                    }
+                }
+
+                else -> {
+                    LaunchedEffect(Unit) {
+                        focusRequesters.getOrNull(0)?.requestFocus()
+                        viewModel.updateCrashState(false)
+                    }
+                }
+            }
+            when {
+                noPcFound -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .wrapContentSize()
+                                .padding(horizontal = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = Color(0xFF33B5E5),
+                                modifier = Modifier.size(50.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            Text(
+                                text = stringResource(id = R.string.searching_pc),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = White,
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                else -> {
+                    LaunchedEffect(Unit) {
+                        focusRequesters.getOrNull(0)?.requestFocus()
+                    }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = showOptions,
+                enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+                exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(top = 30.dp, end = 24.dp, bottom = 30.dp)
+            ) {
+                OptionsOverlay(
+                    hdrActive = currentConfig.enableHdr,
+                    viewModel = viewModel,
+                    onDismiss = {
+                        viewModel.setShowOptions(false)
+                        viewModel.setItemSelected(0)
+                    }
+                )
+                LaunchedEffect(activity) {
+                    val cacheSize = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        CacheHelper.getDirSizeString(activity)
+                    }
+                    viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))
+                }
             }
         }
     }

@@ -73,6 +73,7 @@ fun AppDrawer(
     val isMainView by viewModel.isMainView.observeAsState(false)
     val isMenuRequired by viewModel.isMenuRequired.observeAsState(true)
     val isBackInProgress by viewModel.isBackInProgress.observeAsState(false)
+    val showOptions by viewModel.showOptions.observeAsState(false)
     val navController by viewModel.navController.observeAsState()
     val isFavs by viewModel.isFavs.observeAsState(false)
     val coroutineScope = rememberCoroutineScope()
@@ -116,7 +117,7 @@ fun AppDrawer(
         } else {
             drawerState.setValue(Closed)
             yield()
-            mainContentRequester.requestFocus()
+            if (!showOptions) mainContentRequester.requestFocus() else mainContentRequester.freeFocus()
         }
     }
 
@@ -147,8 +148,9 @@ fun AppDrawer(
                         )
                         .padding(12.dp)
                         .focusProperties {
-                            onExit = { mainContentRequester.requestFocus() }
-                            canFocus = !isBackInProgress
+                            onExit =
+                                { if (!showOptions) mainContentRequester.requestFocus() else mainContentRequester.freeFocus() }
+                            canFocus = !isBackInProgress && !showOptions
                         }
                         .background(Color.Transparent)
                         .selectableGroup()
@@ -177,10 +179,12 @@ fun AppDrawer(
                                 .focusRequester(drawerFocusRequesters[index]),
                             selected = isCurrentlyFocused,
                             onClick = {
-                                navItem.route?.let {
-                                    navController?.navigate(it) {
-                                        launchSingleTop = true
-                                        restoreState = true
+                                if (navItem.title != R.string.settings) {
+                                    navItem.route?.let {
+                                        navController?.navigate(it) {
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
                                 }
                                 when (navItem.title) {
@@ -190,13 +194,13 @@ fun AppDrawer(
                                     }
 
                                     R.string.settings -> {
-                                        viewModel.setOptionsScreenState(true)
+                                        viewModel.setShowOptions(true)
                                     }
                                 }
 
                                 viewModel.setItemSelected(navItem.id)
                                 viewModel.setIsSideMenuOpen(false)
-                                mainContentRequester.requestFocus()
+                                if (!showOptions) mainContentRequester.requestFocus() else mainContentRequester.freeFocus()
                             },
                             leadingContent = {
                                 Icon(

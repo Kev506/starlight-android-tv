@@ -429,4 +429,14 @@ El uso de software de escritorio remoto también puede provocar este error. Inte
     <string name="quick_settings_title">Configuración rápida</string>
     <string name="quick_settings_category_display">Visualización y superposiciones</string>
     <string name="quick_settings_hint">Los cambios se aplican inmediatamente • Pulse Atrás para cerrar</string>
+    <string name="all_settings">Seleccione para ver todas las configuraciones.</string>
+    <string name="support_and_help">Seleccione esta opción para ver la ayuda y el soporte.</string>
+    <string name="settings_back_hint">Pulsa Atrás para volver</string>
+    <string name="settings_cat_privacy_summary">Estadísticas anónimas y política de privacidad</string>
+    <string name="settings_cat_basic_summary">Resolución, FPS, tasa de bits, ritmo de fotogramas y escalado</string>
+    <string name="settings_cat_audio_summary">Sonido envolvente, formato de audio, AAudio y ecualizador</string>
+    <string name="settings_cat_gamepad_summary">Zona muerta, detección de controlador, controlador USB y modo ratón</string>
+    <string name="settings_cat_input_summary">Navegación con el ratón, modo de escritorio remoto y teclas remotas</string>
+    <string name="settings_cat_ui_summary">Imagen dentro de imagen, subtítulos e idioma de la aplicación</string>
+    <string name="settings_cat_advanced_summary">Desbloqueo de velocidad de fotogramas, códecs, rango completo y superposiciones de transmisión.</string>
 </resources>

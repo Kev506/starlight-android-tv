@@ -429,4 +429,14 @@ Het gebruik van externe desktopsoftware kan deze fout ook veroorzaken. Probeer u
     <string name="quick_settings_title">Snelinstellingen</string>
     <string name="quick_settings_category_display">Weergave en overlays</string>
     <string name="quick_settings_hint">Wijzigingen worden direct toegepast • Druk op Terug om te sluiten</string>
+    <string name="all_settings">Selecteer deze optie om alle instellingen te bekijken.</string>
+    <string name="support_and_help">Selecteer deze optie om hulp en ondersteuning te bekijken.</string>
+    <string name="settings_back_hint">Druk op Terug om terug te keren</string>
+    <string name="settings_cat_privacy_summary">Anonieme statistieken en privacybeleid</string>
+    <string name="settings_cat_basic_summary">Resolutie, FPS, bitrate, framesnelheid en schaling</string>
+    <string name="settings_cat_audio_summary">Surround sound, audioformaat, AAudio en equalizer</string>
+    <string name="settings_cat_gamepad_summary">Dode zone, controllerdetectie, USB-stuurprogramma en muismodus</string>
+    <string name="settings_cat_input_summary">Muisnavigatie, externe bureaubladmodus en externe toetsen</string>
+    <string name="settings_cat_ui_summary">Picture-in-Picture, bijschriften en app-taal</string>
+    <string name="settings_cat_advanced_summary">Frame rate ontgrendelen, codecs, volledig bereik en stream-overlays</string>
 </resources>

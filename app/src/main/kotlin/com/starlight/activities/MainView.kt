@@ -105,9 +105,17 @@ import kotlin.time.Duration.Companion.milliseconds
 class MainView : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    private var pendingConfigurationReload = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        viewModel.showOptions.observe(this) { showOptions ->
+            if (!showOptions && pendingConfigurationReload) {
+                pendingConfigurationReload = false
+                viewModel.triggerReload()
+            }
+        }
 
         val bundle = intent.getBundleExtra("appBundle")
         viewModel.setIsDatabaseCleared(bundle?.getBoolean("DATABASE_CLEARED") == true)
@@ -162,6 +170,7 @@ class MainView : AppCompatActivity() {
             val resumedSession by viewModel.resumeSession.observeAsState(false)
             val canGoBack by viewModel.canGoBack.observeAsState(true)
             val isFavs by viewModel.isFavs.observeAsState(false)
+            val name by viewModel.name.observeAsState("")
             val coroutineScope = rememberCoroutineScope()
             val context = LocalContext.current
             val composeView = LocalView.current
@@ -197,11 +206,13 @@ class MainView : AppCompatActivity() {
                     }
                 }
 
-                if (viewModel.name.value == "Sunshine") {
-                    viewModel.setHasFavorites(currentConfig.sunFavorites.isNotEmpty())
-                } else {
-                    viewModel.setHasFavorites(currentConfig.favorites.isNotEmpty())
-                }
+                viewModel.setFavoritesVisibility(
+                    if (name == "Sunshine") {
+                        currentConfig.sunFavorites.isNotEmpty()
+                    } else {
+                        currentConfig.favorites.isNotEmpty()
+                    }
+                )
 
                 dataBaseManager = GameDataBaseManager.getInstance(this@MainView)
 
@@ -372,8 +383,6 @@ class MainView : AppCompatActivity() {
                         }
                     }
                 }
-
-                viewModel.setFavoritesVisibility(viewModel.hasFavorites.value == true)
             }
         }
     }
@@ -448,16 +457,12 @@ class MainView : AppCompatActivity() {
         val screenState = viewModel.screen.value
 
         when (screenState) {
-            "MainScreen" -> {
-                viewModel.triggerReload()
-            }
-
-            "FavoritesScreen" -> {
-                viewModel.triggerReload()
-            }
-
-            "ComputerScreen" -> {
-                viewModel.triggerReload()
+            "MainScreen", "FavoritesScreen", "ComputerScreen" -> {
+                if (viewModel.showOptions.value == true) {
+                    pendingConfigurationReload = true
+                } else {
+                    viewModel.triggerReload()
+                }
             }
         }
 

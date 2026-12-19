@@ -427,4 +427,14 @@ Uzak masaüstü yazılımının kullanılması da bu hataya neden olabilir. Maki
     <string name="quick_settings_title">Hızlı Ayarlar</string>
     <string name="quick_settings_category_display">Ekran ve Katmanlar</string>
     <string name="quick_settings_hint">Değişiklikler hemen uygulanır • Kapatmak için Geri düğmesine basın</string>
+    <string name="all_settings">Tüm ayarları görüntülemek için seçin.</string>
+    <string name="support_and_help">Yardım ve destek bilgilerini görüntülemek için seçin.</string>
+    <string name="settings_back_hint">Geri dönmek için Geri düğmesine basın.</string>
+    <string name="settings_cat_privacy_summary">Anonim istatistikler ve gizlilik politikası</string>
+    <string name="settings_cat_basic_summary">Çözünürlük, FPS, bit hızı, kare hızı ve ölçeklendirme</string>
+    <string name="settings_cat_audio_summary">Çevresel ses, ses formatı, AAudio ve ekolayzır</string>
+    <string name="settings_cat_gamepad_summary">Ölü bölge, kumanda algılama, USB sürücüsü ve fare modu</string>
+    <string name="settings_cat_input_summary">Fareyle gezinme, uzaktan masaüstü modu ve uzaktan tuşlar</string>
+    <string name="settings_cat_ui_summary">Resim içinde resim, altyazılar ve uygulama dili</string>
+    <string name="settings_cat_advanced_summary">Kare hızı kilidini açma, kodekler, tam aralık ve yayın katmanları</string>
 </resources>

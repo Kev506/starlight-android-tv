@@ -2,8 +2,13 @@ package com.starlight.ui.screens
 
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -55,9 +60,12 @@ import com.starlight.games.GameDetailsState
 import com.starlight.models.GameViewModel
 import com.starlight.models.MainViewModel
 import com.starlight.preferences.PreferenceKeys.dataStoreConfigFlow
+import com.starlight.ui.composables.OptionsOverlay
 import com.starlight.ui.composables.StarRatingBar
 import com.starlight.ui.composables.StepSize
+import com.starlight.ui.helpers.CacheHelper
 import com.starlight.ui.helpers.TranslatorHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -155,317 +163,352 @@ fun FavoritesScreenContent(
 
     val isMoving by viewModel.isGridMoving.observeAsState(false)
     val favsViewHelper by viewModel.favsHelper.observeAsState()
+    val showOptions by viewModel.showOptions.observeAsState(false)
+    val context = LocalContext.current
+    val activity = LocalActivity.current as AppCompatActivity
 
-    var currentTime by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) {
-        while (true) {
-            currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-            delay(1000.milliseconds)
+    val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
+
+    config?.let { currentConfig ->
+
+        var currentTime by remember { mutableStateOf("") }
+        LaunchedEffect(Unit) {
+            while (true) {
+                currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                delay(1000.milliseconds)
+            }
         }
-    }
 
-    val detailAlpha by animateFloatAsState(
-        targetValue = if (isMoving) 0.3f else 1f,
-        animationSpec = tween(300)
-    )
+        val detailAlpha by animateFloatAsState(
+            targetValue = if (isMoving) 0.3f else 1f,
+            animationSpec = tween(300)
+        )
 
-    LaunchedEffect(isMoving) {
-        if (!isMoving) {
-            favsViewHelper?.handleGameCheck()
+        LaunchedEffect(isMoving) {
+            if (!isMoving) {
+                favsViewHelper?.handleGameCheck()
+            }
         }
-    }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        colors = SurfaceDefaults.colors(containerColor = Color.Transparent)
-    ) {
-        ConstraintLayout(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            colors = SurfaceDefaults.colors(containerColor = Color.Transparent)
         ) {
-
-            val [banner, gradHoriz, gradBottom, gradRight, title, clock, listContainer] = createRefs()
-
-            val guidelineCenter = createGuidelineFromTop(0.5f)
-            val guidelineStart = createGuidelineFromAbsoluteLeft(0.01f)
-            val guidelineEnd = createGuidelineFromAbsoluteRight(0.03f)
-
-            if (!isMoving) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(state.backgroundUrl)
-                        .placeholder(R.drawable.portrait_mode)
-                        .crossfade(false)
-                        .allowHardware(true)
-                        .build(),
-                    error = painterResource(id = R.drawable.portrait_mode),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .constrainAs(banner) {
-                            top.linkTo(parent.top)
-                            bottom.linkTo(guidelineCenter)
-                            end.linkTo(parent.end)
-                            width = Dimension.percent(0.6f)
-                            height = Dimension.ratio("16:9")
-                        }
-                        .padding(top = 15.dp)
-                        .graphicsLayer(alpha = detailAlpha),
-                    contentScale = ContentScale.Crop
-                )
-            }
-
-            Box(
+            ConstraintLayout(
                 modifier = Modifier
-                    .constrainAs(gradHoriz) {
-                        start.linkTo(guidelineStart)
-                        top.linkTo(parent.top)
-                        bottom.linkTo(parent.bottom)
-                        width = Dimension.percent(0.7f)
-                        height = Dimension.fillToConstraints
-                    }
-                    .paint(rememberAsyncImagePainter(R.drawable.banner_gradient))
-            )
-
-            Box(
-                modifier = Modifier
-                    .constrainAs(gradBottom) {
-                        bottom.linkTo(banner.bottom)
-                        top.linkTo(parent.top)
-                        end.linkTo(parent.end)
-                        width = Dimension.percent(0.6f)
-                        height = Dimension.fillToConstraints
-                    }
-                    .paint(rememberAsyncImagePainter(R.drawable.gradient_vertical))
-            )
-
-            Box(
-                modifier = Modifier
-                    .constrainAs(gradRight) {
-                        end.linkTo(parent.end)
-                        top.linkTo(parent.top)
-                        bottom.linkTo(banner.bottom)
-                        width = Dimension.percent(0.6f)
-                        height = Dimension.fillToConstraints
-                    }
-                    .paint(rememberAsyncImagePainter(R.drawable.gradient_right))
-            )
-
-            if (!isMoving) {
-                Text(
-                    text = currentTime,
-                    color = White,
-                    fontSize = 16.sp,
-                    modifier = Modifier.constrainAs(clock) {
-                        top.linkTo(parent.top, 30.dp)
-                        end.linkTo(guidelineEnd, 40.dp)
-                    }
-                )
-            }
-
-
-            Column(
-                modifier = Modifier
-                    .constrainAs(title) {
-                        start.linkTo(guidelineStart, margin = 25.dp)
-                        top.linkTo(parent.top, 30.dp)
-                    }
-                    .graphicsLayer(alpha = detailAlpha),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.Start,
+                    .fillMaxSize()
+                    .background(Color.Black)
             ) {
 
-                Text(
-                    text = state.title ?: "",
-                    color = White,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                )
+                val [banner, gradHoriz, gradBottom, gradRight, title, clock, listContainer, optionsContainer] = createRefs()
 
-                Spacer(modifier = Modifier.height(14.dp))
+                val guidelineCenter = createGuidelineFromTop(0.5f)
+                val guidelineStart = createGuidelineFromAbsoluteLeft(0.01f)
+                val guidelineEnd = createGuidelineFromAbsoluteRight(0.03f)
 
                 if (!isMoving) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (!state.releaseYear.isNullOrEmpty()) {
-                            Image(
-                                painterResource(id = R.drawable.ic_baseline_calendar_today_24),
-                                contentDescription = "Release Year"
-                            )
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(state.backgroundUrl)
+                            .placeholder(R.drawable.portrait_mode)
+                            .crossfade(false)
+                            .allowHardware(true)
+                            .build(),
+                        error = painterResource(id = R.drawable.portrait_mode),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .constrainAs(banner) {
+                                top.linkTo(parent.top)
+                                bottom.linkTo(guidelineCenter)
+                                end.linkTo(parent.end)
+                                width = Dimension.percent(0.6f)
+                                height = Dimension.ratio("16:9")
+                            }
+                            .padding(top = 15.dp)
+                            .graphicsLayer(alpha = detailAlpha),
+                        contentScale = ContentScale.Crop
+                    )
+                }
 
-                            Spacer(modifier = Modifier.width(12.dp))
-
-                            Text(
-                                text = state.releaseYear!!,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = White
-                            )
-
-                            Spacer(modifier = Modifier.width(12.dp))
+                Box(
+                    modifier = Modifier
+                        .constrainAs(gradHoriz) {
+                            start.linkTo(guidelineStart)
+                            top.linkTo(parent.top)
+                            bottom.linkTo(parent.bottom)
+                            width = Dimension.percent(0.7f)
+                            height = Dimension.fillToConstraints
                         }
+                        .paint(rememberAsyncImagePainter(R.drawable.banner_gradient))
+                )
 
-                        if (!state.developer.isNullOrEmpty()) {
-                            Image(
-                                painterResource(id = R.drawable.ic_baseline_people_24),
-                                contentDescription = "Publisher"
-                            )
-
-                            Spacer(modifier = Modifier.width(12.dp))
-
-                            Text(
-                                text = state.developer!!,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = White
-                            )
+                Box(
+                    modifier = Modifier
+                        .constrainAs(gradBottom) {
+                            bottom.linkTo(banner.bottom)
+                            top.linkTo(parent.top)
+                            end.linkTo(parent.end)
+                            width = Dimension.percent(0.6f)
+                            height = Dimension.fillToConstraints
                         }
-                    }
+                        .paint(rememberAsyncImagePainter(R.drawable.gradient_vertical))
+                )
+
+                Box(
+                    modifier = Modifier
+                        .constrainAs(gradRight) {
+                            end.linkTo(parent.end)
+                            top.linkTo(parent.top)
+                            bottom.linkTo(banner.bottom)
+                            width = Dimension.percent(0.6f)
+                            height = Dimension.fillToConstraints
+                        }
+                        .paint(rememberAsyncImagePainter(R.drawable.gradient_right))
+                )
+
+                if (!isMoving) {
+                    Text(
+                        text = currentTime,
+                        color = White,
+                        fontSize = 16.sp,
+                        modifier = Modifier.constrainAs(clock) {
+                            top.linkTo(parent.top, 30.dp)
+                            end.linkTo(guidelineEnd, 40.dp)
+                        }
+                    )
+                }
+
+
+                Column(
+                    modifier = Modifier
+                        .constrainAs(title) {
+                            start.linkTo(guidelineStart, margin = 25.dp)
+                            top.linkTo(parent.top, 30.dp)
+                        }
+                        .graphicsLayer(alpha = detailAlpha),
+                    verticalArrangement = Arrangement.Top,
+                    horizontalAlignment = Alignment.Start,
+                ) {
+
+                    Text(
+                        text = state.title ?: "",
+                        color = White,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    if (!state.ratingValue.isNullOrEmpty()) {
-                        when (state.ratingValue) {
-                            "Teen" -> {
+                    if (!isMoving) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (!state.releaseYear.isNullOrEmpty()) {
                                 Image(
-                                    painterResource(id = R.drawable.teen),
-                                    contentDescription = "Teen Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
+                                    painterResource(id = R.drawable.ic_baseline_calendar_today_24),
+                                    contentDescription = "Release Year"
                                 )
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Text(
+                                    text = state.releaseYear!!,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = White
+                                )
+
+                                Spacer(modifier = Modifier.width(12.dp))
                             }
 
-                            "Mature" -> {
+                            if (!state.developer.isNullOrEmpty()) {
                                 Image(
-                                    painterResource(id = R.drawable.mature17),
-                                    contentDescription = "Mature Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
+                                    painterResource(id = R.drawable.ic_baseline_people_24),
+                                    contentDescription = "Publisher"
                                 )
-                            }
 
-                            "Everyone" -> {
-                                Image(
-                                    painterResource(id = R.drawable.evereyone),
-                                    contentDescription = "Everyone Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
-                                )
-                            }
+                                Spacer(modifier = Modifier.width(12.dp))
 
-                            "Everyone 10+" -> {
-                                Image(
-                                    painterResource(id = R.drawable.everyone10),
-                                    contentDescription = "Everyone 18 Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
-                                )
-                            }
-
-                            "Adults Only" -> {
-                                Image(
-                                    painterResource(id = R.drawable.adult18),
-                                    contentDescription = "Adult Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
-                                )
-                            }
-
-                            "Rating Pending" -> {
-                                Image(
-                                    painterResource(id = R.drawable.unrated),
-                                    contentDescription = "Unrated Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
-                                )
-                            }
-
-                            else -> {
-                                Image(
-                                    painterResource(id = R.drawable.unrated),
-                                    contentDescription = "Unrated Rating",
-                                    modifier = Modifier
-                                        .width(30.dp)
-                                        .height(60.dp)
+                                Text(
+                                    text = state.developer!!,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = White
                                 )
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                    Row(
-                        horizontalArrangement = Arrangement.Start,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                        if (!state.ratingValue.isNullOrEmpty()) {
+                            when (state.ratingValue) {
+                                "Teen" -> {
+                                    Image(
+                                        painterResource(id = R.drawable.teen),
+                                        contentDescription = "Teen Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
 
-                        if (state.isFavorite) {
-                            Image(
-                                painterResource(id = R.drawable.baseline_favorite_24_red),
-                                contentDescription = "Favorite"
-                            )
+                                "Mature" -> {
+                                    Image(
+                                        painterResource(id = R.drawable.mature17),
+                                        contentDescription = "Mature Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
+
+                                "Everyone" -> {
+                                    Image(
+                                        painterResource(id = R.drawable.evereyone),
+                                        contentDescription = "Everyone Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
+
+                                "Everyone 10+" -> {
+                                    Image(
+                                        painterResource(id = R.drawable.everyone10),
+                                        contentDescription = "Everyone 18 Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
+
+                                "Adults Only" -> {
+                                    Image(
+                                        painterResource(id = R.drawable.adult18),
+                                        contentDescription = "Adult Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
+
+                                "Rating Pending" -> {
+                                    Image(
+                                        painterResource(id = R.drawable.unrated),
+                                        contentDescription = "Unrated Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
+
+                                else -> {
+                                    Image(
+                                        painterResource(id = R.drawable.unrated),
+                                        contentDescription = "Unrated Rating",
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .height(60.dp)
+                                    )
+                                }
+                            }
                         }
 
-                        Spacer(modifier = Modifier.width(if (state.isFavorite) 12.dp else 0.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                        if (!state.ratingText.isNullOrEmpty()) {
-                            val ratingValue = state.ratingText!!.take(1).toIntOrNull() ?: 0
-                            val value = (ratingValue.toFloat() / 2f)
+                        Row(
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
 
-                            StarRatingBar(
-                                value = value,
+                            if (state.isFavorite) {
+                                Image(
+                                    painterResource(id = R.drawable.baseline_favorite_24_red),
+                                    contentDescription = "Favorite"
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(if (state.isFavorite) 12.dp else 0.dp))
+
+                            if (!state.ratingText.isNullOrEmpty()) {
+                                val ratingValue = state.ratingText!!.take(1).toIntOrNull() ?: 0
+                                val value = (ratingValue.toFloat() / 2f)
+
+                                StarRatingBar(
+                                    value = value,
+                                    modifier = Modifier
+                                        .background(Color.Transparent),
+                                    numOfSteps = 5,
+                                    stepSize = StepSize.HALF,
+                                    spaceBetween = 2.dp
+                                )
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Text(
+                                    text = state.ratingText!!,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = White
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        if (!state.description.isNullOrEmpty()) {
+                            Text(
+                                text = state.description ?: stringResource(R.string.No_Details),
+                                color = White,
+                                fontSize = 14.sp,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
-                                    .background(Color.Transparent),
-                                numOfSteps = 5,
-                                stepSize = StepSize.HALF,
-                                spaceBetween = 2.dp
-                            )
-
-                            Spacer(modifier = Modifier.width(12.dp))
-
-                            Text(
-                                text = state.ratingText!!,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = White
+                                    .width(400.dp)
                             )
                         }
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                Box(
+                    modifier = Modifier.constrainAs(listContainer) {
+                        top.linkTo(guidelineCenter)
+                        bottom.linkTo(parent.bottom)
+                        start.linkTo(parent.start, 25.dp)
+                        end.linkTo(parent.end)
+                        width = Dimension.fillToConstraints
+                        height = Dimension.value(200.dp)
+                    }
+                ) {
+                    content()
+                }
 
-                    if (!state.description.isNullOrEmpty()) {
-                        Text(
-                            text = state.description ?: stringResource(R.string.No_Details),
-                            color = White,
-                            fontSize = 14.sp,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .width(400.dp)
-                        )
+                AnimatedVisibility(
+                    visible = showOptions,
+                    enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+                    exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
+                    modifier = Modifier.constrainAs(optionsContainer) {
+                        top.linkTo(parent.top, margin = 30.dp)
+                        bottom.linkTo(parent.bottom, margin = 30.dp)
+                        end.linkTo(parent.end, margin = 24.dp)
+                        height = Dimension.fillToConstraints
+                    }
+                ) {
+                    OptionsOverlay(
+                        hdrActive = currentConfig.enableHdr,
+                        viewModel = viewModel,
+                        onDismiss = {
+                            viewModel.setShowOptions(false)
+                            viewModel.setItemSelected(1)
+                        }
+                    )
+                    LaunchedEffect(activity) {
+                        val cacheSize = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                            CacheHelper.getDirSizeString(activity)
+                        }
+                        viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))
                     }
                 }
-            }
-
-            Box(
-                modifier = Modifier.constrainAs(listContainer) {
-                    top.linkTo(guidelineCenter)
-                    bottom.linkTo(parent.bottom)
-                    start.linkTo(parent.start, 25.dp)
-                    end.linkTo(parent.end)
-                    width = Dimension.fillToConstraints
-                    height = Dimension.value(200.dp)
-                }
-            ) {
-                content()
             }
         }
     }

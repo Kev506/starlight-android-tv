@@ -6,7 +6,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.navigation.NavHostController
 import com.starlight.computers.ComputerManagerService.ComputerManagerBinder
-import com.starlight.navigation.Screens
 import com.starlight.nvstream.http.ComputerDetails
 import com.starlight.nvstream.http.NvApp
 import com.starlight.ui.helpers.ComputerHelper
@@ -14,7 +13,6 @@ import com.starlight.ui.helpers.DataCollectionHelper
 import com.starlight.ui.helpers.FavoritesHelper
 import com.starlight.ui.helpers.GameScreenHelper
 import com.starlight.ui.helpers.HomeScreenHelper
-import com.starlight.ui.helpers.OptionsHelper.TvItem
 import com.starlight.ui.helpers.TvHomeHelper
 import com.starlight.utils.AppComputerObject
 import com.starlight.utils.ComputerObject
@@ -145,10 +143,6 @@ class MainViewModel : ViewModel() {
     val isDetailsScreen: LiveData<Boolean>
         field = MutableLiveData(false)
 
-    // LiveData for options screen state
-    val isOptionsScreen: LiveData<Boolean>
-        field = MutableLiveData(false)
-
     // LiveData for screen state
     val screen: LiveData<String>
         field = MutableLiveData<String>()
@@ -261,6 +255,10 @@ class MainViewModel : ViewModel() {
     val showInStreamSettings: LiveData<Boolean>
         field = MutableLiveData(false)
 
+    // LiveData for in-stream quick options overlay
+    val showOptions: LiveData<Boolean>
+        field = MutableLiveData(false)
+
     // LiveData for notification overlay
     val notificationOverlay: LiveData<Boolean>
         field = MutableLiveData(false)
@@ -321,16 +319,8 @@ class MainViewModel : ViewModel() {
     val isFavoritesVisible: LiveData<Boolean>
         field = MutableLiveData(false)
 
-    // LiveData for drawer can focus
-    val currentRoute: LiveData<String>
-        field = MutableLiveData(Screens.MainScreen.route)
-
     // LiveData for stats enabled
     val isStatsEnabled: LiveData<Boolean>
-        field = MutableLiveData(false)
-
-    // LiveData for has favorites
-    val hasFavorites: LiveData<Boolean>
         field = MutableLiveData(false)
 
     // LiveData for has database
@@ -413,9 +403,9 @@ class MainViewModel : ViewModel() {
     val cachedAppName: LiveData<String>
         field = MutableLiveData("")
 
-    // Items list for the OptionsScreen
-    val items = mutableStateListOf<TvItem>()
-    val tvItems: List<TvItem> = items
+    // LiveData for cache size
+    val cacheSize: LiveData<String>
+        field = MutableLiveData("")
 
     // Videos list for the VideoScreen
     val videos = mutableStateListOf<DbVideoItem>()
@@ -434,6 +424,10 @@ class MainViewModel : ViewModel() {
     // Computers list for the grids
     val computerItems = mutableStateListOf<ComputerObject>()
     val computers: List<ComputerObject> = computerItems
+
+    fun setCacheSize(value: String) {
+        this.cacheSize.value = value
+    }
 
     fun setCachedAppName(value: String?) {
         this.cachedAppName.value = value ?: ""
@@ -529,10 +523,6 @@ class MainViewModel : ViewModel() {
 
     fun setDetailsScreenState(isDetailsScreen: Boolean) {
         this.isDetailsScreen.value = isDetailsScreen
-    }
-
-    fun setOptionsScreenState(isOptionsScreen: Boolean) {
-        this.isOptionsScreen.value = isOptionsScreen
     }
 
     fun setScreenState(screen: String) {
@@ -731,20 +721,12 @@ class MainViewModel : ViewModel() {
         isFavoritesVisible.value = visible
     }
 
-    fun setRoute(route: String) {
-        currentRoute.value = route
-    }
-
     fun setIsPaired(value: Boolean) {
         isPaired.value = value
     }
 
     fun setIsOffline(value: Boolean) {
         isOffline.value = value
-    }
-
-    fun setHasFavorites(value: Boolean) {
-        hasFavorites.value = value
     }
 
     fun setIsStatsEnabled(value: Boolean) {
@@ -801,6 +783,10 @@ class MainViewModel : ViewModel() {
 
     fun setShowInStreamSettings(value: Boolean) {
         showInStreamSettings.value = value
+    }
+
+    fun setShowOptions(value: Boolean) {
+        showOptions.value = value
     }
 
 }

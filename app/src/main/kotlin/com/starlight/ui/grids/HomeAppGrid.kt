@@ -208,13 +208,31 @@ fun HomeAppGridContent(
     val startWithQuit by viewModel.startWithQuit.observeAsState(false)
     var focusTrigger by remember { mutableIntStateOf(0) }
     var isGridReady by remember { mutableStateOf(false) }
+    val showOptions by viewModel.showOptions.observeAsState(false)
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
     val gridState = rememberLazyGridState()
 
     config?.let { currentConfig ->
 
-        LaunchedEffect(key1 = data.size, key2 = isSideMenuOpen, key3 = focusTrigger) {
-            if (!isSideMenuOpen && data.isNotEmpty()) {
+        LaunchedEffect(showOptions) {
+            if (showOptions) {
+                focusManager.clearFocus(true)
+            } else {
+                val target = currentConfig.selectedPosition.coerceIn(
+                        0,
+                        data.lastIndex.coerceAtLeast(0)
+                    )
+                focusRequesters.getOrNull(target)?.requestFocus()
+            }
+        }
+
+        LaunchedEffect(
+            key1 = data.size,
+            key2 = isSideMenuOpen,
+            key3 = focusTrigger,
+            key4 = showOptions
+        ) {
+            if (!isSideMenuOpen && data.isNotEmpty() && !showOptions) {
                 if (reloaded) yield() else delay(100.milliseconds)
                 val target =
                     if (reloaded) 0 else currentConfig.selectedPosition.coerceIn(
@@ -473,134 +491,140 @@ fun HomeAppGridContent(
                     )
                 }
             }
-        }
 
-        when {
-            showDialog -> {
-                AlertDialog(
-                    dialogTitle = title,
-                    dialogText = message,
-                    confirm = confirmButtonLabel,
-                    icon = icon,
-                    isNeutralRequired = isNeutralRequired,
-                    isCancelRequired = isCancelRequired,
-                    onConfirmation = {
-                        if (isQuitting) {
-                            viewModel.setIsQuitting(false)
-                            viewModel.setDialogValue(false)
-                            coroutineScope.launch {
-                                selectedApp!!.app?.let {
-                                    computer?.let { gameComputer ->
-                                        managerBinder?.let { binder ->
-                                            ServerHelper.doQuit(
-                                                parent = activity,
-                                                computer = gameComputer,
-                                                app = it,
-                                                binder = binder,
-                                                onComplete = homeScreenHelper.quitJob(selectedApp!!),
-                                                viewModel = viewModel
-                                            )
+            when {
+                showDialog -> {
+                    AlertDialog(
+                        dialogTitle = title,
+                        dialogText = message,
+                        confirm = confirmButtonLabel,
+                        icon = icon,
+                        isNeutralRequired = isNeutralRequired,
+                        isCancelRequired = isCancelRequired,
+                        onConfirmation = {
+                            if (isQuitting) {
+                                viewModel.setIsQuitting(false)
+                                viewModel.setDialogValue(false)
+                                coroutineScope.launch {
+                                    selectedApp!!.app?.let {
+                                        computer?.let { gameComputer ->
+                                            managerBinder?.let { binder ->
+                                                ServerHelper.doQuit(
+                                                    parent = activity,
+                                                    computer = gameComputer,
+                                                    app = it,
+                                                    binder = binder,
+                                                    onComplete = homeScreenHelper.quitJob(
+                                                        selectedApp!!
+                                                    ),
+                                                    viewModel = viewModel
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        } else if (startWithQuit) {
-                            viewModel.setAppRunning(true)
-                            viewModel.setStartWithQuit(false)
-                            viewModel.setDialogValue(false)
-                            coroutineScope.launch {
-                                selectedApp!!.app?.let {
-                                    computer?.let { gameComputer ->
-                                        managerBinder?.let { binder ->
-                                            ServerHelper.doQuit(
-                                                parent = activity,
-                                                computer = gameComputer,
-                                                app = it,
-                                                binder = binder,
-                                                onComplete = homeScreenHelper.quitJob(selectedApp!!),
-                                                viewModel = viewModel
-                                            )
+                            } else if (startWithQuit) {
+                                viewModel.setAppRunning(true)
+                                viewModel.setStartWithQuit(false)
+                                viewModel.setDialogValue(false)
+                                coroutineScope.launch {
+                                    selectedApp!!.app?.let {
+                                        computer?.let { gameComputer ->
+                                            managerBinder?.let { binder ->
+                                                ServerHelper.doQuit(
+                                                    parent = activity,
+                                                    computer = gameComputer,
+                                                    app = it,
+                                                    binder = binder,
+                                                    onComplete = homeScreenHelper.quitJob(
+                                                        selectedApp!!
+                                                    ),
+                                                    viewModel = viewModel
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            homeScreenHelper.showDetails(
-                                app = selectedApp,
-                                managerBinder = managerBinder,
-                                computer = computer,
-                                uuid = computer?.uuid
-                            )
-                        } else if (isCrash) {
-                            viewModel.setIsCrash(false)
-                            coroutineScope.launch(Dispatchers.IO) {
-                                context.dataStore.edit { preferences ->
-                                    preferences[intPreferencesKey(PREF_KEY_LAST_NOTIFIED_CRASH_COUNT)] =
-                                        crashCount
+                                homeScreenHelper.showDetails(
+                                    app = selectedApp,
+                                    managerBinder = managerBinder,
+                                    computer = computer,
+                                    uuid = computer?.uuid
+                                )
+                            } else if (isCrash) {
+                                viewModel.setIsCrash(false)
+                                coroutineScope.launch(Dispatchers.IO) {
+                                    context.dataStore.edit { preferences ->
+                                        preferences[intPreferencesKey(
+                                            PREF_KEY_LAST_NOTIFIED_CRASH_COUNT
+                                        )] =
+                                            crashCount
+                                    }
                                 }
+                                viewModel.updateCrashState(false)
+                                viewModel.setDialogValue(false)
                             }
-                            viewModel.updateCrashState(false)
+                        },
+                        onDismissRequest = {
                             viewModel.setDialogValue(false)
-                        }
-                    },
-                    onDismissRequest = {
-                        viewModel.setDialogValue(false)
-                        if (isQuitting) {
-                            viewModel.setIsQuitting(false)
-                        } else if (startWithQuit) {
-                            viewModel.setStartWithQuit(false)
-                            viewModel.setAppRunning(false)
-                        } else if (isCrash) {
-                            viewModel.setIsCrash(false)
-                            viewModel.updateCrashState(false)
-                            viewModel.setDialogValue(false)
-                        }
-                    },
-                    onNeutralRequest = {},
-                    dismiss = cancelButtonLabel,
-                    neutral = neutralButtonLabel,
-                    dismissOnBackPress = true,
-                    viewModel = viewModel
-                )
-            }
-        }
-        when {
-            crashState -> {
-                // Show different dialogs based on crash frequency
-                if (crashCount % 3 == 0) {
-                    UiHelper.resetStreamingSettings(
-                        context
+                            if (isQuitting) {
+                                viewModel.setIsQuitting(false)
+                            } else if (startWithQuit) {
+                                viewModel.setStartWithQuit(false)
+                                viewModel.setAppRunning(false)
+                            } else if (isCrash) {
+                                viewModel.setIsCrash(false)
+                                viewModel.updateCrashState(false)
+                                viewModel.setDialogValue(false)
+                            }
+                        },
+                        onNeutralRequest = {},
+                        dismiss = cancelButtonLabel,
+                        neutral = neutralButtonLabel,
+                        dismissOnBackPress = true,
+                        viewModel = viewModel
                     )
-                    viewModel.setDialogValue(true)
-                    viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-                    viewModel.setDialogTitle(
-                        stringResource(R.string.title_decoding_reset)
-                    )
-                    viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
-                    viewModel.setConfirmButtonLabel(
-                        stringResource(R.string.confirm)
-                    )
-                    viewModel.setIsCrash(true)
-                    viewModel.setIsCancelRequired(false)
-                    viewModel.setDismissOnBack(true)
-                } else {
-                    viewModel.setDialogValue(true)
-                    viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
-                    viewModel.setDialogTitle(
-                        stringResource(R.string.title_decoding_error)
-                    )
-                    viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
-                    viewModel.setConfirmButtonLabel(
-                        stringResource(R.string.confirm)
-                    )
-                    viewModel.setIsCrash(true)
-                    viewModel.setIsCancelRequired(false)
-                    viewModel.setDismissOnBack(true)
                 }
             }
+            when {
+                crashState -> {
+                    // Show different dialogs based on crash frequency
+                    if (crashCount % 3 == 0) {
+                        UiHelper.resetStreamingSettings(
+                            context
+                        )
+                        viewModel.setDialogValue(true)
+                        viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
+                        viewModel.setDialogTitle(
+                            stringResource(R.string.title_decoding_reset)
+                        )
+                        viewModel.setDialogMessage(stringResource(R.string.message_decoding_reset))
+                        viewModel.setConfirmButtonLabel(
+                            stringResource(R.string.confirm)
+                        )
+                        viewModel.setIsCrash(true)
+                        viewModel.setIsCancelRequired(false)
+                        viewModel.setDismissOnBack(true)
+                    } else {
+                        viewModel.setDialogValue(true)
+                        viewModel.setDialogImage(R.drawable.baseline_error_outline_24)
+                        viewModel.setDialogTitle(
+                            stringResource(R.string.title_decoding_error)
+                        )
+                        viewModel.setDialogMessage(stringResource(R.string.message_decoding_error))
+                        viewModel.setConfirmButtonLabel(
+                            stringResource(R.string.confirm)
+                        )
+                        viewModel.setIsCrash(true)
+                        viewModel.setIsCancelRequired(false)
+                        viewModel.setDismissOnBack(true)
+                    }
+                }
 
-            else -> {
-                LaunchedEffect(Unit) {
-                    viewModel.updateCrashState(false)
+                else -> {
+                    LaunchedEffect(Unit) {
+                        viewModel.updateCrashState(false)
+                    }
                 }
             }
         }

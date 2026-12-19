@@ -427,4 +427,14 @@
     <string name="quick_settings_title">빠른 설정</string>
     <string name="quick_settings_category_display">디스플레이 및 오버레이</string>
     <string name="quick_settings_hint">변경 사항은 즉시 적용됩니다. • 뒤로 가기를 눌러 닫으세요.</string>
+    <string name="all_settings">모든 설정을 보려면 선택하세요.</string>
+    <string name="support_and_help">도움말 및 지원을 보려면 선택하세요.</string>
+    <string name="settings_back_hint">뒤로 가기를 눌러 돌아가세요</string>
+    <string name="settings_cat_privacy_summary">익명 통계 및 개인정보 보호정책</string>
+    <string name="settings_cat_basic_summary">해상도, FPS, 비트레이트, 프레임 페이싱 및 스케일링</string>
+    <string name="settings_cat_audio_summary">서라운드 사운드, 오디오 포맷, AAudio 및 이퀄라이저</string>
+    <string name="settings_cat_gamepad_summary">데드존, 컨트롤러 감지, USB 드라이버 및 마우스 모드</string>
+    <string name="settings_cat_input_summary">마우스 탐색, 원격 데스크톱 모드 및 원격 키</string>
+    <string name="settings_cat_ui_summary">화면 속 화면, 자막 및 앱 언어</string>
+    <string name="settings_cat_advanced_summary">프레임 속도 잠금 해제, 코덱, 전체 범위 및 스트림 오버레이</string>
 </resources>

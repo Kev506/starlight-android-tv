@@ -429,4 +429,14 @@ Anche l\'utilizzo del software desktop remoto può causare questo errore. Prova 
     <string name="quick_settings_title">Impostazioni rapide</string>
     <string name="quick_settings_category_display">Visualizzazione e sovrapposizioni</string>
     <string name="quick_settings_hint">Le modifiche vengono applicate immediatamente • Premi Indietro per chiudere</string>
+    <string name="all_settings">Seleziona per visualizzare tutte le impostazioni.</string>
+    <string name="support_and_help">Seleziona per visualizzare la guida e il supporto.</string>
+    <string name="settings_back_hint">Premi Indietro per tornare</string>
+    <string name="settings_cat_privacy_summary">Statistiche anonime e informativa sulla privacy</string>
+    <string name="settings_cat_basic_summary">Risoluzione, FPS, bitrate, ritmo dei fotogrammi e ridimensionamento</string>
+    <string name="settings_cat_audio_summary">Audio surround, formato audio, AAudio ed equalizzatore</string>
+    <string name="settings_cat_gamepad_summary">Zona morta, rilevamento del controller, driver USB e modalità mouse</string>
+    <string name="settings_cat_input_summary">Navigazione tramite mouse, modalità desktop remoto e tasti remoti</string>
+    <string name="settings_cat_ui_summary">Picture-in-Picture, sottotitoli e lingua dell\'app</string>
+    <string name="settings_cat_advanced_summary">Sblocco del frame rate, codec, gamma completa e sovrapposizioni di streaming</string>
 </resources>

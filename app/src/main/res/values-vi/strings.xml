@@ -429,4 +429,14 @@ Sử dụng phần mềm máy tính từ xa cũng có thể gây ra lỗi này. 
     <string name="quick_settings_title">Cài đặt nhanh</string>
     <string name="quick_settings_category_display"><![CDATA[Màn hình & Lớp phủ]]></string>
     <string name="quick_settings_hint">Các thay đổi có hiệu lực ngay lập tức • Nhấn Quay lại để đóng</string>
+    <string name="all_settings">Chọn để xem tất cả cài đặt.</string>
+    <string name="support_and_help">Chọn để xem trợ giúp và hỗ trợ.</string>
+    <string name="settings_back_hint">Nhấn nút Quay lại để trở về</string>
+    <string name="settings_cat_privacy_summary">Thống kê ẩn danh và chính sách bảo mật</string>
+    <string name="settings_cat_basic_summary">Độ phân giải, FPS, tốc độ bit, tốc độ khung hình và tỷ lệ thu phóng</string>
+    <string name="settings_cat_audio_summary">Âm thanh vòm, định dạng âm thanh, AAudio và bộ cân bằng âm thanh</string>
+    <string name="settings_cat_gamepad_summary">Vùng chết, phát hiện bộ điều khiển, trình điều khiển USB và chế độ chuột</string>
+    <string name="settings_cat_input_summary">Điều hướng bằng chuột, chế độ máy tính từ xa và các phím điều khiển từ xa</string>
+    <string name="settings_cat_ui_summary">Chế độ hình trong hình, phụ đề và ngôn ngữ ứng dụng</string>
+    <string name="settings_cat_advanced_summary">Mở khóa tốc độ khung hình, codec, dải màu đầy đủ và lớp phủ luồng</string>
 </resources>

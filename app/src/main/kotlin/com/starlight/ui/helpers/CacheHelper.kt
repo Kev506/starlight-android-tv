@@ -1,6 +1,8 @@
 package com.starlight.ui.helpers
 
 import android.content.Context
+import com.starlight.R
+import com.starlight.models.MainViewModel
 import org.jetbrains.annotations.Contract
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -132,8 +134,9 @@ object CacheHelper {
     }
 
     // Helper function to clear app cache
-    fun clearAppCache(context: Context) {
+    fun clearAppCache(context: Context, viewModel: MainViewModel) {
         context.cacheDir?.deleteRecursively()
         context.externalCacheDir?.deleteRecursively()
+        viewModel.setCacheSize(context.getString(R.string.cache, getDirSizeString(context)))
     }
 }

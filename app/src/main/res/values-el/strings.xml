@@ -428,4 +428,14 @@
     <string name="quick_settings_title">Γρήγορες ρυθμίσεις</string>
     <string name="quick_settings_category_display"><![CDATA[Εμφάνιση & Επικαλύψεις]]></string>
     <string name="quick_settings_hint">Οι αλλαγές ισχύουν αμέσως • Πατήστε Πίσω για κλείσιμο</string>
+    <string name="all_settings">Επιλέξτε για να δείτε όλες τις ρυθμίσεις.</string>
+    <string name="support_and_help">Επιλέξτε για να δείτε βοήθεια και υποστήριξη.</string>
+    <string name="settings_back_hint">Πατήστε Πίσω για να επιστρέψετε</string>
+    <string name="settings_cat_privacy_summary">Ανώνυμα στατιστικά στοιχεία και πολιτική απορρήτου</string>
+    <string name="settings_cat_basic_summary">Ανάλυση, FPS, ρυθμός μετάδοσης bit, ρυθμός καρέ και κλιμάκωση</string>
+    <string name="settings_cat_audio_summary">Ήχος surround, μορφή ήχου, AAudio και ισοσταθμιστής</string>
+    <string name="settings_cat_gamepad_summary">Νεκρή ζώνη, ανίχνευση ελεγκτή, πρόγραμμα οδήγησης USB και λειτουργία ποντικιού</string>
+    <string name="settings_cat_input_summary">Πλοήγηση με ποντίκι, λειτουργία απομακρυσμένης επιφάνειας εργασίας και πλήκτρα τηλεχειρισμού</string>
+    <string name="settings_cat_ui_summary">Εικόνα-εντός-εικόνας, λεζάντες και γλώσσα εφαρμογής</string>
+    <string name="settings_cat_advanced_summary">Ξεκλείδωμα ρυθμού καρέ, κωδικοποιητές, πλήρες εύρος και επικαλύψεις ροής</string>
 </resources>

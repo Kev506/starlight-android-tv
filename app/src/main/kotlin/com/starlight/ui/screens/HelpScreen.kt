@@ -22,8 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
-import com.starlight.models.MainViewModel
-import com.starlight.navigation.Screens
 
 /**
  * Created by Kevin Andrews on 21/08/2026.
@@ -32,7 +30,7 @@ import com.starlight.navigation.Screens
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun HelpScreen(
-    url: String, viewModel: MainViewModel
+    url: String
 ) {
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
     val focusRequester = remember { FocusRequester() }
@@ -104,12 +102,6 @@ fun HelpScreen(
                 webView.stopLoading()
                 webView.removeAllViews()
                 webView.destroy()
-
-                val targetRoute = viewModel.currentRoute.value
-
-                if (targetRoute == Screens.SettingsScreen.route) {
-                    viewModel.setOptionsScreenState(true)
-                }
             }
         )
     }

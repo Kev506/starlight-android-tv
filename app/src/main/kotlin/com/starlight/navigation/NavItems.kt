@@ -12,9 +12,7 @@ enum class Screens(val route: String) {
     HomeScreen("home"),
     FavoritesScreen("favorites"),
     MainScreen("main"),
-    MainSettingsScreen("main settings"),
     DataCollectionScreen("data collection"),
-    SettingsScreen("settings"),
     AddPcScreen("add pc"),
     HelpScreen("help"),
     DetailsScreen("details"),
@@ -62,7 +60,7 @@ val listOfNavItems = listOf(
     NavItems(
         id = 3,
         title = R.string.settings,
-        route = Screens.SettingsScreen.route,
+        route = null,
         selectedIcon = R.drawable.baseline_settings_24,
         group = NavGroup.SYSTEM
     ),
@@ -104,7 +102,7 @@ val listOfNavItems = listOf(
     NavItems(
         id = 5,
         title = R.string.settings,
-        route = Screens.SettingsScreen.route,
+        route = null,
         selectedIcon = R.drawable.baseline_settings_24,
         group = NavGroup.APPS
     )

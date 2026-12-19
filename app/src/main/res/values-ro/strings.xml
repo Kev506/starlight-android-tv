@@ -429,4 +429,14 @@ Utilizarea software-ului pentru desktop la distanță poate provoca, de asemenea
     <string name="quick_settings_title">Setări rapide</string>
     <string name="quick_settings_category_display">Afișaj și suprapuneri</string>
     <string name="quick_settings_hint">Modificările se aplică imediat • Apăsați Înapoi pentru a închide</string>
+    <string name="all_settings">Selectați pentru a vizualiza toate setările.</string>
+    <string name="support_and_help">Selectați pentru a vizualiza ajutorul și asistența.</string>
+    <string name="settings_back_hint">Apăsați Înapoi pentru a reveni</string>
+    <string name="settings_cat_privacy_summary">Statistici anonime și politică de confidențialitate</string>
+    <string name="settings_cat_basic_summary">Rezoluție, FPS, rată de biți, ritm de cadre și scalare</string>
+    <string name="settings_cat_audio_summary">Sunet surround, format audio, AAudio și egalizator</string>
+    <string name="settings_cat_gamepad_summary">Zonă inactivă, detectare controler, driver USB și mod mouse</string>
+    <string name="settings_cat_input_summary">Navigare cu mouse-ul, modul desktop la distanță și taste la distanță</string>
+    <string name="settings_cat_ui_summary">Imagine în imagine, subtitrări și limba aplicației</string>
+    <string name="settings_cat_advanced_summary">Deblocarea ratei de cadre, codecuri, gamă completă și suprapuneri de flux</string>
 </resources>

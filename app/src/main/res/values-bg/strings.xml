@@ -427,4 +427,14 @@
     <string name="quick_settings_title">Бързи настройки</string>
     <string name="quick_settings_category_display">Дисплей и наслагвания</string>
     <string name="quick_settings_hint">Промените се прилагат незабавно • Натиснете „Назад“, за да затворите</string>
+    <string name="all_settings">Изберете, за да видите всички настройки.</string>
+    <string name="support_and_help">Изберете, за да видите помощ и поддръжка.</string>
+    <string name="settings_back_hint">Натиснете „Назад“, за да се върнете</string>
+    <string name="settings_cat_privacy_summary">Анонимна статистика и политика за поверителност</string>
+    <string name="settings_cat_basic_summary">Резолюция, FPS, битрейт, кадрова скорост и мащабиране</string>
+    <string name="settings_cat_audio_summary">Съраунд звук, аудио формат, AAudio и еквалайзер</string>
+    <string name="settings_cat_gamepad_summary">Мъртва зона, откриване на контролер, USB драйвер и режим на мишка</string>
+    <string name="settings_cat_input_summary">Навигация с мишката, режим на отдалечен работен плот и клавиши за дистанционно управление</string>
+    <string name="settings_cat_ui_summary">Картина в картината, субтитри и език на приложението</string>
+    <string name="settings_cat_advanced_summary">Отключване на честотата на кадрите, кодеци, пълен диапазон и наслагвания на потоци</string>
 </resources>

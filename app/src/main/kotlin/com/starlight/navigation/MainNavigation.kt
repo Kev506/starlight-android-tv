@@ -40,8 +40,6 @@ import com.starlight.ui.screens.GameDetailsScreen
 import com.starlight.ui.screens.GameScreen
 import com.starlight.ui.screens.HelpScreen
 import com.starlight.ui.screens.HomeScreen
-import com.starlight.ui.screens.OptionsScreen
-import com.starlight.ui.screens.SettingsScreen
 import com.starlight.ui.screens.VideoGridScreen
 import com.starlight.utils.Constants.KEY_FAV_SELECTED_POSITION
 import com.starlight.utils.Constants.KEY_SELECTED_POSITION
@@ -204,34 +202,12 @@ fun MainNavigation(viewModel: MainViewModel) {
             )
         }
 
-        composable(Screens.SettingsScreen.route) {
-            viewModel.setScreenState("SettingsScreen")
-
-            CompositionLocalProvider(LocalBringIntoViewSpec provides tvBringIntoViewSpec) {
-                OptionsScreen(
-                    viewModel = viewModel,
-                    tvItems = viewModel.tvItems
-                )
-            }
-        }
-
         composable(Screens.HelpScreen.route) {
             viewModel.setScreenState("HelpScreen")
 
             viewModel.url.value?.let { it1 ->
                 HelpScreen(
-                    url = it1,
-                    viewModel = viewModel
-                )
-            }
-        }
-
-        composable(Screens.MainSettingsScreen.route) {
-            viewModel.setScreenState("MainSettingsScreen")
-
-            key(refreshId) {
-                SettingsScreen(
-                    viewModel = viewModel
+                    url = it1
                 )
             }
         }

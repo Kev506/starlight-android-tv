@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "cert-msc50-cpp"
 #include "Limelight-internal.h"
 
 #include <rs.h>
@@ -393,7 +395,7 @@ static int reconstructFrame(PRTP_VIDEO_QUEUE queue) {
                     LC_ASSERT_VT(!queue->multiFecCapable || nvPacket->multiFecBlocks == droppedNvPacket->multiFecBlocks);
 
                     // Check the data itself - use memcmp() and only loop if an error is detected
-                    if (memcmp(nvPacket + 1, droppedNvPacket + 1, droppedDataLength)) {
+                    if (memcmp(nvPacket + 1, droppedNvPacket + 1, droppedDataLength) != 0) {
                         unsigned char* actualData = (unsigned char*)(nvPacket + 1);
                         unsigned char* expectedData = (unsigned char*)(droppedNvPacket + 1);
                         for (j = 0; j < droppedDataLength; j++) {
@@ -814,3 +816,5 @@ int RtpvAddPacket(PRTP_VIDEO_QUEUE queue, PRTP_PACKET packet, int length,
         return RTPF_RET_QUEUED;
     }
 }
+
+#pragma clang diagnostic pop

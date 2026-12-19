@@ -427,4 +427,14 @@ Tuto chybu může způsobit také použití softwaru pro vzdálenou plochu. Zkus
     <string name="quick_settings_title">Rychlé nastavení</string>
     <string name="quick_settings_category_display">Zobrazení a překryvy</string>
     <string name="quick_settings_hint">Změny se projeví okamžitě • Stisknutím tlačítka Zpět zavřete</string>
+    <string name="all_settings">Vyberte pro zobrazení všech nastavení.</string>
+    <string name="support_and_help">Vyberte pro zobrazení nápovědy a podpory.</string>
+    <string name="settings_back_hint">Stiskněte Zpět pro návrat</string>
+    <string name="settings_cat_privacy_summary">Anonymní statistiky a zásady ochrany osobních údajů</string>
+    <string name="settings_cat_basic_summary">Rozlišení, FPS, bitrate, snímková rychlost a škálování</string>
+    <string name="settings_cat_audio_summary">Prostorový zvuk, zvukový formát, AAudio a ekvalizér</string>
+    <string name="settings_cat_gamepad_summary">Mrtvé zóny, detekce ovladače, ovladač USB a režim myši</string>
+    <string name="settings_cat_input_summary">Navigace myší, režim vzdálené plochy a klávesy vzdáleného ovládání</string>
+    <string name="settings_cat_ui_summary">Obraz v obraze, titulky a jazyk aplikace</string>
+    <string name="settings_cat_advanced_summary">Odemknutí snímkové frekvence, kodeky, plný rozsah a překrytí streamu</string>
 </resources>

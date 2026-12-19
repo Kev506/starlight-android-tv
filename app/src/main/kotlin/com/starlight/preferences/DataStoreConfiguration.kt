@@ -436,7 +436,7 @@ object PreferenceKeys {
             10,
             20,
             30,
-            50,
+            40,
             -1
         )
 
