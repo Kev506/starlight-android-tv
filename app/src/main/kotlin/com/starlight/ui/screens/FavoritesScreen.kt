@@ -65,6 +65,7 @@ import com.starlight.ui.composables.StarRatingBar
 import com.starlight.ui.composables.StepSize
 import com.starlight.ui.helpers.CacheHelper
 import com.starlight.ui.helpers.TranslatorHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -501,12 +502,12 @@ fun FavoritesScreenContent(
                             viewModel.setItemSelected(1)
                         }
                     )
-                    viewModel.setCacheSize(
-                        stringResource(
-                            R.string.cache,
+                    LaunchedEffect(activity) {
+                        val cacheSize = kotlinx.coroutines.withContext(Dispatchers.IO) {
                             CacheHelper.getDirSizeString(activity)
-                        )
-                    )
+                        }
+                        viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))
+                    }
                 }
             }
         }
