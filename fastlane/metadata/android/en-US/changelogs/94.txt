@@ -1,4 +1,4 @@
-- Removed Settings an options screens, in favor of a modern settings UX overlay to control all app settings easily.
+- Removed Settings and options screens, in favour of a modern settings UX overlay to control all app settings easily.
 - General code improvments.
 - Updated translations.
 - Bumped app version.

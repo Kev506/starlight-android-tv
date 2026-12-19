@@ -404,7 +404,6 @@ fun OptionsOverlay(
                                 SettingsCategory.ADVANCED -> AdvancedSettingsPage(
                                     currentConfig = currentConfig,
                                     capabilities = capabilities,
-                                    viewModel = viewModel,
                                     isDialogOpen = isSettingsDialogOpen,
                                     onToggleBooleanPref = ::toggleBooleanPref,
                                     onOpenDialog = { activeSettingsDialog = it },

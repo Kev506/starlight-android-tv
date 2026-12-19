@@ -203,7 +203,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.3.0")
     implementation("androidx.compose.runtime:runtime-saveable:1.13.1")
     implementation("androidx.compose.runtime:runtime:1.13.1")
-    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.constraintlayout:constraintlayout-compose:1.1.2")
     implementation("androidx.compose.material3:material3:1.5.0")
     implementation("androidx.compose.ui:ui")

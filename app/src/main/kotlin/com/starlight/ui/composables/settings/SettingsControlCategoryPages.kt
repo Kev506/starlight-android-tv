@@ -12,7 +12,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.starlight.R
-import com.starlight.models.MainViewModel
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.ui.composables.QuickSettingsToggleItem
 import com.starlight.utils.Constants.ABSOLUTE_MOUSE_MODE_PREF_STRING
@@ -293,7 +292,6 @@ fun UiSettingsPage(
 fun AdvancedSettingsPage(
     currentConfig: DataStoreConfiguration,
     capabilities: SettingsCapabilities,
-    viewModel: MainViewModel,
     isDialogOpen: Boolean,
     onToggleBooleanPref: (String, Boolean) -> Unit,
     onOpenDialog: (SettingsDialogRequest) -> Unit,

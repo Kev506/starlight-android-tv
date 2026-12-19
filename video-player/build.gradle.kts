@@ -107,7 +107,7 @@ dependencies {
     api(platform("androidx.compose:compose-bom:2026.12.00"))
     api("androidx.compose.runtime:runtime-saveable:1.13.1")
     api("androidx.compose.runtime:runtime-livedata:1.13.1")
-    api("androidx.activity:activity-compose:1.13.0")
+    api("androidx.activity:activity-compose:1.13.1")
     api("androidx.compose.material3:material3:1.5.0")
     api("androidx.compose.ui:ui")
 
