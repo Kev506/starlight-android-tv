@@ -217,10 +217,21 @@ fun HomeAppGridContent(
         LaunchedEffect(showOptions) {
             if (showOptions) {
                 focusManager.clearFocus(true)
+            } else {
+                val target = currentConfig.selectedPosition.coerceIn(
+                        0,
+                        data.lastIndex.coerceAtLeast(0)
+                    )
+                focusRequesters.getOrNull(target)?.requestFocus()
             }
         }
 
-        LaunchedEffect(data.size, isSideMenuOpen, focusTrigger, showOptions) {
+        LaunchedEffect(
+            key1 = data.size,
+            key2 = isSideMenuOpen,
+            key3 = focusTrigger,
+            key4 = showOptions
+        ) {
             if (!isSideMenuOpen && data.isNotEmpty() && !showOptions) {
                 if (reloaded) yield() else delay(100.milliseconds)
                 val target =
