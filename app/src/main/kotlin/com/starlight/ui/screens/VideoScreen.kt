@@ -314,7 +314,6 @@ fun VideoGridScreen(
                     viewModel = viewModel,
                     onDismiss = {
                         viewModel.setShowOptions(false)
-                        focusRequesters.getOrNull(0)?.requestFocus()
                         viewModel.setItemSelected(3)
                     }
                 )
