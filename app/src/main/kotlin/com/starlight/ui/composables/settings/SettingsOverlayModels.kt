@@ -307,6 +307,18 @@ fun rememberSettingsCapabilities(
         maxSupportedFps,
         supportedResolutions,
         supportedFpsOptions,
+        framePacingNames,
+        framePacingValues,
+        audioNames,
+        audioValues,
+        audioOutputNames,
+        audioOutputValues,
+        languageNames,
+        languageValues,
+        videoFormatNames,
+        videoFormatValues,
+        analogNames,
+        analogValues,
     ) {
         SettingsCapabilities(
             isApiLevelSupported = isApiLevelSupported,
