@@ -97,7 +97,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
 import kotlin.time.Duration.Companion.milliseconds
 
 data class CardItem(
@@ -236,6 +235,8 @@ fun ComputerScreenContent(
         LaunchedEffect(showOptions) {
             if (showOptions) {
                 focusManager.clearFocus(true)
+            } else {
+                focusRequesters.getOrNull(0)?.requestFocus()
             }
         }
 
@@ -288,19 +289,10 @@ fun ComputerScreenContent(
             }
         }
 
-        LaunchedEffect(data.size, isSideMenuOpen, showOptions, noPcFound, crashState) {
+        LaunchedEffect(key1 = data.size, key2 = isSideMenuOpen) {
+            delay(200.milliseconds)
             if (!isSideMenuOpen && data.isNotEmpty() && !showOptions) {
-                delay(200.milliseconds)
-                listState.scrollToItem(0)
-                yield()
-                repeat(5) {
-                    try {
-                        focusRequesters[0].requestFocus()
-                        return@LaunchedEffect
-                    } catch (_: IllegalStateException) {
-                        delay(50.milliseconds)
-                    }
-                }
+                focusRequesters.getOrNull(0)?.requestFocus()
             }
         }
 
@@ -650,6 +642,7 @@ fun ComputerScreenContent(
 
                 else -> {
                     LaunchedEffect(Unit) {
+                        focusRequesters.getOrNull(0)?.requestFocus()
                         viewModel.updateCrashState(false)
                     }
                 }
@@ -686,7 +679,11 @@ fun ComputerScreenContent(
                     }
                 }
 
-                else -> Unit
+                else -> {
+                    LaunchedEffect(Unit) {
+                        focusRequesters.getOrNull(0)?.requestFocus()
+                    }
+                }
             }
 
             AnimatedVisibility(
@@ -705,12 +702,12 @@ fun ComputerScreenContent(
                         viewModel.setItemSelected(0)
                     }
                 )
-                viewModel.setCacheSize(
-                    stringResource(
-                        R.string.cache,
+                LaunchedEffect(activity) {
+                    val cacheSize = kotlinx.coroutines.withContext(Dispatchers.IO) {
                         CacheHelper.getDirSizeString(activity)
-                    )
-                )
+                    }
+                    viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))
+                }
             }
         }
     }
