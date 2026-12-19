@@ -105,9 +105,17 @@ import kotlin.time.Duration.Companion.milliseconds
 class MainView : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+    private var pendingConfigurationReload = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        viewModel.showOptions.observe(this) { showOptions ->
+            if (!showOptions && pendingConfigurationReload) {
+                pendingConfigurationReload = false
+                viewModel.triggerReload()
+            }
+        }
 
         val bundle = intent.getBundleExtra("appBundle")
         viewModel.setIsDatabaseCleared(bundle?.getBoolean("DATABASE_CLEARED") == true)
@@ -449,16 +457,12 @@ class MainView : AppCompatActivity() {
         val screenState = viewModel.screen.value
 
         when (screenState) {
-            "MainScreen" -> {
-                viewModel.triggerReload()
-            }
-
-            "FavoritesScreen" -> {
-                viewModel.triggerReload()
-            }
-
-            "ComputerScreen" -> {
-                viewModel.triggerReload()
+            "MainScreen", "FavoritesScreen", "ComputerScreen" -> {
+                if (viewModel.showOptions.value == true) {
+                    pendingConfigurationReload = true
+                } else {
+                    viewModel.triggerReload()
+                }
             }
         }
 
