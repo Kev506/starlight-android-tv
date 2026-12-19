@@ -317,12 +317,12 @@ fun VideoGridScreen(
                         viewModel.setItemSelected(3)
                     }
                 )
-                viewModel.setCacheSize(
-                    stringResource(
-                        R.string.cache,
+                LaunchedEffect(activity) {
+                    val cacheSize = kotlinx.coroutines.withContext(Dispatchers.IO) {
                         CacheHelper.getDirSizeString(activity)
-                    )
-                )
+                    }
+                    viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))
+                }
             }
         }
     }
