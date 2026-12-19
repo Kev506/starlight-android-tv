@@ -500,12 +500,12 @@ fun HomeScreenContent(
                             viewModel.setItemSelected(0)
                         }
                     )
-                    viewModel.setCacheSize(
-                        stringResource(
-                            R.string.cache,
+                    LaunchedEffect(activity) {
+                        val cacheSize = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             CacheHelper.getDirSizeString(activity)
-                        )
-                    )
+                        }
+                        viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))
+                    }
                 }
             }
         }
