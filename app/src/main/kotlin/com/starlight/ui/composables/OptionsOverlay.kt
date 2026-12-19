@@ -118,6 +118,11 @@ import java.io.File
  * Created by Kevin Andrews on 18/12/2026.
  */
 
+private enum class OptionsConfirmation {
+    CLEAR_FAVORITES,
+    UPDATE_DATABASE,
+}
+
 @Composable
 fun OptionsOverlay(
     hdrActive: Boolean,
@@ -130,19 +135,11 @@ fun OptionsOverlay(
     val activity = LocalActivity.current as AppCompatActivity
     val coroutineScope = rememberCoroutineScope()
 
-    val openAlertDialog by viewModel.openAlertDialog.observeAsState(false)
+    val backgroundAlertOpen by viewModel.openAlertDialog.observeAsState(false)
     val showLoader by viewModel.showLoaderState.observeAsState(false)
-    val message by viewModel.dialogMessage.observeAsState("")
-    val title by viewModel.dialogTitle.observeAsState("")
-    val cancelButtonLabel by viewModel.cancelButtonText.observeAsState("")
-    val confirmButtonLabel by viewModel.confirmButtonText.observeAsState("")
-    val icon by viewModel.image.observeAsState(null)
-    val isCancelRequired by viewModel.isCancelRequired.observeAsState(false)
     val navController by viewModel.navController.observeAsState()
     val cacheSize by viewModel.cacheSize.observeAsState("")
 
-    val isDatabaseSelected = remember { mutableStateOf(false) }
-    val isCleanSweep = remember { mutableStateOf(false) }
     val tvChannelHelper = remember { TvChannelHelper(activity) }
     val isAllowedGTV = remember { isTvDevice() || isGoogleTV() && isProjectivyInstalled() }
     val isNormalATV = remember { isTvDevice() && isClassicAndroidTV() }
@@ -152,6 +149,7 @@ fun OptionsOverlay(
     var currentPage by remember { mutableStateOf<SettingsPage>(SettingsPage.Options) }
     var lastSelectedCategory by remember { mutableStateOf(SettingsCategory.PRIVACY) }
     var activeSettingsDialog by remember { mutableStateOf<SettingsDialogRequest?>(null) }
+    var optionsConfirmation by remember { mutableStateOf<OptionsConfirmation?>(null) }
     var pendingOptionsDialogKey by remember { mutableStateOf<String?>(null) }
 
     val config by context.dataStoreConfigFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -166,7 +164,8 @@ fun OptionsOverlay(
         unlockFpsValue = unlockFpsValue,
     )
 
-    val hasModalOpen = openAlertDialog || activeSettingsDialog != null || showLoader
+    val hasModalOpen = backgroundAlertOpen || optionsConfirmation != null ||
+            activeSettingsDialog != null || showLoader
 
     fun handleBackStep() {
         when (currentPage) {
@@ -301,7 +300,7 @@ fun OptionsOverlay(
                             isAmazonDevice = isAmazonDevice,
                             dbExists = dbExists,
                             cacheSize = cacheSize,
-                            openAlertDialog = openAlertDialog,
+                            openAlertDialog = optionsConfirmation != null,
                             pendingOptionsDialogKey = pendingOptionsDialogKey,
                             onClearPendingDialogKey = { pendingOptionsDialogKey = null },
                             viewModel = viewModel,
@@ -326,31 +325,11 @@ fun OptionsOverlay(
                             },
                             onRequestClearFavorites = {
                                 pendingOptionsDialogKey = "quick_favorites_overlay"
-                                viewModel.setDialogImage(R.drawable.baseline_delete_sweep_24)
-                                viewModel.setDialogTitle(resources.getString(R.string.clear_favorites))
-                                viewModel.setDialogMessage(
-                                    if (!isAllowedGTV or !isNormalATV) {
-                                        resources.getString(R.string.are_you_sure_you_want_to_clear_all_favorites)
-                                    } else {
-                                        resources.getString(R.string.clear_favs_msg)
-                                    }
-                                )
-                                viewModel.setConfirmButtonLabel(resources.getString(R.string.yes))
-                                viewModel.setCancelButtonLabel(resources.getString(R.string.cancel))
-                                viewModel.setIsCancelRequired(true)
-                                viewModel.setDialogValue(true)
-                                isCleanSweep.value = true
+                                optionsConfirmation = OptionsConfirmation.CLEAR_FAVORITES
                             },
                             onRequestUpdateDatabase = {
                                 pendingOptionsDialogKey = "quick_database"
-                                viewModel.setDialogImage(R.drawable.baseline_update_24)
-                                viewModel.setDialogTitle(resources.getString(R.string.update_database))
-                                viewModel.setDialogMessage(resources.getString(R.string.update_the_database))
-                                viewModel.setConfirmButtonLabel(resources.getString(R.string.yes))
-                                viewModel.setCancelButtonLabel(resources.getString(R.string.cancel))
-                                viewModel.setIsCancelRequired(true)
-                                viewModel.setDialogValue(true)
-                                isDatabaseSelected.value = true
+                                optionsConfirmation = OptionsConfirmation.UPDATE_DATABASE
                             },
                             onClearCache = {
                                 coroutineScope.launch {
@@ -438,83 +417,86 @@ fun OptionsOverlay(
         }
     }
 
-    if (openAlertDialog) {
-        icon?.let { dialogIcon ->
-            AlertDialog(
-                onDismissRequest = {
-                    viewModel.setDialogValue(false)
-                    isDatabaseSelected.value = false
-                    isCleanSweep.value = false
-                },
-                onConfirmation = {
-                    if (isDatabaseSelected.value) {
-                        coroutineScope.launch {
-                            val dbManager = GameDataBaseManager.getInstance(context)
-                            dbManager?.deleteGameData(context, dbManager.writableDatabase)
+    optionsConfirmation?.let { confirmation ->
+        AlertDialog(
+            onDismissRequest = {
+                optionsConfirmation = null
+            },
+            onConfirmation = {
+                if (confirmation == OptionsConfirmation.UPDATE_DATABASE) {
+                    coroutineScope.launch {
+                        val dbManager = GameDataBaseManager.getInstance(context)
+                        dbManager?.deleteGameData(context, dbManager.writableDatabase)
 
-                            context.dataStore.edit { preferences ->
-                                preferences[booleanPreferencesKey(DATABASE_PREF)] = false
-                            }
-
-                            viewModel.setIsDatabaseCleared(true)
-                            val intent = Intent(activity, MainView::class.java).apply {
-                                val bundle = Bundle()
-                                bundle.putBoolean("DATABASE_CLEARED", true)
-                                putExtra("appBundle", bundle)
-                            }.addFlags(
-                                Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-                            )
-                            activity.startActivity(intent)
-                            activity.finish()
+                        context.dataStore.edit { preferences ->
+                            preferences[booleanPreferencesKey(DATABASE_PREF)] = false
                         }
 
-                        viewModel.setDialogValue(false)
-                        isDatabaseSelected.value = false
-                        onDismiss()
-                    } else if (isCleanSweep.value) {
-                        val isSunshine = viewModel.name.value == "Sunshine"
-                        val dynamicList = if (isSunshine) sunFavAppIds else favAppIds
-                        val key = if (isSunshine) SUN_FAVORITES_PREF else FAVORITES_PREF
+                        viewModel.setIsDatabaseCleared(true)
+                        val intent = Intent(activity, MainView::class.java).apply {
+                            val bundle = Bundle()
+                            bundle.putBoolean("DATABASE_CLEARED", true)
+                            putExtra("appBundle", bundle)
+                        }.addFlags(
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_NO_ANIMATION
+                        )
+                        activity.startActivity(intent)
+                        activity.finish()
+                    }
 
-                        coroutineScope.launch(Dispatchers.Main) {
-                            dynamicList.forEach { app ->
-                                if (isAllowedGTV or isNormalATV) {
-                                    try {
-                                        tvChannelHelper.deleteProgram(
-                                            viewModel.computer.value!!,
-                                            app
-                                        )
-                                    } catch (e: Exception) {
-                                        LimeLog.warning("Failed to delete program ${e.message}")
-                                    }
+                    optionsConfirmation = null
+                    onDismiss()
+                } else {
+                    val isSunshine = viewModel.name.value == "Sunshine"
+                    val dynamicList = if (isSunshine) sunFavAppIds else favAppIds
+                    val key = if (isSunshine) SUN_FAVORITES_PREF else FAVORITES_PREF
+
+                    coroutineScope.launch(Dispatchers.Main) {
+                        dynamicList.forEach { app ->
+                            if (isAllowedGTV or isNormalATV) {
+                                try {
+                                    tvChannelHelper.deleteProgram(
+                                        viewModel.computer.value!!,
+                                        app
+                                    )
+                                } catch (e: Exception) {
+                                    LimeLog.warning("Failed to delete program ${e.message}")
                                 }
                             }
-                            dynamicList.clear()
-                            viewModel.setFavoritesVisibility(false)
-
-                            PreferenceKeys.deleteArrayList(stringPreferencesKey(key), activity)
                         }
-                        isCleanSweep.value = false
-                        viewModel.setDialogValue(false)
-                    } else {
-                        viewModel.setDialogValue(false)
+                        dynamicList.clear()
+                        viewModel.setFavoritesVisibility(false)
+
+                        PreferenceKeys.deleteArrayList(stringPreferencesKey(key), activity)
                     }
-                },
-                dialogTitle = title,
-                dialogText = message,
-                icon = dialogIcon,
-                confirm = confirmButtonLabel,
-                dismiss = cancelButtonLabel,
-                neutral = "",
-                isNeutralRequired = false,
-                isCancelRequired = isCancelRequired,
-                onNeutralRequest = {},
-                dismissOnBackPress = true,
-                viewModel = viewModel
-            )
-        }
+                    optionsConfirmation = null
+                }
+            },
+            dialogTitle = resources.getString(
+                if (confirmation == OptionsConfirmation.UPDATE_DATABASE) R.string.update_database
+                else R.string.clear_favorites
+            ),
+            dialogText = resources.getString(
+                if (confirmation == OptionsConfirmation.UPDATE_DATABASE) R.string.update_the_database
+                else if (!isAllowedGTV or !isNormalATV) R.string.are_you_sure_you_want_to_clear_all_favorites
+                else R.string.clear_favs_msg
+            ),
+            icon = if (confirmation == OptionsConfirmation.UPDATE_DATABASE) {
+                R.drawable.baseline_update_24
+            } else {
+                R.drawable.baseline_delete_sweep_24
+            },
+            confirm = resources.getString(R.string.yes),
+            dismiss = resources.getString(R.string.cancel),
+            neutral = "",
+            isNeutralRequired = false,
+            isCancelRequired = true,
+            onNeutralRequest = {},
+            dismissOnBackPress = true,
+            viewModel = viewModel
+        )
     }
 
     config?.let { currentConfig ->
