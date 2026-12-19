@@ -209,11 +209,17 @@ fun OptionsOverlay(
             .fillMaxHeight()
             .width(420.dp)
             .onPreviewKeyEvent { event ->
+                val keyCode = event.nativeKeyEvent.keyCode
+                if (!hasModalOpen &&
+                    (keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                            keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+                ) {
+                    return@onPreviewKeyEvent true
+                }
                 if (!hasModalOpen &&
                     event.type == KeyEventType.KeyDown &&
                     event.nativeKeyEvent.repeatCount == 0
                 ) {
-                    val keyCode = event.nativeKeyEvent.keyCode
                     if (keyCode == KeyEvent.KEYCODE_BACK ||
                         keyCode == KeyEvent.KEYCODE_BUTTON_B
                     ) {
