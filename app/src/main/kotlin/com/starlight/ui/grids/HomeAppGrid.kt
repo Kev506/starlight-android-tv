@@ -220,12 +220,7 @@ fun HomeAppGridContent(
             }
         }
 
-        LaunchedEffect(
-            key1 = data.size,
-            key2 = isSideMenuOpen,
-            key3 = focusTrigger,
-            key4 = showOptions
-        ) {
+        LaunchedEffect(data.size, isSideMenuOpen, focusTrigger, showOptions) {
             if (!isSideMenuOpen && data.isNotEmpty() && !showOptions) {
                 if (reloaded) yield() else delay(100.milliseconds)
                 val target =
