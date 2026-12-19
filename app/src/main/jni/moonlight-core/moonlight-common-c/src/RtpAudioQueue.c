@@ -1,3 +1,5 @@
+#pragma clang diagnostic push
+#pragma ide diagnostic ignored "cert-msc50-cpp"
 #include "Limelight-internal.h"
 
 #include <rs.h>
@@ -484,7 +486,7 @@ static bool completeFecBlock(PRTP_AUDIO_QUEUE queue, PRTPA_FEC_BLOCK block) {
     LC_ASSERT_VT(block->dataPackets[dropIndex]->ssrc == droppedRtpPacket->ssrc);
 
     // Check the data itself - use memcmp() and only loop if an error is detected
-    if (memcmp(block->dataPackets[dropIndex] + 1, droppedRtpPacket + 1, block->blockSize)) {
+    if (memcmp(block->dataPackets[dropIndex] + 1, droppedRtpPacket + 1, block->blockSize) != 0) {
         unsigned char* actualData = (unsigned char*)(block->dataPackets[dropIndex] + 1);
         unsigned char* expectedData = (unsigned char*)(droppedRtpPacket + 1);
         int recoveryErrors = 0;
@@ -730,3 +732,4 @@ RtpaGetQueuedPacket(PRTP_AUDIO_QUEUE queue, uint16_t customHeaderLength, uint16_
 
     return NULL;
 }
+#pragma clang diagnostic pop

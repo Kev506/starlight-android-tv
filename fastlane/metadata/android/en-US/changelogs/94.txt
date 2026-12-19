@@ -1,0 +1,5 @@
+- Removed Settings an options screens, in favor of a modern settings UX overlay to control all app settings easily.
+- General code improvments.
+- Updated translations.
+- Bumped app version.
+- Minor bug fixes.

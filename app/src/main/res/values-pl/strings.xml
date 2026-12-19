@@ -427,4 +427,14 @@ Korzystanie z oprogramowania do zdalnego pulpitu może również powodować ten 
     <string name="quick_settings_title">Szybkie ustawienia</string>
     <string name="quick_settings_category_display">Wyświetlacz i nakładki</string>
     <string name="quick_settings_hint">Zmiany obowiązują natychmiast • Naciśnij Wstecz, aby zamknąć</string>
+    <string name="all_settings">Zaznacz, aby wyświetlić wszystkie ustawienia.</string>
+    <string name="support_and_help">Wybierz, aby wyświetlić pomoc i wsparcie.</string>
+    <string name="settings_back_hint">Naciśnij Wstecz, aby powrócić</string>
+    <string name="settings_cat_privacy_summary">Anonimowe statystyki i polityka prywatności</string>
+    <string name="settings_cat_basic_summary">Rozdzielczość, liczba klatek na sekundę (FPS), szybkość transmisji, częstotliwość odświeżania klatek i skalowanie</string>
+    <string name="settings_cat_audio_summary">Dźwięk przestrzenny, format audio, AAudio i korektor</string>
+    <string name="settings_cat_gamepad_summary">Strefa martwa, wykrywanie kontrolera, sterownik USB i tryb myszy</string>
+    <string name="settings_cat_input_summary">Nawigacja myszą, tryb pulpitu zdalnego i klawisze zdalne</string>
+    <string name="settings_cat_ui_summary">Obraz w obrazie, napisy i język aplikacji</string>
+    <string name="settings_cat_advanced_summary">Odblokowanie liczby klatek na sekundę, kodeki, pełny zakres i nakładki strumieniowe</string>
 </resources>

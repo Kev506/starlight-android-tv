@@ -428,4 +428,14 @@ Menggunakan perangkat lunak desktop jarak jauh juga dapat menyebabkan kesalahan 
     <string name="quick_settings_title">Pengaturan Cepat</string>
     <string name="quick_settings_category_display"><![CDATA[Tampilan & Hamparan]]></string>
     <string name="quick_settings_hint">Perubahan berlaku segera • Tekan Kembali untuk menutup</string>
+    <string name="all_settings">Pilih untuk melihat semua pengaturan.</string>
+    <string name="support_and_help">Pilih untuk melihat bantuan dan dukungan.</string>
+    <string name="settings_back_hint">Tekan tombol Kembali untuk kembali</string>
+    <string name="settings_cat_privacy_summary">Statistik anonim dan kebijakan privasi</string>
+    <string name="settings_cat_basic_summary">Resolusi, FPS, bitrate, frame pacing, dan scaling</string>
+    <string name="settings_cat_audio_summary">Suara surround, format audio, AAudio, dan equalizer</string>
+    <string name="settings_cat_gamepad_summary">Deadzone, deteksi kontroler, driver USB, dan mode mouse.</string>
+    <string name="settings_cat_input_summary">Navigasi mouse, mode desktop jarak jauh, dan tombol jarak jauh.</string>
+    <string name="settings_cat_ui_summary">Gambar dalam gambar, keterangan, dan bahasa aplikasi.</string>
+    <string name="settings_cat_advanced_summary">Buka kunci frame rate, codec, jangkauan penuh, dan overlay streaming</string>
 </resources>

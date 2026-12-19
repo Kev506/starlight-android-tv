@@ -429,4 +429,14 @@
     <string name="quick_settings_title">快速设置</string>
     <string name="quick_settings_category_display">显示与叠加</string>
     <string name="quick_settings_hint">更改立即生效 • 按“返回”关闭</string>
+    <string name="all_settings">点击查看所有设置。</string>
+    <string name="support_and_help">点击查看帮助和支持。</string>
+    <string name="settings_back_hint">按返回键返回</string>
+    <string name="settings_cat_privacy_summary">匿名统计和隐私政策</string>
+    <string name="settings_cat_basic_summary">分辨率、帧率、比特率、帧速率和缩放</string>
+    <string name="settings_cat_audio_summary">环绕声、音频格式、AAudio 和均衡器</string>
+    <string name="settings_cat_gamepad_summary">死区、控制器检测、USB驱动程序和鼠标模式</string>
+    <string name="settings_cat_input_summary">鼠标导航、远程桌面模式和远程按键</string>
+    <string name="settings_cat_ui_summary">画中画、字幕和应用语言</string>
+    <string name="settings_cat_advanced_summary">帧率解锁、编解码器、全范围和流媒体叠加</string>
 </resources>

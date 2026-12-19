@@ -2,6 +2,11 @@ package com.starlight.ui.screens
 
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.MarqueeAnimationMode
 import androidx.compose.foundation.MarqueeDefaults
@@ -23,6 +28,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -31,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
@@ -60,6 +67,8 @@ import com.starlight.R
 import com.starlight.models.DbVideoItem
 import com.starlight.models.MainViewModel
 import com.starlight.preferences.PreferenceKeys.dataStoreConfigFlow
+import com.starlight.ui.composables.OptionsOverlay
+import com.starlight.ui.helpers.CacheHelper
 import com.starlight.ui.modifiers.handleLeftEvent
 import com.starlight.ui.modifiers.handleMainBackEvent
 import com.starlight.ui.modifiers.handleMainNavigation
@@ -86,6 +95,7 @@ fun VideoGridScreen(
     val focusRequesters =
         remember(videosFromDb.size) { Array(videosFromDb.size) { FocusRequester() } }
     val isSideMenuOpen by viewModel.isSideMenuOpen.observeAsState(false)
+    val showOptions by viewModel.showOptions.observeAsState(false)
     var focusTrigger by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -98,8 +108,26 @@ fun VideoGridScreen(
 
     config?.let { currentConfig ->
 
-        LaunchedEffect(videosFromDb.size, isSideMenuOpen, focusTrigger) {
-            if (!isSideMenuOpen && videosFromDb.isNotEmpty()) {
+        LaunchedEffect(showOptions) {
+            if (showOptions) {
+                focusManager.clearFocus(true)
+            } else {
+                val target = currentConfig.videoPosition.coerceIn(
+                    0,
+                    videosFromDb.lastIndex.coerceAtLeast(0)
+                )
+                focusRequesters.getOrNull(target)?.requestFocus()
+            }
+        }
+
+        DisposableEffect(Unit) {
+            onDispose {
+                viewModel.setShowOptions(false)
+            }
+        }
+
+        LaunchedEffect(videosFromDb.size, isSideMenuOpen, focusTrigger, key4 = showOptions) {
+            if (!isSideMenuOpen && videosFromDb.isNotEmpty() && !showOptions) {
                 val target =
                     currentConfig.videoPosition.coerceIn(
                         0,
@@ -266,6 +294,36 @@ fun VideoGridScreen(
                         }
                     )
                 }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Transparent)
+                .padding(top = 30.dp, end = 24.dp, bottom = 30.dp),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            AnimatedVisibility(
+                visible = showOptions,
+                enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+                exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
+            ) {
+                OptionsOverlay(
+                    hdrActive = currentConfig.enableHdr,
+                    viewModel = viewModel,
+                    onDismiss = {
+                        viewModel.setShowOptions(false)
+                        focusRequesters.getOrNull(0)?.requestFocus()
+                        viewModel.setItemSelected(3)
+                    }
+                )
+                viewModel.setCacheSize(
+                    stringResource(
+                        R.string.cache,
+                        CacheHelper.getDirSizeString(activity)
+                    )
+                )
             }
         }
     }

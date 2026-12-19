@@ -429,4 +429,14 @@ A távoli asztali szoftver használata is okozhatja ezt a hibát. Próbálja új
     <string name="quick_settings_title">Gyorsbeállítások</string>
     <string name="quick_settings_category_display">Kijelző és fedvények</string>
     <string name="quick_settings_hint">A változtatások azonnal érvénybe lépnek • A bezáráshoz kattintson a Vissza gombra</string>
+    <string name="all_settings">Válassza ki az összes beállítás megtekintéséhez.</string>
+    <string name="support_and_help">Válassza ki a súgó és támogatás megtekintéséhez.</string>
+    <string name="settings_back_hint">Nyomja meg a Vissza gombot a visszatéréshez</string>
+    <string name="settings_cat_privacy_summary">Névtelen statisztikák és adatvédelmi irányelvek</string>
+    <string name="settings_cat_basic_summary">Felbontás, FPS, bitráta, képkockasebesség és méretezés</string>
+    <string name="settings_cat_audio_summary">Térhatású hang, hangformátum, AAudio és hangszínszabályzó</string>
+    <string name="settings_cat_gamepad_summary">Holtzóna, kontrollerérzékelés, USB-illesztőprogram és egér mód</string>
+    <string name="settings_cat_input_summary">Egérnavigáció, távoli asztal mód és távoli billentyűk</string>
+    <string name="settings_cat_ui_summary">Kép a képben, feliratok és az alkalmazás nyelvezete</string>
+    <string name="settings_cat_advanced_summary">Képkockasebesség feloldása, kodekek, teljes tartomány és stream átfedések</string>
 </resources>

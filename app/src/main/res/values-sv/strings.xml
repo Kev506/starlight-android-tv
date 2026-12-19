@@ -427,4 +427,14 @@ Användning av fjärrskrivbordsprogram kan också orsaka detta fel. Testa att st
     <string name="quick_settings_title">Snabbinställningar</string>
     <string name="quick_settings_category_display">Display och överlägg</string>
     <string name="quick_settings_hint">Ändringarna gäller omedelbart • Tryck på Tillbaka för att stänga</string>
+    <string name="all_settings">Välj för att visa alla inställningar.</string>
+    <string name="support_and_help">Välj för att visa hjälp och support.</string>
+    <string name="settings_back_hint">Tryck Tillbaka för att återgå</string>
+    <string name="settings_cat_privacy_summary">Anonym statistik och integritetspolicy</string>
+    <string name="settings_cat_basic_summary">Upplösning, FPS, bitrate, bildtempo och skalning</string>
+    <string name="settings_cat_audio_summary">Surroundljud, ljudformat, AAudio och equalizer</string>
+    <string name="settings_cat_gamepad_summary">Dödzon, kontrolldetektering, USB-drivrutin och musläge</string>
+    <string name="settings_cat_input_summary">Musnavigering, fjärrskrivbordsläge och fjärrknappar</string>
+    <string name="settings_cat_ui_summary">Bild-i-bild, textning och appspråk</string>
+    <string name="settings_cat_advanced_summary">Upplåsning av bildfrekvens, codecs, fullständigt omfång och strömningsöverlagringar</string>
 </resources>

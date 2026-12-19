@@ -179,7 +179,8 @@ fun GameDetailsScreen(
                 computer = computer,
                 app = app,
                 binder = binder,
-                viewModel = viewModel
+                viewModel = viewModel,
+                activity = activity
             )
         }
 
@@ -193,13 +194,16 @@ fun GameDetailsContent(
     computer: ComputerDetails?,
     app: AppComputerObject?,
     binder: ComputerManagerService.ComputerManagerBinder?,
-    viewModel: MainViewModel
+    viewModel: MainViewModel,
+    activity: AppCompatActivity
 ) {
     val playButtonRequester = remember { FocusRequester() }
     val navController by viewModel.navController.observeAsState()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
+
+    val noDetails = activity.getString(R.string.No_Details)
 
     val detailsLoader =
         remember { DetailsLoaderHelper(computer!!, viewModel.uniqueIdString.value ?: "", context) }
@@ -582,7 +586,7 @@ fun GameDetailsContent(
             }
 
             // IGDB Provider section
-            if (!state.isTVScreen) {
+            if (!state.isTVScreen && state.description != noDetails) {
                 Spacer(modifier = Modifier.height(5.dp))
                 Button(
                     onClick = {

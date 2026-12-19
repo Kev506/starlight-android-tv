@@ -37,7 +37,6 @@ import com.starlight.binding.input.ControllerHandler
 import com.starlight.models.MainViewModel
 import com.starlight.preferences.DataStoreConfiguration
 import com.starlight.ui.helpers.GameScreenHelper
-import com.starlight.ui.helpers.OptionsHelper
 import com.starlight.utils.Constants.KEY_FAV_SELECTED_POSITION
 import com.starlight.utils.Constants.KEY_SELECTED_POSITION
 import com.starlight.utils.Constants.LAST_KEY_DOWN_TIME
@@ -176,33 +175,6 @@ fun Modifier.handleKeyEvent(
                                 }
                             }
 
-                            "SettingsScreen" -> {
-                                viewModel.navController.value?.popBackStack()
-
-                                if (viewModel.isMainView.value == true) {
-                                    if (viewModel.isVideoScreen.value == true) {
-                                        viewModel.setScreenState("VideoScreen")
-                                        viewModel.setItemSelected(3)
-                                    } else {
-                                        viewModel.setItemSelected(if (isFavs) 1 else 0)
-                                    }
-                                } else {
-                                    viewModel.setScreenState("ComputerScreen")
-                                    viewModel.setItemSelected(0)
-                                }
-                            }
-
-                            "MainSettingsScreen" -> {
-                                viewModel.navController.value!!.popBackStack()
-
-                                if (viewModel.isMainView.value == true) {
-                                    viewModel.setItemSelected(5)
-                                } else {
-                                    viewModel.setScreenState("ComputerScreen")
-                                    viewModel.setItemSelected(0)
-                                }
-                            }
-
                             "DetailsScreen" -> {
                                 viewModel.navController.value?.popBackStack()
                                 viewModel.setIsMenuRequired(true)
@@ -292,70 +264,6 @@ fun Modifier.handleLeftEvent(
     } else {
         false
     }
-}
-
-fun Modifier.handleWrapEvent(
-    index: Int,
-    data: List<OptionsHelper.TvItem>,
-    focusRequesters: Array<FocusRequester>,
-    scrollState: LazyGridState,
-    coroutineScope: CoroutineScope,
-    rowCount: Int
-): Modifier = this.onPreviewKeyEvent { event ->
-    if (event.type == KeyEventType.KeyDown) {
-        val totalItems = data.size
-        if (totalItems == 0) return@onPreviewKeyEvent false
-
-        val currentRow = index % rowCount
-
-        when (event.nativeKeyEvent.keyCode) {
-            KeyEvent.KEYCODE_BACK -> {
-                if (index != 0) {
-                    coroutineScope.launch {
-                        scrollState.animateScrollToItem(0)
-                        focusRequesters.getOrNull(0)?.requestFocus()
-                    }
-                    return@onPreviewKeyEvent true
-                }
-            }
-
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                val nextIndexInRow = index + rowCount
-                if (nextIndexInRow >= totalItems) {
-                    // Last column in the current row, wrap to the start of the next row
-                    val nextRow = currentRow + 1
-                    val targetIndex = if (nextRow < rowCount && nextRow < totalItems) nextRow else 0
-
-                    coroutineScope.launch {
-                        scrollState.animateScrollToItem(0)
-                        focusRequesters.getOrNull(targetIndex)?.requestFocus()
-                    }
-                    return@onPreviewKeyEvent true
-                }
-            }
-
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                if (index < rowCount) {
-                    // First column in the current row, wrap to the end of the previous row
-                    val prevRow = if (currentRow > 0) currentRow - 1 else rowCount - 1
-
-                    var targetIndex = data.lastIndex
-                    while (targetIndex >= 0 && targetIndex % rowCount != prevRow) {
-                        targetIndex--
-                    }
-
-                    if (targetIndex >= 0) {
-                        coroutineScope.launch {
-                            scrollState.animateScrollToItem(targetIndex)
-                            focusRequesters.getOrNull(targetIndex)?.requestFocus()
-                        }
-                        return@onPreviewKeyEvent true
-                    }
-                }
-            }
-        }
-    }
-    false
 }
 
 // Extension function to handle MainView D-Pad back events

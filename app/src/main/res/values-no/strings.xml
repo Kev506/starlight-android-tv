@@ -427,4 +427,14 @@ Bruk av eksternt skrivebordsprogramvare kan også forårsake denne feilen. Prøv
     <string name="quick_settings_title">Hurtiginnstillinger</string>
     <string name="quick_settings_category_display">Skjerm og overlegg</string>
     <string name="quick_settings_hint">Endringene gjelder umiddelbart • Trykk Tilbake for å lukke</string>
+    <string name="all_settings">Velg for å se alle innstillinger.</string>
+    <string name="support_and_help">Velg for å se hjelp og støtte.</string>
+    <string name="settings_back_hint">Trykk Tilbake for å gå tilbake</string>
+    <string name="settings_cat_privacy_summary">Anonym statistikk og personvernregler</string>
+    <string name="settings_cat_basic_summary">Oppløsning, FPS, bitrate, bildehastighet og skalering</string>
+    <string name="settings_cat_audio_summary">Surroundlyd, lydformat, AAudio og equalizer</string>
+    <string name="settings_cat_gamepad_summary">Dødsone, kontrollerdeteksjon, USB-driver og musemodus</string>
+    <string name="settings_cat_input_summary">Musnavigasjon, eksternt skrivebordsmodus og fjerntaster</string>
+    <string name="settings_cat_ui_summary">Bilde-i-bilde, teksting og appspråk</string>
+    <string name="settings_cat_advanced_summary">Opplåsing av bildefrekvens, kodeker, fullt register og strømmeoverlegg</string>
 </resources>

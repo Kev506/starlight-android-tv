@@ -429,4 +429,14 @@ L\'utilisation d\'un logiciel de bureau à distance peut également provoquer ce
     <string name="quick_settings_title">Paramètres rapides</string>
     <string name="quick_settings_category_display">Affichage et superpositions</string>
     <string name="quick_settings_hint">Les modifications s\'appliquent immédiatement • Appuyez sur Retour pour fermer</string>
+    <string name="all_settings">Sélectionnez cette option pour afficher tous les paramètres.</string>
+    <string name="support_and_help">Sélectionnez cette option pour afficher l\'aide et le support.</string>
+    <string name="settings_back_hint">Appuyez sur Retour pour revenir en arrière</string>
+    <string name="settings_cat_privacy_summary">Statistiques anonymes et politique de confidentialité</string>
+    <string name="settings_cat_basic_summary">Résolution, FPS, débit binaire, cadence d\'images et mise à l\'échelle</string>
+    <string name="settings_cat_audio_summary">Son surround, format audio, AAudio et égaliseur</string>
+    <string name="settings_cat_gamepad_summary">Zone morte, détection de la manette, pilote USB et mode souris</string>
+    <string name="settings_cat_input_summary">Navigation à la souris, mode bureau à distance et touches distantes</string>
+    <string name="settings_cat_ui_summary">Mode image dans l\'image, légendes et langue de l\'application</string>
+    <string name="settings_cat_advanced_summary">Déblocage de la fréquence d\'images, codecs, gamme complète et superpositions de flux</string>
 </resources>

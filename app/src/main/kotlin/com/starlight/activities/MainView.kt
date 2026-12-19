@@ -162,6 +162,7 @@ class MainView : AppCompatActivity() {
             val resumedSession by viewModel.resumeSession.observeAsState(false)
             val canGoBack by viewModel.canGoBack.observeAsState(true)
             val isFavs by viewModel.isFavs.observeAsState(false)
+            val name by viewModel.name.observeAsState("")
             val coroutineScope = rememberCoroutineScope()
             val context = LocalContext.current
             val composeView = LocalView.current
@@ -197,11 +198,13 @@ class MainView : AppCompatActivity() {
                     }
                 }
 
-                if (viewModel.name.value == "Sunshine") {
-                    viewModel.setHasFavorites(currentConfig.sunFavorites.isNotEmpty())
-                } else {
-                    viewModel.setHasFavorites(currentConfig.favorites.isNotEmpty())
-                }
+                viewModel.setFavoritesVisibility(
+                    if (name == "Sunshine") {
+                        currentConfig.sunFavorites.isNotEmpty()
+                    } else {
+                        currentConfig.favorites.isNotEmpty()
+                    }
+                )
 
                 dataBaseManager = GameDataBaseManager.getInstance(this@MainView)
 
@@ -372,8 +375,6 @@ class MainView : AppCompatActivity() {
                         }
                     }
                 }
-
-                viewModel.setFavoritesVisibility(viewModel.hasFavorites.value == true)
             }
         }
     }

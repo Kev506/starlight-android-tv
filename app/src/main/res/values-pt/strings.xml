@@ -428,4 +428,14 @@ O uso de software de área de trabalho remota também pode causar esse erro. Ten
     <string name="quick_settings_title">Configurações rápidas</string>
     <string name="quick_settings_category_display">Exibição e sobreposições</string>
     <string name="quick_settings_hint">As alterações entram em vigor imediatamente • Pressione Voltar para fechar</string>
+    <string name="all_settings">Selecione para visualizar todas as configurações.</string>
+    <string name="support_and_help">Selecione para visualizar a ajuda e o suporte.</string>
+    <string name="settings_back_hint">Pressione Voltar para retornar</string>
+    <string name="settings_cat_privacy_summary">Estatísticas anônimas e política de privacidade</string>
+    <string name="settings_cat_basic_summary">Resolução, FPS, taxa de bits, cadência de quadros e escala.</string>
+    <string name="settings_cat_audio_summary">Som surround, formato de áudio, AAudio e equalizador.</string>
+    <string name="settings_cat_gamepad_summary">Zona morta, detecção de controle, driver USB e modo mouse</string>
+    <string name="settings_cat_input_summary">Navegação com mouse, modo de área de trabalho remota e teclas remotas.</string>
+    <string name="settings_cat_ui_summary">Imagem em imagem, legendas e idioma do aplicativo</string>
+    <string name="settings_cat_advanced_summary">Desbloqueio de taxa de quadros, codecs, alcance total e sobreposições de transmissão.</string>
 </resources>
