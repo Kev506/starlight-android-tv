@@ -324,7 +324,6 @@ fun AdvancedSettingsPage(
                 checked = currentConfig.unlockFps,
                 onToggle = { newValue ->
                     onToggleBooleanPref(UNLOCK_FPS_STRING, newValue)
-                    viewModel.triggerReload()
                 },
                 modifier = Modifier.focusRequester(focusState.requesterFor("unlock_fps")),
             )
