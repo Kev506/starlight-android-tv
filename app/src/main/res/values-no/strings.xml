@@ -437,4 +437,5 @@ Bruk av eksternt skrivebordsprogramvare kan også forårsake denne feilen. Prøv
     <string name="settings_cat_input_summary">Musnavigasjon, eksternt skrivebordsmodus og fjerntaster</string>
     <string name="settings_cat_ui_summary">Bilde-i-bilde, teksting og appspråk</string>
     <string name="settings_cat_advanced_summary">Opplåsing av bildefrekvens, kodeker, fullt register og strømmeoverlegg</string>
+    <string name="current_value">Nåværende verdi = %1$s</string>
 </resources>

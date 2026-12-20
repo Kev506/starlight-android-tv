@@ -437,4 +437,5 @@ Korzystanie z oprogramowania do zdalnego pulpitu może również powodować ten 
     <string name="settings_cat_input_summary">Nawigacja myszą, tryb pulpitu zdalnego i klawisze zdalne</string>
     <string name="settings_cat_ui_summary">Obraz w obrazie, napisy i język aplikacji</string>
     <string name="settings_cat_advanced_summary">Odblokowanie liczby klatek na sekundę, kodeki, pełny zakres i nakładki strumieniowe</string>
+    <string name="current_value">Wartość bieżąca = %1$s</string>
 </resources>

@@ -439,4 +439,5 @@
     <string name="settings_cat_input_summary">滑鼠導航、遠端桌面模式和遠端按鍵</string>
     <string name="settings_cat_ui_summary">畫中畫、字幕和應用語言</string>
     <string name="settings_cat_advanced_summary">幀率解鎖、編解碼器、全範圍和串流疊加</string>
+    <string name="current_value">當前值 = %1$s</string>
 </resources>

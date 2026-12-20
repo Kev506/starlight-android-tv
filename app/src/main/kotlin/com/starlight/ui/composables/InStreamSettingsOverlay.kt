@@ -125,7 +125,7 @@ fun InStreamSettingsOverlay(
                 if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
                     val keyCode = event.nativeKeyEvent.keyCode
                     val isRemoteMenu = keyCode == KeyEvent.KEYCODE_MENU &&
-                        !ControllerHandler.isGameControllerDevice(event.nativeKeyEvent.device)
+                            !ControllerHandler.isGameControllerDevice(event.nativeKeyEvent.device)
                     if (keyCode == KeyEvent.KEYCODE_BACK ||
                         keyCode == KeyEvent.KEYCODE_BUTTON_B ||
                         keyCode == KeyEvent.KEYCODE_SETTINGS ||
@@ -340,8 +340,11 @@ fun InStreamSettingsOverlay(
                         },
                         headlineContent = {
                             Text(
-                                text = "${currentConfig.deadzonePercentage}${stringResource(R.string.suffix_seekbar_deadzone)}",
-                                color = White,
+                                text = stringResource(
+                                    R.string.current_value,
+                                    "${currentConfig.deadzonePercentage}${stringResource(R.string.suffix_seekbar_deadzone)}"
+                                ),
+                                color = Color(0xFFC0DFF8),
                                 fontSize = 13.sp
                             )
                         },

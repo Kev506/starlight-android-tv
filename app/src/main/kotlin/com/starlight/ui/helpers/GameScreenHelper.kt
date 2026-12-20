@@ -1995,6 +1995,9 @@ class GameScreenHelper(
             connecting = false
             updatePipAutoEnter()
 
+            // Register already-connected controllers with the host immediately
+            controllerHandler?.onConnectionStarted()
+
             activity.window.decorView.postDelayed(500) { setInputGrabState(true) }
 
             // Keep the display on

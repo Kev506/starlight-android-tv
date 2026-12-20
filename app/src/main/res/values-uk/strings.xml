@@ -437,4 +437,5 @@
     <string name="settings_cat_input_summary">Навігація мишею, режим віддаленого робочого столу та клавіші пульта дистанційного керування</string>
     <string name="settings_cat_ui_summary">Картинка в картинці, субтитри та мова програми</string>
     <string name="settings_cat_advanced_summary">Розблокування частоти кадрів, кодеки, повний діапазон та накладання потоків</string>
+    <string name="current_value">Поточне значення = %1$s</string>
 </resources>

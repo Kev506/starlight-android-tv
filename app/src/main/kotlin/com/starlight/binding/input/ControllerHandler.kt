@@ -174,21 +174,79 @@ class ControllerHandler(
     private val sceManager: SceManager
     private var hasGameController = false
     private var stopped = false
+    private var connectionStarted = false
     private var currentControllers: Short = 0
     private var initialControllers: Short
 
+    @Synchronized
+    fun onConnectionStarted() {
+        if (stopped || connectionStarted) {
+            return
+        }
+        connectionStarted = true
+
+        // Proactively register all currently attached gamepads so the host
+        // detects them immediately without waiting for user input
+        for (deviceId in inputManager.inputDeviceIds) {
+            val device = inputManager.getInputDevice(deviceId) ?: continue
+            if (device.isVirtual || (!hasJoystickAxes(device) && !hasGamepadButtons(device))) {
+                continue
+            }
+
+            var context = inputDeviceContexts[deviceId]
+            if (context == null) {
+                context = createInputDeviceContextForDevice(device)
+                inputDeviceContexts.put(deviceId, context)
+            }
+            assignControllerNumberIfNecessary(context)
+        }
+
+        // Also announce any USB driver controllers already attached before stream start
+        usbDeviceContexts.forEach { _, usbContext ->
+            assignControllerNumberIfNecessary(usbContext)
+        }
+    }
+
+    @Synchronized
     override fun onInputDeviceAdded(deviceId: Int) {
-        val context = inputDeviceContexts[deviceId]
-        if (context != null) {
-            info("Added controller: " + context.name + " (" + deviceId + ")")
+        if (stopped) {
+            return
+        }
+
+        val device = InputDevice.getDevice(deviceId) ?: return
+        if (device.isVirtual || (!hasJoystickAxes(device) && !hasGamepadButtons(device))) {
+            return
+        }
+        var context = inputDeviceContexts[deviceId]
+        if (context == null) {
+            context = createInputDeviceContextForDevice(device)
+            inputDeviceContexts.put(deviceId, context)
+        }
+
+        info("Added controller: " + context.name + " (" + deviceId + ")")
+        if (connectionStarted) {
             assignControllerNumberIfNecessary(context)
         }
     }
 
+    @Synchronized
     override fun onInputDeviceRemoved(deviceId: Int) {
         val context = inputDeviceContexts[deviceId]
         if (context != null) {
             info("Removed controller: " + context.name + " (" + deviceId + ")")
+            if (context.isReservedControllerNumber && context.hasJoystickAxes) {
+                for (id in intArrayOf(deviceId - 1, deviceId + 1)) {
+                    val buttons = inputDeviceContexts[id] ?: continue
+                    if (buttons.isAssignedControllerNumber && !buttons.hasJoystickAxes &&
+                        buttons.controllerNumber == context.controllerNumber &&
+                        isAssociatedJoystick(buttons.inputDevice, context.inputDevice)
+                    ) {
+                        buttons.isReservedControllerNumber = true
+                        context.isReservedControllerNumber = false
+                        break
+                    }
+                }
+            }
             releaseControllerNumber(context)
             context.destroy()
             inputDeviceContexts.remove(deviceId)
@@ -322,6 +380,7 @@ class ControllerHandler(
     }
 
     // Release the controller number if it's reserved
+    @Synchronized
     private fun releaseControllerNumber(context: GenericControllerContext) {
 
         // If we reserved a controller number, remove that reservation
@@ -333,6 +392,7 @@ class ControllerHandler(
 
         // If this device sent data as a gamepad, zero the values before removing.
         if (context.isAssignedControllerNumber) {
+            context.isAssignedControllerNumber = false
             // Helper function to send zeroed input
             fun sendZeroedInput(controllerNumber: Short) {
                 conn.sendControllerInput(
@@ -363,7 +423,7 @@ class ControllerHandler(
         }
 
         // Early return if it's not a joystick
-        if (possibleAssociatedJoystick.sources and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK) {
+        if (possibleAssociatedJoystick.isVirtual || !hasJoystickAxes(possibleAssociatedJoystick)) {
             return false
         }
 
@@ -373,8 +433,12 @@ class ControllerHandler(
     }
 
     // Assign a controller number to a context if necessary
+    @Synchronized
     private fun assignControllerNumberIfNecessary(context: GenericControllerContext?) {
         context ?: return // Handle null context gracefully
+        if (!connectionStarted || stopped) {
+            return
+        }
 
         if (context.isAssignedControllerNumber) {
             return // Already assigned, no need to proceed
@@ -387,7 +451,20 @@ class ControllerHandler(
                 info("Built-in buttons hardcoded as controller 0")
                 context.controllerNumber = 0
             } else if (prefConfig.multiController && context.hasJoystickAxes) {
-                assignNextAvailableControllerNumber(context)
+                val buttons = intArrayOf(context.id - 1, context.id + 1).asSequence()
+                    .mapNotNull { inputDeviceContexts[it] }
+                    .firstOrNull {
+                        it.isAssignedControllerNumber && it.isReservedControllerNumber &&
+                                !it.hasJoystickAxes &&
+                                isAssociatedJoystick(it.inputDevice, context.inputDevice)
+                    }
+                if (buttons != null) {
+                    context.controllerNumber = buttons.controllerNumber
+                    context.isReservedControllerNumber = true
+                    buttons.isReservedControllerNumber = false
+                } else {
+                    assignNextAvailableControllerNumber(context)
+                }
             } else if (!context.hasJoystickAxes) {
                 handleAssociatedJoystick(context)
             } else {
@@ -465,6 +542,10 @@ class ControllerHandler(
             // Propagate the controller number
             context.controllerNumber = associatedDeviceContext.controllerNumber
             info("Propagated controller number from ${associatedDeviceContext.name}")
+        } ?: run {
+            if (prefConfig.multiController && context.inputDevice?.let { hasGamepadButtons(it) } == true) {
+                assignNextAvailableControllerNumber(context)
+            }
         }
     }
 
@@ -921,7 +1002,17 @@ class ControllerHandler(
     // Helper function to get the active controller mask
     private fun activeControllerMask(): Short {
         return if (prefConfig.multiController) {
-            (currentControllers or initialControllers)
+            var mask = currentControllers or initialControllers
+            inputDeviceContexts.forEach { _, context ->
+                val device = context?.inputDevice
+                if (context?.isAssignedControllerNumber == true && !context.isExternal &&
+                    device != null && !device.isVirtual &&
+                    (hasJoystickAxes(device) || hasGamepadButtons(device))
+                ) {
+                    mask = (mask.toInt() or (1 shl context.controllerNumber.toInt())).toShort()
+                }
+            }
+            mask
         } else {
             // Only Player 1 is active with multi-controller disabled
             1.toShort()
@@ -2908,6 +2999,9 @@ class ControllerHandler(
         }
         val context = createUsbDeviceContextForDevice(controller!!)
         usbDeviceContexts.put(controller.controllerId, context)
+        if (connectionStarted) {
+            assignControllerNumberIfNecessary(context)
+        }
     }
 
     // GenericControllerContext class

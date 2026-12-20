@@ -703,7 +703,7 @@ fun ComputerScreenContent(
                     }
                 )
                 LaunchedEffect(activity) {
-                    val cacheSize = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    val cacheSize = withContext(Dispatchers.IO) {
                         CacheHelper.getDirSizeString(activity)
                     }
                     viewModel.setCacheSize(activity.getString(R.string.cache, cacheSize))

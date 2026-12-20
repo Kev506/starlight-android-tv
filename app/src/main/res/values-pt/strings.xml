@@ -438,4 +438,5 @@ O uso de software de área de trabalho remota também pode causar esse erro. Ten
     <string name="settings_cat_input_summary">Navegação com mouse, modo de área de trabalho remota e teclas remotas.</string>
     <string name="settings_cat_ui_summary">Imagem em imagem, legendas e idioma do aplicativo</string>
     <string name="settings_cat_advanced_summary">Desbloqueio de taxa de quadros, codecs, alcance total e sobreposições de transmissão.</string>
+    <string name="current_value">Valor atual = %1$s</string>
 </resources>
