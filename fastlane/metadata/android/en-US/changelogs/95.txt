@@ -1,0 +1,4 @@
+- Updated ControllerHandler.kt to handle game controller detection to connect when stream starts.
+- Updated GameScreenHelper.kt onConnectionStarted for game controllers.
+- Fixed text visibility on new options/settings overlays.
+- Updated translations.

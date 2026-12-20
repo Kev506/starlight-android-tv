@@ -442,4 +442,5 @@
     <string name="settings_cat_input_summary">Mouse navigation, remote desktop mode, and remote keys</string>
     <string name="settings_cat_ui_summary">Picture-in-Picture, captions, and app language</string>
     <string name="settings_cat_advanced_summary">Frame rate unlock, codecs, full range, and stream overlays</string>
+    <string name="current_value">Current value = %1$s</string>
 </resources>

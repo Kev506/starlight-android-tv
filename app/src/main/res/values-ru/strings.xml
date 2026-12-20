@@ -437,4 +437,5 @@
     <string name="settings_cat_input_summary">Навигация мышью, режим удаленного рабочего стола и удаленные клавиши.</string>
     <string name="settings_cat_ui_summary">Режим «картинка в картинке», субтитры и язык приложения</string>
     <string name="settings_cat_advanced_summary">Разблокировка частоты кадров, кодеки, полный диапазон и наложения потока.</string>
+    <string name="current_value">Текущая стоимость = %1$s</string>
 </resources>

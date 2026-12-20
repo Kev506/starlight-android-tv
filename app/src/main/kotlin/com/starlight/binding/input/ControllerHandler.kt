@@ -174,17 +174,62 @@ class ControllerHandler(
     private val sceManager: SceManager
     private var hasGameController = false
     private var stopped = false
+    private var connectionStarted = false
     private var currentControllers: Short = 0
     private var initialControllers: Short
 
+    @Synchronized
+    fun onConnectionStarted() {
+        if (stopped || connectionStarted) {
+            return
+        }
+        connectionStarted = true
+
+        // Proactively register all currently attached gamepads so the host
+        // detects them immediately without waiting for user input
+        for (deviceId in inputManager.inputDeviceIds) {
+            val device = inputManager.getInputDevice(deviceId) ?: continue
+            if (device.isVirtual || !hasJoystickAxes(device)) {
+                continue
+            }
+
+            var context = inputDeviceContexts[deviceId]
+            if (context == null) {
+                context = createInputDeviceContextForDevice(device)
+                inputDeviceContexts.put(deviceId, context)
+            }
+            assignControllerNumberIfNecessary(context)
+        }
+
+        // Also announce any USB driver controllers already attached before stream start
+        usbDeviceContexts.forEach { _, usbContext ->
+            assignControllerNumberIfNecessary(usbContext)
+        }
+    }
+
+    @Synchronized
     override fun onInputDeviceAdded(deviceId: Int) {
-        val context = inputDeviceContexts[deviceId]
-        if (context != null) {
-            info("Added controller: " + context.name + " (" + deviceId + ")")
+        if (stopped) {
+            return
+        }
+
+        var context = inputDeviceContexts[deviceId]
+        if (context == null) {
+            val device = InputDevice.getDevice(deviceId) ?: return
+            if (device.isVirtual || !hasJoystickAxes(device)) {
+                return
+            }
+            context = createInputDeviceContextForDevice(device)
+            inputDeviceContexts.put(deviceId, context)
+        }
+
+        info("Added controller: " + context.name + " (" + deviceId + ")")
+        if (connectionStarted) {
             assignControllerNumberIfNecessary(context)
         }
     }
 
+    @Synchronized
     override fun onInputDeviceRemoved(deviceId: Int) {
         val context = inputDeviceContexts[deviceId]
         if (context != null) {
@@ -322,6 +367,7 @@ class ControllerHandler(
     }
 
     // Release the controller number if it's reserved
+    @Synchronized
     private fun releaseControllerNumber(context: GenericControllerContext) {
 
         // If we reserved a controller number, remove that reservation
@@ -373,6 +419,7 @@ class ControllerHandler(
     }
 
     // Assign a controller number to a context if necessary
+    @Synchronized
     private fun assignControllerNumberIfNecessary(context: GenericControllerContext?) {
         context ?: return // Handle null context gracefully
 
@@ -2908,6 +2955,9 @@ class ControllerHandler(
         }
         val context = createUsbDeviceContextForDevice(controller!!)
         usbDeviceContexts.put(controller.controllerId, context)
+        if (connectionStarted) {
+            assignControllerNumberIfNecessary(context)
+        }
     }
 
     // GenericControllerContext class

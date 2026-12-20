@@ -439,4 +439,5 @@ Utilizarea software-ului pentru desktop la distanță poate provoca, de asemenea
     <string name="settings_cat_input_summary">Navigare cu mouse-ul, modul desktop la distanță și taste la distanță</string>
     <string name="settings_cat_ui_summary">Imagine în imagine, subtitrări și limba aplicației</string>
     <string name="settings_cat_advanced_summary">Deblocarea ratei de cadre, codecuri, gamă completă și suprapuneri de flux</string>
+    <string name="current_value">Valoare curentă = %1$s</string>
 </resources>

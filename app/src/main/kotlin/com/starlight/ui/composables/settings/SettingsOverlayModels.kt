@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.hardware.display.DisplayManagerCompat
@@ -372,10 +373,10 @@ fun SettingsActionItem(
         supportingContent = currentValue?.let { value ->
             {
                 Text(
-                    text = value,
-                    color = Color(0xFF25B9EF),
+                    text = stringResource(R.string.current_value, value),
+                    color = Color(0xFFC0DFF8),
                     fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 10.dp),
                 )
             }
         },

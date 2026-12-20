@@ -439,4 +439,5 @@ A távoli asztali szoftver használata is okozhatja ezt a hibát. Próbálja új
     <string name="settings_cat_input_summary">Egérnavigáció, távoli asztal mód és távoli billentyűk</string>
     <string name="settings_cat_ui_summary">Kép a képben, feliratok és az alkalmazás nyelvezete</string>
     <string name="settings_cat_advanced_summary">Képkockasebesség feloldása, kodekek, teljes tartomány és stream átfedések</string>
+    <string name="current_value">Aktuális érték = %1$s</string>
 </resources>

@@ -439,4 +439,5 @@ El uso de software de escritorio remoto también puede provocar este error. Inte
     <string name="settings_cat_input_summary">Navegación con el ratón, modo de escritorio remoto y teclas remotas</string>
     <string name="settings_cat_ui_summary">Imagen dentro de imagen, subtítulos e idioma de la aplicación</string>
     <string name="settings_cat_advanced_summary">Desbloqueo de velocidad de fotogramas, códecs, rango completo y superposiciones de transmisión.</string>
+    <string name="current_value">Valor actual = %1$s</string>
 </resources>
