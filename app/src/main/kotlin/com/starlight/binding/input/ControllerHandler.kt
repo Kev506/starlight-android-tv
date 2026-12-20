@@ -451,7 +451,7 @@ class ControllerHandler(
                 info("Built-in buttons hardcoded as controller 0")
                 context.controllerNumber = 0
             } else if (prefConfig.multiController && context.hasJoystickAxes) {
-                val buttons = intArrayOf(context.id - 1, context.id + 1)
+                val buttons = intArrayOf(context.id - 1, context.id + 1).asSequence()
                     .mapNotNull { inputDeviceContexts[it] }
                     .firstOrNull {
                         it.isAssignedControllerNumber && it.isReservedControllerNumber &&
