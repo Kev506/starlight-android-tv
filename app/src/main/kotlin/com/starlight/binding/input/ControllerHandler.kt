@@ -422,6 +422,9 @@ class ControllerHandler(
     @Synchronized
     private fun assignControllerNumberIfNecessary(context: GenericControllerContext?) {
         context ?: return // Handle null context gracefully
+        if (!connectionStarted || stopped) {
+            return
+        }
 
         if (context.isAssignedControllerNumber) {
             return // Already assigned, no need to proceed
