@@ -1,11 +1,11 @@
 # Starlight Game Streaming
 Gamestream client for Android TV
 
-![Starlight](https://starlight-stream.com/gallery/1000000213.png)
+![Starlight](https://starlight-stream.com/gallery/Screenshot_20261221093510.png)
 ![Starlight](https://starlight-stream.com/gallery/Screenshot_20261019113834.png)
 ![Starlight](https://starlight-stream.com/gallery/Screenshot_20240525_103001.png)
 ![Starlight](https://starlight-stream.com/gallery/1000000214.png)
-![Starlight](https://starlight-stream.com/gallery/Screenshot_20261019112354.png)
+![Starlight](https://starlight-stream.com/gallery/Screenshot_20261221093451.png)
 
 ## 📻 Projectivity Launcher - Google TV & Android TV
 ![Starlight](https://starlight-stream.com/gallery/1000000232.png)
