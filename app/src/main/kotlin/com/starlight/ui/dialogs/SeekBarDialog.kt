@@ -80,7 +80,7 @@ fun SeekBarDialog(
         ConnectionType.UNKNOWN -> null
     }
     val maxSubtitle = when {
-        connectionLabel != null && bitrateInfo.detectedLinkSpeedMbps != null -> {
+        !connectionLabel.isNullOrEmpty() && bitrateInfo.detectedLinkSpeedMbps != null -> {
             stringResource(
                 R.string.seekbar_bitrate_max_with_speed,
                 connectionLabel,
@@ -89,7 +89,7 @@ fun SeekBarDialog(
             )
         }
 
-        connectionLabel != null -> {
+        !connectionLabel.isNullOrEmpty() -> {
             stringResource(
                 R.string.seekbar_bitrate_max_with_type,
                 connectionLabel,

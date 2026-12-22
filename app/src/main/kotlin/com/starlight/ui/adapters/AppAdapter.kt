@@ -20,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 class AppAdapter(
     private val computer: ComputerDetails,
     private val uniqueId: String,
-    private val showHiddenApps: Boolean,
+    var showHiddenApps: Boolean,
     context: Context,
     private val viewModel: MainViewModel
 ) {

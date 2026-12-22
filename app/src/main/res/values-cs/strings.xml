@@ -438,4 +438,5 @@ Tuto chybu může způsobit také použití softwaru pro vzdálenou plochu. Zkus
     <string name="settings_cat_ui_summary">Obraz v obraze, titulky a jazyk aplikace</string>
     <string name="settings_cat_advanced_summary">Odemknutí snímkové frekvence, kodeky, plný rozsah a překrytí streamu</string>
     <string name="current_value">Aktuální hodnota = %1$s</string>
+    <string name="context_menu_hint">Vyberte akci • Stisknutím tlačítka Zpět zavřete</string>
 </resources>

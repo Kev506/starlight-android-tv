@@ -145,7 +145,7 @@ object LimeLog {
         try {
             FileReader(file).use { fileReader ->
                 BufferedReader(fileReader).use { bufferedReader ->
-                    return bufferedReader.readLine() == null
+                    return bufferedReader.readLine().isNullOrEmpty()
                 }
             }
         } catch (e: IOException) {

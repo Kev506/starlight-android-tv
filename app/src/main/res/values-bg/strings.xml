@@ -438,4 +438,5 @@
     <string name="settings_cat_ui_summary">Картина в картината, субтитри и език на приложението</string>
     <string name="settings_cat_advanced_summary">Отключване на честотата на кадрите, кодеци, пълен диапазон и наслагвания на потоци</string>
     <string name="current_value">Текуща стойност = %1$s</string>
+    <string name="context_menu_hint">Изберете действие • Натиснете Назад, за да затворите</string>
 </resources>

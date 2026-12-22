@@ -438,4 +438,5 @@
     <string name="settings_cat_ui_summary">Картинка в картинці, субтитри та мова програми</string>
     <string name="settings_cat_advanced_summary">Розблокування частоти кадрів, кодеки, повний діапазон та накладання потоків</string>
     <string name="current_value">Поточне значення = %1$s</string>
+    <string name="context_menu_hint">Виберіть дію • Натисніть кнопку «Назад», щоб закрити</string>
 </resources>

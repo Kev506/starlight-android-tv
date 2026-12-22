@@ -47,7 +47,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -223,7 +222,6 @@ fun ComputerScreenContent(
     val lifecycleOwner = LocalLifecycleOwner.current
     val listState = rememberLazyGridState()
     val coroutineScope = rememberCoroutineScope()
-    val composeView = LocalView.current
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
@@ -315,8 +313,6 @@ fun ComputerScreenContent(
                     items(data.size, key = { it }) { index ->
                         val item = data[index]
 
-                        activity.registerForContextMenu(composeView)
-
                         StandardCardContainer(
                             imageCard = { interactionSource ->
                                 Card(
@@ -336,14 +332,14 @@ fun ComputerScreenContent(
                                         .focusRequester(focusRequesters[index]),
                                     onLongClick = {
                                         item.details?.let { viewModel.setSelectedPc(it) }
-                                        composeView.showContextMenu()
+                                        viewModel.setShowContextMenu(true)
                                     },
                                     onClick = {
                                         when {
                                             isOffline -> {
                                                 // Open the menu if a PC is offline or refreshing
                                                 item.details?.let { viewModel.setSelectedPc(it) }
-                                                composeView.showContextMenu()
+                                                viewModel.setShowContextMenu(true)
                                             }
 
                                             !isPaired -> {

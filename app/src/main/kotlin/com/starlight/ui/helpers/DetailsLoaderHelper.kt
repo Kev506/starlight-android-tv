@@ -51,7 +51,7 @@ class DetailsLoaderHelper(
         val dbHandler = GameDataBaseManager.getInstance(context)
         val appData = dbHandler?.getAppData(app.id.toString())
 
-        val image = if (appData?.coverArt != null) {
+        val image = if (!appData?.coverArt.isNullOrEmpty()) {
             appData.coverArt
         } else if (appData?.fallbackCoverArt != null) {
             appData.fallbackCoverArt
@@ -63,17 +63,15 @@ class DetailsLoaderHelper(
     }
 
     // Get the video from the database
-    fun getGameTrailer(app: NvApp?, context: Context): String {
+    fun getGameTrailer(app: NvApp?, context: Context): String? {
         val dbHandler = GameDataBaseManager.getInstance(context)
         val appData = dbHandler?.getAppData(app?.id.toString())
 
-        val videoUrl = if (appData?.video != null) {
+        return if (!appData?.video.isNullOrEmpty()) {
             appData.video
         } else {
-            return ""
+             ""
         }
-
-        return videoUrl ?: ""
     }
 
     // Get the slug from the database

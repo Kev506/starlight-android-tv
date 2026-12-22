@@ -440,4 +440,5 @@ L\'utilisation d\'un logiciel de bureau à distance peut également provoquer ce
     <string name="settings_cat_ui_summary">Mode image dans l\'image, légendes et langue de l\'application</string>
     <string name="settings_cat_advanced_summary">Déblocage de la fréquence d\'images, codecs, gamme complète et superpositions de flux</string>
     <string name="current_value">Valeur actuelle = %1$s</string>
+    <string name="context_menu_hint">Sélectionnez une action • Appuyez sur Retour pour fermer</string>
 </resources>

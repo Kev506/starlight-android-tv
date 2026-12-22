@@ -98,7 +98,7 @@ class IgdbRepository(
                 }
             }
 
-            if (validToken != null && !igdbConfig.clientId.isNullOrEmpty()) {
+            if (!validToken.isNullOrEmpty() && !igdbConfig.clientId.isNullOrEmpty()) {
                 fetchGameFromIgdb(app, igdbConfig.clientId, validToken)
             } else {
                 saveDefaultGameInfo(app)
@@ -300,19 +300,23 @@ class IgdbRepository(
     }
 
     private fun determineImageUrl(game: IgdbGame): String {
-        val baseImageUrl = BASE_IMAGE_URL
         val imageId = game.artworks?.firstOrNull()?.imageId
             ?: game.screenshots?.firstOrNull()?.imageId
             ?: game.cover?.imageId
 
-        return if (imageId != null) "$baseImageUrl$imageId.jpg" else ""
+        return buildImageUrl(BASE_IMAGE_URL, imageId)
     }
 
     private fun determineCoverUrl(game: IgdbGame): String {
-        val baseCoverUrl = BASE_COVER_URL
-        val imageId = game.cover?.imageId
+        return buildImageUrl(BASE_COVER_URL, game.cover?.imageId)
+    }
 
-        return if (imageId != null) "$baseCoverUrl$imageId.jpg" else ""
+    private fun buildImageUrl(baseUrl: String, imageId: String?): String {
+        if (imageId.isNullOrEmpty()) return ""
+        val suffix = listOf(".png", ".jpg", ".jpeg")
+            .firstOrNull { imageId.endsWith(it, ignoreCase = true) }
+        val normalizedId = if (suffix == null) imageId else imageId.dropLast(suffix.length)
+        return "$baseUrl$normalizedId.png"
     }
 
     fun cleanVideoIds(game: IgdbGame): List<IgdbVideo>? {

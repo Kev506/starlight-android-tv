@@ -108,7 +108,7 @@ class TvHomeHelper(
             return
         }
 
-        if (details.state == ComputerDetails.State.OFFLINE && details.macAddress != null && --wakeHostTries >= 0) {
+        if (details.state == ComputerDetails.State.OFFLINE && !details.macAddress.isNullOrEmpty() && --wakeHostTries >= 0) {
             try {
                 WakeOnLanSender.sendWolPacket(hostComputer!!)
                 managerBinder?.invalidateStateForComputer(hostComputer!!.uuid!!)

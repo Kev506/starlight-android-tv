@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -173,7 +172,6 @@ fun FavoritesAppGridContent(
     uuid: String
 ) {
     val focusManager = LocalFocusManager.current
-    val composeView = LocalView.current
     val activity = LocalActivity.current as MainView
     val focusRequesters = remember(data.size) { Array(data.size) { FocusRequester() } }
     val isSideMenuOpen by viewModel.isSideMenuOpen.observeAsState(false)
@@ -301,8 +299,6 @@ fun FavoritesAppGridContent(
 
                     val focusRequester = focusRequesters[index]
 
-                    activity.registerForContextMenu(composeView)
-
                     val imageState = produceState<Any?>(initialValue = null, key1 = item.app) {
                         value = item.app?.let {
                             if (favsScreenHelper.getGameImage(it) != null)
@@ -350,8 +346,9 @@ fun FavoritesAppGridContent(
                                     }
                                     .aspectRatio(7f / 9f),
                                 onLongClick = {
+                                    viewModel.setSelectedApp(item)
                                     favsScreenHelper.stopComputerUpdates()
-                                    composeView.showContextMenu()
+                                    viewModel.setShowContextMenu(true)
 
                                     coroutineScope.launch(Dispatchers.IO) {
                                         context.dataStore.edit { preferences ->
@@ -362,7 +359,8 @@ fun FavoritesAppGridContent(
                                 },
                                 onClick = {
                                     if (favsScreenHelper.lastRunningAppId != 0) {
-                                        composeView.showContextMenu()
+                                        viewModel.setSelectedApp(item)
+                                        viewModel.setShowContextMenu(true)
                                     } else {
                                         favsScreenHelper.showDetails(
                                             app = item,
@@ -464,7 +462,7 @@ fun FavoritesAppGridContent(
                                 viewModel.setIsQuitting(false)
                                 viewModel.setDialogValue(false)
                                 coroutineScope.launch {
-                                    selectedApp!!.app?.let {
+                                    selectedApp?.app?.let {
                                         computer?.let { gameComputer ->
                                             managerBinder?.let { binder ->
                                                 ServerHelper.doQuit(
@@ -486,7 +484,7 @@ fun FavoritesAppGridContent(
                                 viewModel.setStartWithQuit(false)
                                 viewModel.setDialogValue(false)
                                 coroutineScope.launch {
-                                    selectedApp!!.app?.let {
+                                    selectedApp?.app?.let {
                                         computer?.let { gameComputer ->
                                             managerBinder?.let { binder ->
                                                 ServerHelper.doQuit(

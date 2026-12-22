@@ -75,7 +75,7 @@ fun rememberCategoryFocusState(
     LaunchedEffect(isDialogOpen) {
         if (!isDialogOpen) {
             val targetKey = state.pendingDialogKey
-            if (targetKey != null) {
+            if (!targetKey.isNullOrEmpty()) {
                 state.pendingDialogKey = null
                 state.requestFocusSafe(targetKey)
             }

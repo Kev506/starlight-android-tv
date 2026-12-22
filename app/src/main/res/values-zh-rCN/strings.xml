@@ -440,4 +440,5 @@
     <string name="settings_cat_ui_summary">画中画、字幕和应用语言</string>
     <string name="settings_cat_advanced_summary">帧率解锁、编解码器、全范围和流媒体叠加</string>
     <string name="current_value">当前值 = %1$s</string>
+    <string name="context_menu_hint">选择操作 • 按“返回”关闭</string>
 </resources>

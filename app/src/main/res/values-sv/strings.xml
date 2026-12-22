@@ -438,4 +438,5 @@ Användning av fjärrskrivbordsprogram kan också orsaka detta fel. Testa att st
     <string name="settings_cat_ui_summary">Bild-i-bild, textning och appspråk</string>
     <string name="settings_cat_advanced_summary">Upplåsning av bildfrekvens, codecs, fullständigt omfång och strömningsöverlagringar</string>
     <string name="current_value">Nuvarande värde = %1$s</string>
+    <string name="context_menu_hint">Välj en åtgärd • Tryck på Tillbaka för att stänga</string>
 </resources>

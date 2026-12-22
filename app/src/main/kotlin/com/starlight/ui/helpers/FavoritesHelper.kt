@@ -594,7 +594,7 @@ class FavoritesHelper(
         val dbHandler = GameDataBaseManager.getInstance(activity.applicationContext)
         val appData = dbHandler?.getAppData(app.id.toString())
 
-        val image = if (appData?.coverArt != null) {
+        val image = if (!appData?.coverArt.isNullOrEmpty()) {
             appData.coverArt
         } else if (appData?.fallbackCoverArt != null) {
             appData.fallbackCoverArt
@@ -602,6 +602,6 @@ class FavoritesHelper(
             return@withContext null
         }
 
-        return@withContext image!!
+        return@withContext image
     }
 }
