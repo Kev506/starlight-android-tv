@@ -438,4 +438,5 @@
     <string name="settings_cat_ui_summary">화면 속 화면, 자막 및 앱 언어</string>
     <string name="settings_cat_advanced_summary">프레임 속도 잠금 해제, 코덱, 전체 범위 및 스트림 오버레이</string>
     <string name="current_value">현재 값 = %1$s</string>
+    <string name="context_menu_hint">작업을 선택하세요 • 뒤로 버튼을 눌러 닫으세요</string>
 </resources>

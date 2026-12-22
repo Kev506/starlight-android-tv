@@ -91,7 +91,7 @@ class GlesPassthroughBridge(private val context: Context) : OnFrameAvailableList
             context.assets.open(fileName).use { `is` ->
                 BufferedReader(InputStreamReader(`is`)).use { reader ->
                     var line: String?
-                    while ((reader.readLine().also { line = it }) != null) {
+                    while (!(reader.readLine().also { line = it }).isNullOrEmpty()) {
                         sb.append(line).append("\n")
                     }
                 }

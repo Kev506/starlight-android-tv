@@ -439,4 +439,5 @@
     <string name="settings_cat_ui_summary">Εικόνα-εντός-εικόνας, λεζάντες και γλώσσα εφαρμογής</string>
     <string name="settings_cat_advanced_summary">Ξεκλείδωμα ρυθμού καρέ, κωδικοποιητές, πλήρες εύρος και επικαλύψεις ροής</string>
     <string name="current_value">Τρέχουσα τιμή = %1$s</string>
+    <string name="context_menu_hint">Επιλέξτε μια ενέργεια • Πατήστε Πίσω για κλείσιμο</string>
 </resources>

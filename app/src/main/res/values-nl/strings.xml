@@ -440,4 +440,5 @@ Het gebruik van externe desktopsoftware kan deze fout ook veroorzaken. Probeer u
     <string name="settings_cat_ui_summary">Picture-in-Picture, bijschriften en app-taal</string>
     <string name="settings_cat_advanced_summary">Frame rate ontgrendelen, codecs, volledig bereik en stream-overlays</string>
     <string name="current_value">Huidige waarde = %1$s</string>
+    <string name="context_menu_hint">Selecteer een actie • Druk op Terug om te sluiten</string>
 </resources>

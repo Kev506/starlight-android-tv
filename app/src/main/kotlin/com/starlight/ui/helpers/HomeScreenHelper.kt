@@ -280,6 +280,10 @@ class HomeScreenHelper(
         if (isChecked) {
             hiddenAppIds.remove(app.app?.id)
             visible = false
+            if (hiddenAppIds.isEmpty()) {
+                viewModel.setShowHiddenApps(false)
+                appViewListRowAdapter?.showHiddenApps = false
+            }
         } else {
             app.app?.id?.let { hiddenAppIds.add(it) }
             visible = true
@@ -746,7 +750,7 @@ class HomeScreenHelper(
     }
 
     fun refreshAppList(): Boolean {
-        viewModel.setShowHiddenApps(true)
+        viewModel.setShowHiddenApps(hiddenAppIds.isNotEmpty())
 
         viewModel.triggerReload()
 
@@ -763,7 +767,7 @@ class HomeScreenHelper(
         val dbHandler = GameDataBaseManager.getInstance(activity.applicationContext)
         val appData = dbHandler?.getAppData(app.id.toString())
 
-        val image = if (appData?.coverArt != null) {
+        val image = if (!appData?.coverArt.isNullOrEmpty()) {
             appData.coverArt
         } else if (appData?.fallbackCoverArt != null) {
             appData.fallbackCoverArt
@@ -771,6 +775,6 @@ class HomeScreenHelper(
             return@withContext null
         }
 
-        return@withContext image!!
+        return@withContext image
     }
 }

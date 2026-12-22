@@ -440,4 +440,5 @@ Anche l\'utilizzo del software desktop remoto può causare questo errore. Prova 
     <string name="settings_cat_ui_summary">Picture-in-Picture, sottotitoli e lingua dell\'app</string>
     <string name="settings_cat_advanced_summary">Sblocco del frame rate, codec, gamma completa e sovrapposizioni di streaming</string>
     <string name="current_value">Valore attuale = %1$s</string>
+    <string name="context_menu_hint">Seleziona un\'azione • Premi Indietro per chiudere</string>
 </resources>

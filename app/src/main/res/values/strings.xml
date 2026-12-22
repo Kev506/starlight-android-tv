@@ -443,4 +443,5 @@
     <string name="settings_cat_ui_summary">Picture-in-Picture, captions, and app language</string>
     <string name="settings_cat_advanced_summary">Frame rate unlock, codecs, full range, and stream overlays</string>
     <string name="current_value">Current value = %1$s</string>
+    <string name="context_menu_hint">Select an action • Press Back to close</string>
 </resources>

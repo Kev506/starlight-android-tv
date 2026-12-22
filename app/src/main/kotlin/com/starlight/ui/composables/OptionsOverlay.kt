@@ -542,7 +542,7 @@ private fun OptionsRootPage(
     }
 
     LaunchedEffect(openAlertDialog) {
-        if (!openAlertDialog && pendingOptionsDialogKey != null) {
+        if (!openAlertDialog && !pendingOptionsDialogKey.isNullOrEmpty()) {
             val target = when (pendingOptionsDialogKey) {
                 "quick_favorites_overlay" -> favoritesFocusRequester
                 "quick_database" -> databaseFocusRequester

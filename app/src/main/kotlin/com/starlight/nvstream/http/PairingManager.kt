@@ -47,7 +47,7 @@ class PairingManager(private val http: NvHTTP, cryptoProvider: StarlightCryptoPr
     private fun extractPlainCert(text: String): X509Certificate? {
         // Plaincert may be null if another client is already trying to pair
         val certText = NvHTTP.getXmlString(text, "plaincert", false)
-        return if (certText != null) {
+        return if (!certText.isNullOrEmpty()) {
             val certBytes = hexToBytes(certText)
             try {
                 val cf = CertificateFactory.getInstance("X.509")

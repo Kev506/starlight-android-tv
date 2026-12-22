@@ -161,7 +161,7 @@ fun GameDetailsScreen(
                     releaseYear = data.released,
                     ratingValue = data.esrb_rating,
                     ratingText = data.metacritic,
-                    backgroundUrl = if (data.background_image != null) data.background_image else uri.toString(),
+                    backgroundUrl = if (!data.background_image.isNullOrEmpty()) data.background_image else uri.toString(),
                     isFavorite = isFavs,
                     coverUrl = data.coverArt,
                     fallbackCoverArt = data.fallbackCoverArt,
@@ -591,7 +591,7 @@ fun GameDetailsContent(
                 Button(
                     onClick = {
                         when {
-                            detailsLoader.getGameTrailer(app!!.app, context).isNotEmpty() -> {
+                            detailsLoader.getGameTrailer(app!!.app, context)!!.isNotEmpty() -> {
                                 viewModel.setVideoId(state.video)
                                 navController
                                     ?.navigate(Screens.TrailerPlayerScreen.route)
@@ -637,7 +637,7 @@ fun GameDetailsContent(
                         Text(
                             stringResource(
                                 id = if (detailsLoader.getGameTrailer(app!!.app, context)
-                                        .isNotEmpty()
+                                        !!.isNotEmpty()
                                 ) R.string.trailer else R.string.provider
                             ).uppercase(), fontSize = 14.sp,
                             textAlign = TextAlign.Center,

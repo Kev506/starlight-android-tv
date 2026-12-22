@@ -1,0 +1,5 @@
+- Replaced view based ContextMenu with compose based ContextMenuOverlay.
+- Updated IgdbRepository.kt to prioritize png over jpg images.
+- Improved kotlin null safety checks.
+- Updated translations.
+

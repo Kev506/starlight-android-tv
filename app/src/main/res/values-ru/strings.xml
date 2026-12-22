@@ -438,4 +438,5 @@
     <string name="settings_cat_ui_summary">Режим «картинка в картинке», субтитры и язык приложения</string>
     <string name="settings_cat_advanced_summary">Разблокировка частоты кадров, кодеки, полный диапазон и наложения потока.</string>
     <string name="current_value">Текущая стоимость = %1$s</string>
+    <string name="context_menu_hint">Выберите действие • Нажмите «Назад», чтобы закрыть</string>
 </resources>

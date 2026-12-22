@@ -37,21 +37,6 @@ object Constants {
     const val KEY_SELECTED_POSITION = "selected_position"
     const val KEY_FAV_SELECTED_POSITION = "favs_selected_position"
 
-    const val START_OR_RESUME_ID = 1
-    const val QUIT_ID = 2
-    const val START_WITH_QUIT = 4
-    const val HIDE_APP_ID = 7
-    const val ADD_FAVORITE_ID = 8
-    const val FULL_APP_LIST_ID = 9
-    const val VIEW_DETAILS_ID = 5
-
-    const val PAIR_ID = 2
-    const val WOL_ID = 4
-    const val DELETE_ID = 5
-    const val VIEW_COMPUTER_DETAILS_ID = 8
-    const val TEST_NETWORK_ID = 10
-    const val GAMESTREAM_EOL_ID = 11
-
     const val ACTION_DOWN = KeyEvent.ACTION_DOWN
     const val ACTION_UP = KeyEvent.ACTION_UP
 

@@ -438,4 +438,5 @@ Auch die Verwendung von Remote-Desktop-Software kann diesen Fehler verursachen. 
     <string name="settings_cat_ui_summary">Bild-in-Bild, Untertitel und App-Sprache</string>
     <string name="settings_cat_advanced_summary">Freischaltung der Bildrate, Codecs, voller Farbumfang und Stream-Overlays</string>
     <string name="current_value">Aktueller Wert = %1$s</string>
+    <string name="context_menu_hint">Wählen Sie eine Aktion aus • Drücken Sie zum Schließen auf Zurück</string>
 </resources>

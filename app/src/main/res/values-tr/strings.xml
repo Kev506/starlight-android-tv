@@ -438,4 +438,5 @@ Uzak masaüstü yazılımının kullanılması da bu hataya neden olabilir. Maki
     <string name="settings_cat_ui_summary">Resim içinde resim, altyazılar ve uygulama dili</string>
     <string name="settings_cat_advanced_summary">Kare hızı kilidini açma, kodekler, tam aralık ve yayın katmanları</string>
     <string name="current_value">Mevcut değer = %1$s</string>
+    <string name="context_menu_hint">Bir işlem seçin • Kapatmak için Geri düğmesine basın</string>
 </resources>

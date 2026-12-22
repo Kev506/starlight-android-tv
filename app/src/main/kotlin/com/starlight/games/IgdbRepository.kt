@@ -98,7 +98,7 @@ class IgdbRepository(
                 }
             }
 
-            if (validToken != null && !igdbConfig.clientId.isNullOrEmpty()) {
+            if (!validToken.isNullOrEmpty() && !igdbConfig.clientId.isNullOrEmpty()) {
                 fetchGameFromIgdb(app, igdbConfig.clientId, validToken)
             } else {
                 saveDefaultGameInfo(app)
@@ -305,14 +305,22 @@ class IgdbRepository(
             ?: game.screenshots?.firstOrNull()?.imageId
             ?: game.cover?.imageId
 
-        return if (imageId != null) "$baseImageUrl$imageId.jpg" else ""
+        return if (!imageId.isNullOrEmpty()) {
+            val extension =
+                if (imageId.endsWith(".png", ignoreCase = true)) "png" else "jpg"
+            "$baseImageUrl${imageId}.$extension"
+        } else ""
     }
 
     private fun determineCoverUrl(game: IgdbGame): String {
         val baseCoverUrl = BASE_COVER_URL
         val imageId = game.cover?.imageId
 
-        return if (imageId != null) "$baseCoverUrl$imageId.jpg" else ""
+        return if (!imageId.isNullOrEmpty()) {
+            val extension =
+                if (imageId.endsWith(".png", ignoreCase = true)) "png" else "jpg"
+            "$baseCoverUrl${imageId}.$extension"
+        } else ""
     }
 
     fun cleanVideoIds(game: IgdbGame): List<IgdbVideo>? {

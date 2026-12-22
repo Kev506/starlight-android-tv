@@ -439,4 +439,5 @@ Menggunakan perangkat lunak desktop jarak jauh juga dapat menyebabkan kesalahan 
     <string name="settings_cat_ui_summary">Gambar dalam gambar, keterangan, dan bahasa aplikasi.</string>
     <string name="settings_cat_advanced_summary">Buka kunci frame rate, codec, jangkauan penuh, dan overlay streaming</string>
     <string name="current_value">Nilai saat ini = %1$s</string>
+    <string name="context_menu_hint">Pilih tindakan • Tekan Kembali untuk menutup</string>
 </resources>

@@ -440,4 +440,5 @@ Sử dụng phần mềm máy tính từ xa cũng có thể gây ra lỗi này. 
     <string name="settings_cat_ui_summary">Chế độ hình trong hình, phụ đề và ngôn ngữ ứng dụng</string>
     <string name="settings_cat_advanced_summary">Mở khóa tốc độ khung hình, codec, dải màu đầy đủ và lớp phủ luồng</string>
     <string name="current_value">Giá trị hiện tại = %1$s</string>
+    <string name="context_menu_hint">Chọn một thao tác • Nhấn Quay lại để đóng</string>
 </resources>

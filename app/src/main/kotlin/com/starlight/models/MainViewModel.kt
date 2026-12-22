@@ -259,6 +259,10 @@ class MainViewModel : ViewModel() {
     val showOptions: LiveData<Boolean>
         field = MutableLiveData(false)
 
+    // LiveData for centered context menu overlay
+    val showContextMenu: LiveData<Boolean>
+        field = MutableLiveData(false)
+
     // LiveData for notification overlay
     val notificationOverlay: LiveData<Boolean>
         field = MutableLiveData(false)
@@ -787,6 +791,10 @@ class MainViewModel : ViewModel() {
 
     fun setShowOptions(value: Boolean) {
         showOptions.value = value
+    }
+
+    fun setShowContextMenu(value: Boolean) {
+        showContextMenu.value = value
     }
 
 }

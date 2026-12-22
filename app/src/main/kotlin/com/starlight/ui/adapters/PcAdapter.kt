@@ -22,7 +22,8 @@ class PcAdapter(private val viewModel: MainViewModel) {
     // Sort the list of computers
     private fun sortList() {
         viewModel.computerItems.sortWith(Comparator.comparing { lhs: ComputerObject ->
-            lhs.details?.name!!.lowercase(
+            val name = lhs.details?.name ?: ""
+            name.lowercase(
                 Locale.ROOT
             )
         })
@@ -47,7 +48,7 @@ class PcAdapter(private val viewModel: MainViewModel) {
                 val computer = get(i)
 
                 // Check if this is the same computer
-                if (details.uuid.equals(computer.details!!.uuid)) {
+                if (details.uuid.equals(computer.details?.uuid ?: "")) {
                     viewModel.computerItems[i] = ComputerObject(details)
                     break
                 }
@@ -78,7 +79,7 @@ class PcAdapter(private val viewModel: MainViewModel) {
 
     // Get computer
     fun get(index: Int?): ComputerObject {
-        return viewModel.computers[index!!]
+        return viewModel.computers[index ?: 0]
     }
 
     // Get computer count

@@ -92,7 +92,7 @@ class YouTubePlayerView private constructor(
 
         typedArray.recycle()
 
-        if (autoPlay && videoId == null) {
+        if (autoPlay && videoId.isNullOrEmpty()) {
             throw IllegalStateException("YouTubePlayerView: videoId is not set but autoPlay is set to true. This combination is not allowed.")
         }
 

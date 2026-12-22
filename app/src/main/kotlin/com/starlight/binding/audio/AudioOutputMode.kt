@@ -31,7 +31,7 @@ enum class AudioOutputMode(private val preferenceValue: String) {
 
     companion object {
         fun fromPreference(value: String?): AudioOutputMode {
-            if (value != null) {
+            if (!value.isNullOrEmpty()) {
                 for (mode in entries) {
                     if (mode.preferenceValue == value) {
                         return mode

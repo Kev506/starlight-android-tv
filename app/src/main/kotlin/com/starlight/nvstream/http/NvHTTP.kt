@@ -411,7 +411,7 @@ class NvHTTP(
     @Throws(XmlPullParserException::class, IOException::class)
     fun supports4K(serverInfo: String?): Boolean {
         val gfeVersionStr = getXmlString(serverInfo, "GfeVersion", false)
-        return gfeVersionStr != null && !gfeVersionStr.startsWith("2.")
+        return !gfeVersionStr.isNullOrEmpty() && !gfeVersionStr.startsWith("2.")
     }
 
     // Get the current game

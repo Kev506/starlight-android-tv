@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -182,7 +181,6 @@ fun HomeAppGridContent(
     name: String
 ) {
     val focusManager = LocalFocusManager.current
-    val composeView = LocalView.current
     val activity = LocalActivity.current as AppCompatActivity
     val focusRequesters = remember(key1 = data.size) { Array(data.size) { FocusRequester() } }
     val isSideMenuOpen by viewModel.isSideMenuOpen.observeAsState(false)
@@ -336,8 +334,6 @@ fun HomeAppGridContent(
 
                     val focusRequester = focusRequesters[index]
 
-                    activity.registerForContextMenu(composeView)
-
                     val imageState = produceState<Any?>(initialValue = null, key1 = item.app) {
                         value = item.app?.let {
                             if (homeScreenHelper.getGameImage(it) != null)
@@ -390,8 +386,9 @@ fun HomeAppGridContent(
                                     }
                                     .aspectRatio(7f / 9f),
                                 onLongClick = {
+                                    viewModel.setSelectedApp(item)
                                     homeScreenHelper.stopComputerUpdates()
-                                    composeView.showContextMenu()
+                                    viewModel.setShowContextMenu(true)
 
                                     coroutineScope.launch(Dispatchers.IO) {
                                         context.dataStore.edit { preferences ->
@@ -403,7 +400,8 @@ fun HomeAppGridContent(
                                 onClick = {
 
                                     if (homeScreenHelper.lastRunningAppId != 0) {
-                                        composeView.showContextMenu()
+                                        viewModel.setSelectedApp(item)
+                                        viewModel.setShowContextMenu(true)
                                     } else {
                                         homeScreenHelper.showDetails(
                                             app = item,
@@ -506,7 +504,7 @@ fun HomeAppGridContent(
                                 viewModel.setIsQuitting(false)
                                 viewModel.setDialogValue(false)
                                 coroutineScope.launch {
-                                    selectedApp!!.app?.let {
+                                    selectedApp?.app?.let {
                                         computer?.let { gameComputer ->
                                             managerBinder?.let { binder ->
                                                 ServerHelper.doQuit(
@@ -528,7 +526,7 @@ fun HomeAppGridContent(
                                 viewModel.setStartWithQuit(false)
                                 viewModel.setDialogValue(false)
                                 coroutineScope.launch {
-                                    selectedApp!!.app?.let {
+                                    selectedApp?.app?.let {
                                         computer?.let { gameComputer ->
                                             managerBinder?.let { binder ->
                                                 ServerHelper.doQuit(
