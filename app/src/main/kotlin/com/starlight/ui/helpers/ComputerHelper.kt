@@ -129,17 +129,17 @@ class ComputerHelper(
         }
     }
 
-    fun doPair(computer: ComputerDetails) {
+    fun doPair(computer: ComputerDetails): Boolean {
         // Early return if conditions are not met
         if (computer.state == ComputerDetails.State.OFFLINE || computer.activeAddress == null) {
             Toast.makeText(activity, R.string.pair_pc_offline, Toast.LENGTH_SHORT).show()
-            return
+            return false
         }
 
         val manager = managerBinder ?: run {
             Toast.makeText(activity, R.string.error_manager_not_running, Toast.LENGTH_LONG)
                 .show()
-            return
+            return false
         }
 
         Toast.makeText(activity, R.string.pairing, Toast.LENGTH_SHORT).show()
@@ -159,6 +159,9 @@ class ComputerHelper(
                 when (httpConn.pairState()) {
                     PairState.PAIRED -> {
                         success = true
+                        withContext(Dispatchers.Main) {
+                            startComputerUpdates()
+                        }
                     }
 
                     else -> {
@@ -264,6 +267,7 @@ class ComputerHelper(
                 }
             }
         }
+        return true
     }
 
     fun doWakeOnLan(computer: ComputerDetails) {

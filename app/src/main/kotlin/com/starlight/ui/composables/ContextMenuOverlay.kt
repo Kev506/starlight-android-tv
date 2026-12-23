@@ -103,10 +103,11 @@ fun ContextMenuOverlay(
     val selectedPc by viewModel.selectedPc.observeAsState(null)
     val navController by viewModel.navController.observeAsState()
     val launcherName by viewModel.name.observeAsState("")
+    val restartPolling = remember(screenState) { mutableStateOf(true) }
 
     DisposableEffect (screenState) {
        onDispose {
-           if (screenState == "ComputerScreen") {
+           if (screenState == "ComputerScreen" && restartPolling.value) {
                viewModel.computerHelper.value?.startComputerUpdates()
            }
        }
@@ -187,8 +188,8 @@ fun ContextMenuOverlay(
                                     id = "pair",
                                     title = resources.getString(R.string.pcview_menu_pair_pc),
                                     onClick = {
+                                        restartPolling.value = !computerHelper.doPair(computerDetails)
                                         onDismiss()
-                                        computerHelper.doPair(computerDetails)
                                     },
                                 )
                             )
