@@ -282,10 +282,7 @@ class ComputerManagerService : Service() {
         }
 
         // Stop polling
-        fun stopPolling() {
-            // Just call the unbind handler to clean up
-            onUnbind(null)
-        }
+        fun stopPolling(): Job = stopPollingInternal()
 
         // Create an applist poller
         fun createAppListPoller(computer: ComputerDetails): ApplistPoller {
@@ -325,11 +322,16 @@ class ComputerManagerService : Service() {
 
     // Unbind from the service and stop polling
     override fun onUnbind(intent: Intent?): Boolean {
+        stopPollingInternal()
+        return false
+    }
+
+    private fun stopPollingInternal(): Job {
         // Stop mDNS Autodiscovery
         discoveryBinder?.stopDiscovery()
         pollingActive = false
 
-        applicationScope.launch {
+        val cleanup = applicationScope.launch {
             mutex.withLock {
                 pollingTuples.forEach { tuple ->
                     // Cancel the job safely. This is non-blocking.
@@ -340,7 +342,7 @@ class ComputerManagerService : Service() {
         }
 
         listener = null
-        return false
+        return cleanup
     }
 
     // Populate external address

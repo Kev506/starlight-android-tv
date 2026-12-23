@@ -70,6 +70,7 @@ import com.starlight.ui.helpers.ServerHelper
 import com.starlight.utils.Constants.GAME_STREAM_EOL_FAQ_URL
 import com.starlight.utils.LimeLog.info
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -104,21 +105,26 @@ fun ContextMenuOverlay(
     val navController by viewModel.navController.observeAsState()
     val launcherName by viewModel.name.observeAsState("")
     val restartPolling = remember(screenState) { mutableStateOf(true) }
+    val computerHelper = viewModel.computerHelper.value
+    val pollingStop = remember(screenState, computerHelper) { mutableStateOf<Job?>(null) }
 
-    DisposableEffect (screenState) {
+    DisposableEffect (screenState, computerHelper) {
+       val stopJob = if (screenState == "ComputerScreen") {
+           computerHelper?.stopPollingForOverlay()
+       } else {
+           null
+       }
+       pollingStop.value = stopJob
        onDispose {
-           if (screenState == "ComputerScreen" && restartPolling.value) {
-               viewModel.computerHelper.value?.startComputerUpdates()
+           if (restartPolling.value && stopJob != null) {
+               computerHelper?.restartPollingAfterOverlay(stopJob)
            }
        }
     }
 
     val spec: ContextMenuSpec? = when (screenState) {
         "ComputerScreen" -> {
-            viewModel.computerHelper.value?.stopPolling(false)
-
             val computerDetails = selectedPc
-            val computerHelper = viewModel.computerHelper.value
             if (computerDetails == null || computerHelper == null) {
                 null
             } else {
@@ -188,7 +194,7 @@ fun ContextMenuOverlay(
                                     id = "pair",
                                     title = resources.getString(R.string.pcview_menu_pair_pc),
                                     onClick = {
-                                        restartPolling.value = !computerHelper.doPair(computerDetails)
+                                        restartPolling.value = !computerHelper.doPair(computerDetails, pollingStop.value)
                                         onDismiss()
                                     },
                                 )
