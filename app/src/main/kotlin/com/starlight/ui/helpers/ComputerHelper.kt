@@ -25,7 +25,10 @@ import com.starlight.utils.ExtendedServiceConnection
 import com.starlight.utils.Starlight.Companion.applicationScope
 import com.starlight.utils.Starlight.Companion.dataStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -41,6 +44,9 @@ class ComputerHelper(
     private var message: String? = null
     private var pauseUpdates = false
     private var success = false
+    private val pollingStopMutex = Mutex()
+    private var overlayStopJob: Job? = null
+    private var overlayRestartJob: Job? = null
     var runningPolling = false
     var managerBinder: ComputerManagerService.ComputerManagerBinder? = null
 
@@ -111,35 +117,52 @@ class ComputerHelper(
     }
 
     // Stop polling for computer updates
-    fun stopPolling(wait: Boolean) {
+    fun stopPolling(wait: Boolean): Job =
         applicationScope.launch(Dispatchers.Default) { stopComputerUpdates(wait) }
+
+    fun stopPollingForOverlay(): Job {
+        overlayRestartJob?.cancel()
+        val previousStop = overlayStopJob
+        return applicationScope.launch(Dispatchers.Default) {
+            previousStop?.join()
+            stopComputerUpdates(false)
+        }.also { overlayStopJob = it }
+    }
+
+    fun restartPollingAfterOverlay(stopJob: Job) {
+        overlayRestartJob = applicationScope.launch(Dispatchers.Main) {
+            stopJob.join()
+            startComputerUpdates()
+        }
     }
 
     // Stop polling for computer updates
     suspend fun stopComputerUpdates(wait: Boolean) {
-        managerBinder?.let { binder ->
-            if (runningPolling) {
-                pauseUpdates = true
-                binder.stopPolling()
+        pollingStopMutex.withLock {
+            managerBinder?.let { binder ->
+                if (runningPolling) {
+                    pauseUpdates = true
+                    binder.stopPolling().join()
+                    runningPolling = false
+                }
                 if (wait) {
                     binder.waitForPollingStopped()
                 }
-                runningPolling = false
             }
         }
     }
 
-    fun doPair(computer: ComputerDetails) {
+    fun doPair(computer: ComputerDetails, pendingStop: Job? = null): Boolean {
         // Early return if conditions are not met
         if (computer.state == ComputerDetails.State.OFFLINE || computer.activeAddress == null) {
             Toast.makeText(activity, R.string.pair_pc_offline, Toast.LENGTH_SHORT).show()
-            return
+            return false
         }
 
         val manager = managerBinder ?: run {
             Toast.makeText(activity, R.string.error_manager_not_running, Toast.LENGTH_LONG)
                 .show()
-            return
+            return false
         }
 
         Toast.makeText(activity, R.string.pairing, Toast.LENGTH_SHORT).show()
@@ -147,7 +170,8 @@ class ComputerHelper(
         applicationScope.launch(Dispatchers.Default) {
             try {
                 // Stop updates and wait while pairing
-                stopPolling(true)
+                pendingStop?.join()
+                stopComputerUpdates(true)
 
                 val httpConn = NvHTTP(
                     ServerHelper.getCurrentAddressFromComputer(computer),
@@ -159,6 +183,9 @@ class ComputerHelper(
                 when (httpConn.pairState()) {
                     PairState.PAIRED -> {
                         success = true
+                        withContext(Dispatchers.Main) {
+                            startComputerUpdates()
+                        }
                     }
 
                     else -> {
@@ -264,6 +291,7 @@ class ComputerHelper(
                 }
             }
         }
+        return true
     }
 
     fun doWakeOnLan(computer: ComputerDetails) {

@@ -483,6 +483,9 @@ fun ComputerScreenContent(
                             } else if (isDelete) {
                                 viewModel.setDialogValue(false)
                                 viewModel.setIsDelete(false)
+                            } else if (doNetTest) {
+                                viewModel.setDoNetTest(false)
+                                viewModel.setDialogValue(false)
                             } else {
                                 viewModel.setDialogValue(false)
                             }
@@ -549,7 +552,6 @@ fun ComputerScreenContent(
                             delay(3000.milliseconds)
                             showLoader = false
                             viewModel.setDialogValue(true)
-                            viewModel.setDismissOnBack(true)
                         }
                     }
 

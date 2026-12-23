@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -69,6 +70,7 @@ import com.starlight.ui.helpers.ServerHelper
 import com.starlight.utils.Constants.GAME_STREAM_EOL_FAQ_URL
 import com.starlight.utils.LimeLog.info
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -102,17 +104,27 @@ fun ContextMenuOverlay(
     val selectedPc by viewModel.selectedPc.observeAsState(null)
     val navController by viewModel.navController.observeAsState()
     val launcherName by viewModel.name.observeAsState("")
+    val restartPolling = remember(screenState) { mutableStateOf(true) }
+    val computerHelper = viewModel.computerHelper.value
+    val pollingStop = remember(screenState, computerHelper) { mutableStateOf<Job?>(null) }
 
-    LaunchedEffect(screenState) {
-        if (screenState == "ComputerScreen") {
-            viewModel.computerHelper.value?.stopPolling(false)
-        }
+    DisposableEffect (screenState, computerHelper) {
+       val stopJob = if (screenState == "ComputerScreen") {
+           computerHelper?.stopPollingForOverlay()
+       } else {
+           null
+       }
+       pollingStop.value = stopJob
+       onDispose {
+           if (restartPolling.value && stopJob != null) {
+               computerHelper?.restartPollingAfterOverlay(stopJob)
+           }
+       }
     }
 
     val spec: ContextMenuSpec? = when (screenState) {
         "ComputerScreen" -> {
             val computerDetails = selectedPc
-            val computerHelper = viewModel.computerHelper.value
             if (computerDetails == null || computerHelper == null) {
                 null
             } else {
@@ -182,8 +194,8 @@ fun ContextMenuOverlay(
                                     id = "pair",
                                     title = resources.getString(R.string.pcview_menu_pair_pc),
                                     onClick = {
+                                        restartPolling.value = !computerHelper.doPair(computerDetails, pollingStop.value)
                                         onDismiss()
-                                        computerHelper.doPair(computerDetails)
                                     },
                                 )
                             )
@@ -246,6 +258,7 @@ fun ContextMenuOverlay(
                             onClick = {
                                 onDismiss()
                                 viewModel.setDoNetTest(true)
+                                viewModel.setDismissOnBack(false)
                             },
                         )
                     )
