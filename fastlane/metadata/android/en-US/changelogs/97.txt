@@ -1,0 +1,3 @@
+- Fixed bug in ComputerDetails.kt
+- Updated ContextMenuOverlay.kt to ensure polling stopped when showing overlay.
+- Fix minor bug in Test Network Connection dialog, onBack no longer dismisses the dialog which resulted in leaving the Progress dialog active.

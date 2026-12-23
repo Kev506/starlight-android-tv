@@ -2,7 +2,6 @@ package com.starlight.nvstream.http
 
 import android.os.Parcelable
 import com.starlight.nvstream.http.PairingManager.PairState
-import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parceler
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.TypeParceler
@@ -43,8 +42,6 @@ data class ComputerDetails(
     var ipv6Address: AddressTuple? = null,
     var macAddress: String? = null,
     var serverCert: X509Certificate? = null,
-    @IgnoredOnParcel
-    var data: ComputerDetails? = null,
 
     var activeAddress: AddressTuple? = null,
     var pairState: PairState? = null,
@@ -57,12 +54,6 @@ data class ComputerDetails(
     var state: State? = State.UNKNOWN
 
 ) : Parcelable {
-
-    init {
-        state = State.UNKNOWN
-        updateComputerDetails(this)
-    }
-
 
     // Enum to represent the state of the computer
     enum class State {
@@ -119,7 +110,6 @@ data class ComputerDetails(
         runningGameId = details.runningGameId
         nvidiaServer = details.nvidiaServer
         rawAppList = details.rawAppList
-        data = details
 
         details.activeAddress?.let { activeAddress = it }
         details.localAddress?.let {

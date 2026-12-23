@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -103,14 +104,18 @@ fun ContextMenuOverlay(
     val navController by viewModel.navController.observeAsState()
     val launcherName by viewModel.name.observeAsState("")
 
-    LaunchedEffect(screenState) {
-        if (screenState == "ComputerScreen") {
-            viewModel.computerHelper.value?.stopPolling(false)
-        }
+    DisposableEffect (screenState) {
+       onDispose {
+           if (screenState == "ComputerScreen") {
+               viewModel.computerHelper.value?.startComputerUpdates()
+           }
+       }
     }
 
     val spec: ContextMenuSpec? = when (screenState) {
         "ComputerScreen" -> {
+            viewModel.computerHelper.value?.stopPolling(false)
+
             val computerDetails = selectedPc
             val computerHelper = viewModel.computerHelper.value
             if (computerDetails == null || computerHelper == null) {
@@ -246,6 +251,7 @@ fun ContextMenuOverlay(
                             onClick = {
                                 onDismiss()
                                 viewModel.setDoNetTest(true)
+                                viewModel.setDismissOnBack(false)
                             },
                         )
                     )
